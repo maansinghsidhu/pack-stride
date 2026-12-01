@@ -1,1 +1,6 @@
-Initial release of PackStride.
+Initial v1.0.0 release of PackStride:
+- Offline Master Gear Locker (g/oz/lb/kg, Base/Worn/Consumable)
+- Interactive Category Weight Matrix & Trip Checklists
+- 3 Starter Templates & Markdown/Plain-Text export
+- Pro Preview: 42+ Airline Carry-On Validator, Kit A/B Shave Simulator, Group Gear Split auto-balancer, LighterPack CSV & PNG/PDF manifests
+- Jetpack Glance Widget & App Shortcuts
