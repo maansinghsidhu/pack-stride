@@ -18,6 +18,11 @@ import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.LocalPreviewEntitlementRepository
 import io.appfactory.packstride.platform.PlatformAccountAuthRepository
+import io.appfactory.packstride.platform.widget.PackStrideWidgetUpdater
+
+fun interface WidgetRefreshTrigger {
+    suspend fun refresh()
+}
 
 class AppContainer private constructor(context: Context) {
     private val appContext = context.applicationContext
@@ -56,6 +61,10 @@ class AppContainer private constructor(context: Context) {
 
     val backupService: PackStrideBackupService by lazy {
         RoomPackStrideBackupService(database, preferencesRepository)
+    }
+
+    val widgetRefreshTrigger: WidgetRefreshTrigger by lazy {
+        WidgetRefreshTrigger { PackStrideWidgetUpdater.refresh(appContext) }
     }
 
     companion object {

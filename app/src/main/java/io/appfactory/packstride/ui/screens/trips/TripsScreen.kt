@@ -1,0 +1,674 @@
+package io.appfactory.packstride.ui.screens.trips
+
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.packstride.data.catalog.StarterCatalog
+import io.appfactory.packstride.data.export.TripManifestRenderer
+import io.appfactory.packstride.domain.engine.LighterPackCsvCodec
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
+import io.appfactory.packstride.domain.model.StarterTemplate
+import io.appfactory.packstride.domain.model.Trip
+import io.appfactory.packstride.domain.model.TripItem
+import io.appfactory.packstride.domain.model.WeightUnit
+import io.appfactory.packstride.platform.AppTier
+import io.appfactory.packstride.ui.components.CategoryStackedBarChart
+import io.appfactory.packstride.ui.components.PackProgressRing
+import io.appfactory.packstride.ui.components.TopographicContourCard
+import io.appfactory.packstride.ui.theme.MonoMetrics
+import io.appfactory.packstride.ui.theme.categoryColor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Modifier = Modifier) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showCreateTrip by remember { mutableStateOf(false) }
+    var showAddItem by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openNewTripTrigger) {
+        if (openNewTripTrigger > 0) showCreateTrip = true
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        floatingActionButton = {
+            if (state.activeTrip != null) {
+                FloatingActionButton(
+                    onClick = { showAddItem = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.testTag("btn_add_from_locker"),
+                ) { Icon(Icons.Default.Add, contentDescription = "Add gear to trip") }
+            }
+        },
+    ) { innerPadding ->
+        val trip = state.activeTrip
+        if (trip == null) {
+            EmptyTripsState(
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(20.dp),
+                onCreateNew = { showCreateTrip = true },
+                onUseTemplate = { viewModel.onAction(TripsAction.CreateFromTemplate(it)) },
+            )
+        } else {
+            TripsContentList(
+                trip = trip,
+                state = state,
+                onAction = viewModel::onAction,
+                onOpenNewTrip = { showCreateTrip = true },
+                onOpenExport = { showExportDialog = true },
+                onOpenDelete = { showDeleteConfirm = true },
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
+        }
+    }
+
+    TripsDialogHost(
+        state = state,
+        viewModel = viewModel,
+        showCreateTrip = showCreateTrip,
+        showAddItem = showAddItem,
+        showExportDialog = showExportDialog,
+        showDeleteConfirm = showDeleteConfirm,
+        onDismissCreate = { showCreateTrip = false },
+        onDismissAdd = { showAddItem = false },
+        onDismissExport = { showExportDialog = false },
+        onDismissDelete = { showDeleteConfirm = false },
+    )
+}
+
+@Composable
+private fun TripsContentList(
+    trip: Trip,
+    state: TripsUiState,
+    onAction: (TripsAction) -> Unit,
+    onOpenNewTrip: () -> Unit,
+    onOpenExport: () -> Unit,
+    onOpenDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val unit = state.preferences.preferredWeightUnit
+    val haptics = LocalHapticFeedback.current
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "trip_selector") {
+            TripSelectorBar(
+                trips = state.trips,
+                activeTrip = trip,
+                onSelectTrip = { onAction(TripsAction.SelectTrip(it)) },
+                onNewTrip = onOpenNewTrip,
+                onExport = onOpenExport,
+            )
+        }
+        item(key = "hero_card") {
+            TripHeroInstrumentation(trip = trip, state = state, unit = unit, onDeleteTrip = onOpenDelete)
+        }
+        item(key = "chart_card") {
+            CategoryChartCard(state = state, unit = unit, onSelectCategory = {
+                onAction(TripsAction.SelectCategory(it))
+            })
+        }
+        item(key = "filter_strip") {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ChecklistFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = state.selectedFilter == filter,
+                        onClick = { onAction(TripsAction.SelectFilter(filter)) },
+                        label = { Text(filter.label) },
+                        modifier = Modifier.testTag("filter_chip_${filter.name}"),
+                    )
+                }
+            }
+        }
+        if (state.filteredItems.isEmpty()) {
+            item(key = "empty_filter") {
+                FilteredEmptyCard(
+                    onReset = {
+                        onAction(TripsAction.SelectCategory(null))
+                        onAction(TripsAction.SelectFilter(ChecklistFilter.ALL))
+                    },
+                )
+            }
+        } else {
+            items(state.filteredItems, key = { it.id }) { item ->
+                TripChecklistRow(
+                    item = item,
+                    unit = unit,
+                    onTogglePacked = {
+                        if (state.preferences.hapticsEnabled) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                        onAction(TripsAction.TogglePacked(item))
+                    },
+                    onIncrement = { onAction(TripsAction.UpdateQuantity(item, 1)) },
+                    onDecrement = { onAction(TripsAction.UpdateQuantity(item, -1)) },
+                    onDelete = { onAction(TripsAction.DeleteTripItem(item.id)) },
+                )
+            }
+        }
+        item { Spacer(modifier = Modifier.height(72.dp)) }
+    }
+}
+
+@Composable
+private fun CategoryChartCard(
+    state: TripsUiState,
+    unit: WeightUnit,
+    onSelectCategory: (io.appfactory.packstride.domain.model.GearCategory?) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Category Weight Matrix", style = MaterialTheme.typography.titleSmall)
+                if (state.selectedCategory != null) {
+                    Text(
+                        text = "Clear slice",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { onSelectCategory(null) },
+                    )
+                }
+            }
+            CategoryStackedBarChart(
+                slices = state.summary.categorySlices,
+                selectedCategory = state.selectedCategory,
+                unit = unit,
+                onSelectCategory = onSelectCategory,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilteredEmptyCard(onReset: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("No items match current filter", style = MaterialTheme.typography.titleSmall)
+            Spacer(modifier = Modifier.height(6.dp))
+            OutlinedButton(onClick = onReset) { Text("Show All Items") }
+        }
+    }
+}
+
+@Composable
+private fun TripsDialogHost(
+    state: TripsUiState,
+    viewModel: TripsViewModel,
+    showCreateTrip: Boolean,
+    showAddItem: Boolean,
+    showExportDialog: Boolean,
+    showDeleteConfirm: Boolean,
+    onDismissCreate: () -> Unit,
+    onDismissAdd: () -> Unit,
+    onDismissExport: () -> Unit,
+    onDismissDelete: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    if (showCreateTrip) {
+        CreateTripDialog(
+            defaultTargetGrams = state.preferences.defaultTargetBaseWeightGrams,
+            preferredUnit = state.preferences.preferredWeightUnit,
+            onDismiss = onDismissCreate,
+            onCreateBlank = { name, sub, target ->
+                viewModel.onAction(TripsAction.CreateBlankTrip(name, sub, target))
+            },
+            onUseTemplate = { viewModel.onAction(TripsAction.CreateFromTemplate(it)) },
+        )
+    }
+    if (showAddItem && state.activeTrip != null) {
+        AddTripItemDialog(
+            masterGear = state.masterGear,
+            preferredUnit = state.preferences.preferredWeightUnit,
+            onDismiss = onDismissAdd,
+            onPickFromLocker = { viewModel.onAction(TripsAction.AddLockerItem(it)) },
+            onQuickCreate = { n, w, c, cls, shared ->
+                viewModel.onAction(TripsAction.QuickAddNewItem(n, w, c, cls, shared))
+            },
+        )
+    }
+    if (showExportDialog && state.activeTrip != null) {
+        val trip = state.activeTrip
+        val md = viewModel.buildExportMarkdown().orEmpty()
+        ExportTripDialog(
+            tripName = trip.name,
+            markdownPreview = md,
+            isPro = state.tier == AppTier.PRO,
+            onDismiss = onDismissExport,
+            onShareMarkdown = {
+                TripManifestRenderer.shareText(context, md, "${trip.name} Pack List", "Share Markdown")
+            },
+            onSharePlainText = {
+                val plain = viewModel.buildExportPlainText().orEmpty()
+                TripManifestRenderer.shareText(context, plain, "${trip.name} Checklist", "Share Checklist")
+            },
+            onExportLighterPackCsv = { shareCsvArtifact(context, scope, state) },
+            onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state) },
+            onExportPdfManifest = { sharePdfArtifact(context, scope, viewModel) },
+        )
+    }
+    if (showDeleteConfirm && state.activeTrip != null) {
+        AlertDialog(
+            onDismissRequest = onDismissDelete,
+            title = { Text("Delete Trip?") },
+            text = { Text("Delete \"${state.activeTrip.name}\"? Your Master Gear Locker items remain safe.") },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.onAction(TripsAction.DeleteActiveTrip)
+                    onDismissDelete()
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = onDismissDelete) { Text("Cancel") } },
+        )
+    }
+}
+
+private fun shareCsvArtifact(context: Context, scope: CoroutineScope, state: TripsUiState) {
+    scope.launch {
+        val csv = LighterPackCsvCodec.exportCsv(state.allItems, state.preferences.preferredWeightUnit)
+        val file = withContext(Dispatchers.IO) {
+            TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+        }
+        TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
+    }
+}
+
+private fun shareVisualPngArtifact(
+    context: Context,
+    scope: CoroutineScope,
+    viewModel: TripsViewModel,
+    state: TripsUiState,
+) {
+    val model = viewModel.buildManifestModel() ?: return
+    scope.launch {
+        val file = withContext(Dispatchers.IO) {
+            TripManifestRenderer.renderVisualGridPng(context, model, state.summary.categorySlices)
+        }
+        TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+    }
+}
+
+private fun sharePdfArtifact(context: Context, scope: CoroutineScope, viewModel: TripsViewModel) {
+    val model = viewModel.buildManifestModel() ?: return
+    scope.launch {
+        val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
+        TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+    }
+}
+
+@Composable
+private fun TripSelectorBar(
+    trips: List<Trip>,
+    activeTrip: Trip,
+    onSelectTrip: (Long) -> Unit,
+    onNewTrip: () -> Unit,
+    onExport: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).testTag("trip_selector_row"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            trips.forEach { trip ->
+                FilterChip(
+                    selected = trip.id == activeTrip.id,
+                    onClick = { onSelectTrip(trip.id) },
+                    label = { Text(trip.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.testTag("trip_chip_${trip.id}"),
+                )
+            }
+        }
+        IconButton(onClick = onExport, modifier = Modifier.size(48.dp).testTag("btn_export_trip")) {
+            Icon(Icons.Default.IosShare, contentDescription = "Export packing list")
+        }
+        OutlinedButton(onClick = onNewTrip, modifier = Modifier.testTag("btn_new_trip")) {
+            Text("+ Trip")
+        }
+    }
+}
+
+@Composable
+private fun TripHeroInstrumentation(trip: Trip, state: TripsUiState, unit: WeightUnit, onDeleteTrip: () -> Unit) {
+    val summary = state.summary
+    TopographicContourCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(trip.name, style = MaterialTheme.typography.headlineSmall)
+                    if (trip.subtitle.isNotBlank()) {
+                        Text(
+                            trip.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    summary.baseWeightDeltaFromTargetGrams?.let { delta ->
+                        TargetDeltaBadge(delta = delta, unit = unit)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PackProgressRing(
+                        progress = summary.packProgressFraction,
+                        packedLabel = "${summary.packedItemUnits}/${summary.totalItemUnits}",
+                    )
+                    IconButton(onClick = onDeleteTrip, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete trip",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            HeroMetricStrip(summary = summary, unit = unit)
+        }
+    }
+}
+
+@Composable
+private fun TargetDeltaBadge(delta: Double, unit: WeightUnit) {
+    val label =
+        if (delta <= 0.0) {
+            "Under target by ${WeightUnitConverter.format(-delta, unit)}"
+        } else {
+            "Over target by ${WeightUnitConverter.format(delta, unit)}"
+        }
+    Spacer(modifier = Modifier.height(6.dp))
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color =
+        if (delta <= 0.0) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color =
+            if (delta <= 0.0) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            },
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun HeroMetricStrip(summary: io.appfactory.packstride.domain.model.PackWeightSummary, unit: WeightUnit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        MetricCell(
+            label = "BASE WEIGHT",
+            value = WeightUnitConverter.format(summary.baseWeightGrams, unit),
+            accent = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        MetricCell(
+            label = "PACK TOTAL",
+            value = WeightUnitConverter.format(summary.totalPackWeightGrams, unit),
+            accent = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.weight(1f),
+        )
+        MetricCell(
+            label = "SKIN-OUT",
+            value = WeightUnitConverter.format(summary.skinOutWeightGrams, unit),
+            accent = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun MetricCell(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(value, style = MonoMetrics.Medium, color = accent, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun TripChecklistRow(
+    item: TripItem,
+    unit: WeightUnit,
+    onTogglePacked: () -> Unit,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color =
+        if (item.isPacked) {
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PackCheckButton(itemId = item.id, isPacked = item.isPacked, onClick = onTogglePacked)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    textDecoration = if (item.isPacked) TextDecoration.LineThrough else TextDecoration.None,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(categoryColor(item.category)))
+                    Text(
+                        text = "${item.category.shortName} · ${item.classification.label}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = WeightUnitConverter.format(item.lineWeightGrams, unit),
+                        style = MonoMetrics.Small,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            QuantityStepper(
+                itemId = item.id,
+                quantity = item.quantity,
+                onDecrement = onDecrement,
+                onIncrement = onIncrement,
+                onDelete = onDelete,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PackCheckButton(itemId: Long, isPacked: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.size(48.dp).testTag("check_item_$itemId").clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+            Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(
+                    if (isPacked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isPacked) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = "Packed",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuantityStepper(
+    itemId: Long,
+    quantity: Int,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(
+            onClick = onDecrement,
+            enabled = quantity > 1,
+            modifier = Modifier.size(40.dp).testTag("qty_minus_$itemId"),
+        ) {
+            Icon(Icons.Default.Remove, contentDescription = "Decrease quantity", modifier = Modifier.size(18.dp))
+        }
+        Text(text = "$quantity", style = MonoMetrics.Small, modifier = Modifier.width(20.dp))
+        IconButton(onClick = onIncrement, modifier = Modifier.size(40.dp).testTag("qty_plus_$itemId")) {
+            Icon(Icons.Default.Add, contentDescription = "Increase quantity", modifier = Modifier.size(18.dp))
+        }
+        IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription = "Remove from trip",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyTripsState(
+    modifier: Modifier = Modifier,
+    onCreateNew: () -> Unit,
+    onUseTemplate: (StarterTemplate) -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("No Active Trips", style = MaterialTheme.typography.headlineSmall)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            "Start with a tuned ultralight preset or create a custom packing list.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = onCreateNew, modifier = Modifier.testTag("btn_new_trip")) { Text("Create Custom Trip") }
+        Spacer(modifier = Modifier.height(12.dp))
+        StarterCatalog.TEMPLATES.forEach { template ->
+            OutlinedButton(
+                onClick = { onUseTemplate(template) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            ) { Text("${template.name} (${template.items.size} items)") }
+        }
+    }
+}
