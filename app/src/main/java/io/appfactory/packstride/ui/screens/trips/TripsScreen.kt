@@ -624,15 +624,15 @@ private fun QuantityStepper(
         IconButton(
             onClick = onDecrement,
             enabled = quantity > 1,
-            modifier = Modifier.size(40.dp).testTag("qty_minus_$itemId"),
+            modifier = Modifier.size(48.dp).testTag("qty_minus_$itemId"),
         ) {
             Icon(Icons.Default.Remove, contentDescription = "Decrease quantity", modifier = Modifier.size(18.dp))
         }
         Text(text = "$quantity", style = MonoMetrics.Small, modifier = Modifier.width(20.dp))
-        IconButton(onClick = onIncrement, modifier = Modifier.size(40.dp).testTag("qty_plus_$itemId")) {
+        IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp).testTag("qty_plus_$itemId")) {
             Icon(Icons.Default.Add, contentDescription = "Increase quantity", modifier = Modifier.size(18.dp))
         }
-        IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
             Icon(
                 Icons.Default.Delete,
                 contentDescription = "Remove from trip",

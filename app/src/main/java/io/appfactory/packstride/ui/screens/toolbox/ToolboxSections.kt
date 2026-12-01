@@ -372,8 +372,8 @@ private data class SwapDraft(
 )
 
 private fun buildValidatedPair(draft: SwapDraft, unit: WeightUnit): KitSwapPair? {
-    val aVal = draft.weightA.trim().toDoubleOrNull()
-    val bVal = draft.weightB.trim().toDoubleOrNull()
+    val aVal = draft.weightA.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    val bVal = draft.weightB.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
     val validNames = listOf(draft.title, draft.itemA, draft.itemB).all { it.isNotBlank() }
     return if (validNames && aVal != null && bVal != null) {
         KitSwapPair(

@@ -71,8 +71,18 @@ class AppContainer private constructor(context: Context) {
         @Volatile
         private var instance: AppContainer? = null
 
-        fun from(context: Context): AppContainer = instance ?: synchronized(this) {
-            instance ?: AppContainer(context).also { instance = it }
+        fun from(context: Context): AppContainer {
+            val appCtx = context.applicationContext
+            val existing = instance
+            if (existing != null && existing.appContext === appCtx) return existing
+            return synchronized(this) {
+                val locked = instance
+                if (locked != null && locked.appContext === appCtx) {
+                    locked
+                } else {
+                    AppContainer(appCtx).also { instance = it }
+                }
+            }
         }
     }
 }

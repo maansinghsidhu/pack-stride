@@ -1,7 +1,0 @@
-appId: io.appfactory.packstride
----
-- launchApp:
-    clearState: true
-- assertVisible:
-    text: ".*"
-- takeScreenshot: "01-home-launch"

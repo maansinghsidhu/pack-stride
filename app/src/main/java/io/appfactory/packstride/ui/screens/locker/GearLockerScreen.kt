@@ -323,10 +323,10 @@ private fun GearCardFooter(
             color = MaterialTheme.colorScheme.primary,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Edit, contentDescription = "Edit gear")
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete gear")
             }
             OutlinedButton(
@@ -392,8 +392,8 @@ private fun GearEditorDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val parsed = weightText.trim().toDoubleOrNull()
-                    if (name.isBlank() || parsed == null || parsed < 0.0) {
+                    val parsed = weightText.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                    if (name.isBlank() || parsed == null) {
                         errorText = "Enter a valid gear name and non-negative weight"
                         return@Button
                     }

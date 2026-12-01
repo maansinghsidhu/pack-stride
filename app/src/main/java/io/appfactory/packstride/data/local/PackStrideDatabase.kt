@@ -30,12 +30,28 @@ abstract class PackStrideDatabase : RoomDatabase() {
         @Volatile
         private var instance: PackStrideDatabase? = null
 
-        fun getInstance(context: Context): PackStrideDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(
-                context.applicationContext,
-                PackStrideDatabase::class.java,
-                "packstride.db",
-            ).build().also { instance = it }
+        @Volatile
+        private var boundAppContext: Context? = null
+
+        fun getInstance(context: Context): PackStrideDatabase {
+            val appCtx = context.applicationContext
+            val existing = instance
+            if (existing != null && boundAppContext === appCtx) return existing
+            return synchronized(this) {
+                val locked = instance
+                if (locked != null && boundAppContext === appCtx) {
+                    locked
+                } else {
+                    Room.databaseBuilder(
+                        appCtx,
+                        PackStrideDatabase::class.java,
+                        "packstride.db",
+                    ).build().also {
+                        instance = it
+                        boundAppContext = appCtx
+                    }
+                }
+            }
         }
     }
 }

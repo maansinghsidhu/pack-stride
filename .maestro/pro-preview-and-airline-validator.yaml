@@ -1,0 +1,51 @@
+appId: io.appfactory.packstride
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "3-Season Overnight Hike"
+    timeout: 10000
+- tapOn:
+    id: "nav_toolbox"
+- extendedWaitUntil:
+    visible:
+      id: "btn_unlock_pro_preview"
+    timeout: 5000
+- takeScreenshot: "04-pro-gate-free"
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible: "Free Tier Active"
+    timeout: 5000
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: "Pro Preview Active"
+    timeout: 5000
+- assertVisible: "PRO PREVIEW"
+- takeScreenshot: "05-settings-pro-preview"
+- tapOn:
+    id: "nav_toolbox"
+- extendedWaitUntil:
+    visible: "Lufthansa (LH)"
+    timeout: 5000
+- tapOn:
+    id: "input_airline_search"
+- inputText: "Singapore"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "SQ · Singapore Airlines"
+    timeout: 5000
+- takeScreenshot: "06-airline-validator-pro"
+- tapOn:
+    id: "tool_tab_swaps"
+- extendedWaitUntil:
+    visible: "Kit A vs. Kit B Shave Simulator"
+    timeout: 5000
+- takeScreenshot: "07-kit-swap-simulator"
+- tapOn:
+    id: "tool_tab_group"
+- extendedWaitUntil:
+    visible: "Group Load Balance"
+    timeout: 5000
+- takeScreenshot: "08-group-split"

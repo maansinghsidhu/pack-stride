@@ -1,0 +1,20 @@
+appId: io.appfactory.packstride
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "3-Season Overnight Hike"
+    timeout: 10000
+- assertVisible: "PackStride"
+- takeScreenshot: "01-trips-home"
+- tapOn:
+    id: "btn_new_trip"
+- extendedWaitUntil:
+    visible: "Digital Nomad Tech Kit"
+    timeout: 5000
+- tapOn:
+    id: "btn_use_template_digital-nomad-tech"
+- extendedWaitUntil:
+    visible: "14-inch Ultrabook"
+    timeout: 8000
+- takeScreenshot: "02-new-trip-created"

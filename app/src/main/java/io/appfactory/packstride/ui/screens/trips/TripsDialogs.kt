@@ -244,8 +244,8 @@ fun AddTripItemDialog(
             if (modeQuick) {
                 Button(
                     onClick = {
-                        val wt = draft.weight.trim().toDoubleOrNull()
-                        if (draft.name.isBlank() || wt == null || wt < 0.0) {
+                        val wt = draft.weight.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                        if (draft.name.isBlank() || wt == null) {
                             errorMsg = "Provide valid item name and non-negative weight"
                             return@Button
                         }
