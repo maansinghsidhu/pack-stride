@@ -12,22 +12,19 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "nav_locker"
 - extendedWaitUntil:
-    visible: "X-Mid 1 Ultralight Shelter"
+    visible: "NB10000 Carbon Power Bank"
     timeout: 5000
 - tapOn:
     id: "fab_add_gear"
 - extendedWaitUntil:
     visible: "Add Master Gear"
     timeout: 5000
-- tapOn:
-    id: "input_gear_name"
+- tapOn: "Gear Name"
 - inputText: "Titanium Trowel"
-- tapOn:
-    id: "input_gear_weight"
+- tapOn: "Weight (g)"
 - inputText: "18"
 - hideKeyboard
-- tapOn:
-    id: "btn_save_gear"
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "Favorites"
     timeout: 5000

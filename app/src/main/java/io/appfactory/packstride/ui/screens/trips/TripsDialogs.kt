@@ -33,8 +33,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -47,6 +50,7 @@ import io.appfactory.packstride.domain.model.StarterTemplate
 import io.appfactory.packstride.domain.model.WeightUnit
 import io.appfactory.packstride.ui.theme.MonoMetrics
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CreateTripDialog(
     defaultTargetGrams: Double,
@@ -64,6 +68,7 @@ fun CreateTripDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("New Packing Trip") },
         text = {
             CreateTripBody(
@@ -184,6 +189,7 @@ private data class QuickItemDraft(
     val isShared: Boolean = false,
 )
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddTripItemDialog(
     masterGear: List<GearItem>,
@@ -199,6 +205,7 @@ fun AddTripItemDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !modeQuick, onClick = { modeQuick = false }, label = { Text("From Locker") })
@@ -386,6 +393,7 @@ private fun QuickNewItemForm(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ExportTripDialog(
     tripName: String,
@@ -400,6 +408,7 @@ fun ExportTripDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("Export $tripName") },
         text = {
             Column(

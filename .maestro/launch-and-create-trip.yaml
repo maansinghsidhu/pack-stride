@@ -12,9 +12,9 @@ appId: io.appfactory.packstride
 - extendedWaitUntil:
     visible: "Digital Nomad Tech Kit"
     timeout: 5000
-- tapOn:
-    id: "btn_use_template_digital-nomad-tech"
+- tapOn: "Digital Nomad Tech Kit"
 - extendedWaitUntil:
-    visible: "14-inch Ultrabook"
+    visible: "35L Carry-On Pack"
     timeout: 8000
+- assertVisible: "Digital Nomad Tech Kit"
 - takeScreenshot: "02-new-trip-created"
