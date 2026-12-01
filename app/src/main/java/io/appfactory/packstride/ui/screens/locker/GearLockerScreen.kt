@@ -50,9 +50,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -323,10 +326,10 @@ private fun GearCardFooter(
             color = MaterialTheme.colorScheme.primary,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Edit, contentDescription = "Edit gear")
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete gear")
             }
             OutlinedButton(
@@ -338,6 +341,7 @@ private fun GearCardFooter(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun GearEditorDialog(
     initial: GearItem?,
@@ -361,6 +365,7 @@ private fun GearEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(if (initial == null) "Add Master Gear" else "Edit Gear") },
         text = {
             GearEditorForm(
@@ -392,8 +397,8 @@ private fun GearEditorDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val parsed = weightText.trim().toDoubleOrNull()
-                    if (name.isBlank() || parsed == null || parsed < 0.0) {
+                    val parsed = weightText.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                    if (name.isBlank() || parsed == null) {
                         errorText = "Enter a valid gear name and non-negative weight"
                         return@Button
                     }

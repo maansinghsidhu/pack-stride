@@ -44,7 +44,10 @@ data class TripItem(
     val sortOrder: Int = 0,
 ) {
     val lineWeightGrams: Double
-        get() = weightGrams.coerceAtLeast(0.0) * quantity.coerceAtLeast(1)
+        get() {
+            val safeWeight = if (weightGrams.isFinite()) weightGrams.coerceAtLeast(0.0) else 0.0
+            return safeWeight * quantity.coerceAtLeast(1)
+        }
 }
 
 @Serializable

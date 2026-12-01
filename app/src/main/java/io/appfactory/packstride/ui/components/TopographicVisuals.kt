@@ -183,8 +183,9 @@ fun CategoryStackedBarChart(
                     val gap = if (slices.size > 1) 2.dp.toPx() else 0f
                     val usableWidth = (size.width - gap * (slices.size - 1)).coerceAtLeast(1f)
                     slices.forEach { slice ->
+                        val remaining = (size.width - startX).coerceAtLeast(0f)
                         val w = (slice.fractionOfSkinOut.coerceAtLeast(0.02f) * usableWidth)
-                            .coerceAtMost(size.width - startX)
+                            .coerceAtMost(remaining)
                         val isDimmed = selectedCategory != null && selectedCategory != slice.category
                         val color = categoryColor(slice.category).copy(alpha = if (isDimmed) 0.35f else 1f)
                         drawRoundRect(

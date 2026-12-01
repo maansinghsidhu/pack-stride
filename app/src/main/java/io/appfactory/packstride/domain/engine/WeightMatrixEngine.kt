@@ -18,7 +18,7 @@ object WeightMatrixEngine {
 
         items.forEach { item ->
             val qty = item.quantity.coerceAtLeast(1)
-            val lineWeight = item.weightGrams.coerceAtLeast(0.0) * qty
+            val lineWeight = item.lineWeightGrams
             when (item.classification) {
                 CarryClassification.BASE -> baseGrams += lineWeight
                 CarryClassification.WORN -> wornGrams += lineWeight

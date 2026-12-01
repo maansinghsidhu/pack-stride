@@ -26,10 +26,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,6 +64,7 @@ private enum class TopDestination(val route: String, val label: String, val icon
     SETTINGS("settings", "Settings", Icons.Default.Settings, "nav_settings"),
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(
     modifier: Modifier = Modifier,
@@ -105,7 +109,7 @@ fun AppRoot(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = { PackStrideTopBar(isPro = shellState.tier == AppTier.PRO) },
         bottomBar = { PackStrideBottomBar(navController = navController) },

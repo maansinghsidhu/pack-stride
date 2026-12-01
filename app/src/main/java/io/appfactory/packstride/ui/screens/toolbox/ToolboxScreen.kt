@@ -152,6 +152,20 @@ private fun ToolboxFeatureBody(
         return
     }
 
+    if (state.activeTrip == null) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = "Create or select a trip on the Trips tab to validate or split live trip gear.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(14.dp),
+            )
+        }
+    }
+
     when (state.selectedTab) {
         ToolboxTab.AIRLINE ->
             AirlineValidatorSection(
