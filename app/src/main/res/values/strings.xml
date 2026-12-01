@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PackStride</string>
+    <string name="widget_description">Active trip packing progress, base weight, and total pack weight.</string>
+    <string name="shortcut_new_trip_short">New Trip</string>
+    <string name="shortcut_new_trip_long">Create a new packing trip</string>
+    <string name="shortcut_quick_add_short">Add Gear</string>
+    <string name="shortcut_quick_add_long">Quick add gear to Locker</string>
 </resources>

@@ -1,0 +1,516 @@
+package io.appfactory.packstride.ui.screens.locker
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
+import io.appfactory.packstride.domain.model.CarryClassification
+import io.appfactory.packstride.domain.model.GearCategory
+import io.appfactory.packstride.domain.model.GearItem
+import io.appfactory.packstride.domain.model.WeightUnit
+import io.appfactory.packstride.ui.theme.MonoMetrics
+import io.appfactory.packstride.ui.theme.categoryColor
+
+@Composable
+fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, modifier: Modifier = Modifier) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var editingItem by remember { mutableStateOf<GearItem?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openQuickAddTrigger) {
+        if (openQuickAddTrigger > 0) {
+            editingItem = null
+            showEditor = true
+        }
+    }
+
+    LaunchedEffect(state.statusBanner) {
+        val msg = state.statusBanner
+        if (msg != null) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearBanner()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    editingItem = null
+                    showEditor = true
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.testTag("fab_add_gear"),
+            ) { Icon(Icons.Default.Add, contentDescription = "Add gear item") }
+        },
+    ) { innerPadding ->
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            LockerHeader(
+                state = state,
+                onSearchChange = viewModel::setSearchQuery,
+                onToggleFavorites = viewModel::toggleFavoritesOnly,
+                onSelectCategory = viewModel::selectCategory,
+            )
+            LockerBodyList(
+                state = state,
+                viewModel = viewModel,
+                onEdit = { item ->
+                    editingItem = item
+                    showEditor = true
+                },
+            )
+        }
+    }
+
+    if (showEditor) {
+        GearEditorDialog(
+            initial = editingItem,
+            defaultUnit = state.preferences.preferredWeightUnit,
+            onDismiss = { showEditor = false },
+            onSave = { saved ->
+                viewModel.saveGearItem(saved)
+                showEditor = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun LockerBodyList(state: GearLockerUiState, viewModel: GearLockerViewModel, onEdit: (GearItem) -> Unit) {
+    if (state.filteredGear.isEmpty()) {
+        LockerEmptyState(
+            hasActiveFilters = state.searchQuery.isNotBlank() || state.selectedCategory != null || state.favoritesOnly,
+            onReset = {
+                viewModel.setSearchQuery("")
+                viewModel.selectCategory(null)
+                if (state.favoritesOnly) viewModel.toggleFavoritesOnly()
+            },
+        )
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(state.filteredGear, key = { it.id }) { item ->
+            GearLockerCard(
+                item = item,
+                primaryUnit = state.preferences.preferredWeightUnit,
+                secondaryUnit = state.preferences.secondaryWeightUnit,
+                hasActiveTrip = state.activeTrip != null,
+                onAddToTrip = { viewModel.addGearToActiveTrip(item) },
+                onToggleFavorite = { viewModel.toggleFavorite(item) },
+                onEdit = { onEdit(item) },
+                onDelete = { viewModel.deleteGearItem(item.id) },
+            )
+        }
+        item { Spacer(modifier = Modifier.height(72.dp)) }
+    }
+}
+
+@Composable
+private fun LockerEmptyState(hasActiveFilters: Boolean, onReset: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("No Gear Items Found", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            "Try clearing filters or add new gear with the + button.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (hasActiveFilters) {
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedButton(onClick = onReset) { Text("Reset Filters") }
+        }
+    }
+}
+
+@Composable
+private fun LockerHeader(
+    state: GearLockerUiState,
+    onSearchChange: (String) -> Unit,
+    onToggleFavorites: () -> Unit,
+    onSelectCategory: (GearCategory?) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = onSearchChange,
+            placeholder = { Text("Search ${state.allGear.size} gear items by name or brand") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_locker_search"),
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(selected = state.favoritesOnly, onClick = onToggleFavorites, label = { Text("Favorites") })
+            FilterChip(
+                selected = state.selectedCategory == null,
+                onClick = { onSelectCategory(null) },
+                label = { Text("All") },
+            )
+            GearCategory.entries.forEach { cat ->
+                FilterChip(
+                    selected = state.selectedCategory == cat,
+                    onClick = { onSelectCategory(if (state.selectedCategory == cat) null else cat) },
+                    label = { Text(cat.shortName) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GearLockerCard(
+    item: GearItem,
+    primaryUnit: WeightUnit,
+    secondaryUnit: WeightUnit,
+    hasActiveTrip: Boolean,
+    onAddToTrip: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            GearCardHeader(item = item, onToggleFavorite = onToggleFavorite)
+            if (item.notes.isNotBlank()) {
+                Text(
+                    item.notes,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            GearCardFooter(
+                item = item,
+                primaryUnit = primaryUnit,
+                secondaryUnit = secondaryUnit,
+                hasActiveTrip = hasActiveTrip,
+                onAddToTrip = onAddToTrip,
+                onEdit = onEdit,
+                onDelete = onDelete,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GearCardHeader(item: GearItem, onToggleFavorite: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(categoryColor(item.category)))
+        Spacer(modifier = Modifier.size(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                item.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val meta =
+                listOfNotNull(
+                    item.brand.takeIf { it.isNotBlank() },
+                    item.category.shortName,
+                    item.classification.label,
+                ).joinToString(" · ")
+            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
+            Icon(
+                imageVector = if (item.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                contentDescription = "Toggle favorite",
+                tint =
+                if (item.isFavorite) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun GearCardFooter(
+    item: GearItem,
+    primaryUnit: WeightUnit,
+    secondaryUnit: WeightUnit,
+    hasActiveTrip: Boolean,
+    onAddToTrip: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            WeightUnitConverter.formatDual(item.weightGrams, primaryUnit, secondaryUnit),
+            style = MonoMetrics.Medium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Default.Edit, contentDescription = "Edit gear")
+            }
+            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete gear")
+            }
+            OutlinedButton(
+                onClick = onAddToTrip,
+                enabled = hasActiveTrip,
+                modifier = Modifier.testTag("btn_add_to_active_trip_${item.id}"),
+            ) { Text("+ Trip") }
+        }
+    }
+}
+
+@Composable
+private fun GearEditorDialog(
+    initial: GearItem?,
+    defaultUnit: WeightUnit,
+    onDismiss: () -> Unit,
+    onSave: (GearItem) -> Unit,
+) {
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var brand by remember { mutableStateOf(initial?.brand.orEmpty()) }
+    var unit by remember { mutableStateOf(defaultUnit) }
+    var weightText by remember {
+        mutableStateOf(
+            initial?.let { WeightUnitConverter.format(it.weightGrams, defaultUnit, includeUnit = false) }.orEmpty(),
+        )
+    }
+    var category by remember { mutableStateOf(initial?.category ?: GearCategory.MISC) }
+    var classification by remember { mutableStateOf(initial?.classification ?: CarryClassification.BASE) }
+    var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
+    var favorite by remember { mutableStateOf(initial?.isFavorite ?: false) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Add Master Gear" else "Edit Gear") },
+        text = {
+            GearEditorForm(
+                name = name,
+                brand = brand,
+                weightText = weightText,
+                unit = unit,
+                category = category,
+                classification = classification,
+                notes = notes,
+                favorite = favorite,
+                errorText = errorText,
+                onNameChange = {
+                    name = it
+                    errorText = null
+                },
+                onBrandChange = { brand = it },
+                onWeightChange = {
+                    weightText = it
+                    errorText = null
+                },
+                onUnitChange = { unit = it },
+                onCategoryChange = { category = it },
+                onClassChange = { classification = it },
+                onNotesChange = { notes = it },
+                onFavoriteChange = { favorite = it },
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val parsed = weightText.trim().toDoubleOrNull()
+                    if (name.isBlank() || parsed == null || parsed < 0.0) {
+                        errorText = "Enter a valid gear name and non-negative weight"
+                        return@Button
+                    }
+                    val grams = WeightUnitConverter.toGrams(parsed, unit)
+                    onSave(
+                        (initial ?: GearItem(name = name, weightGrams = grams)).copy(
+                            name = name.trim(),
+                            brand = brand.trim(),
+                            category = category,
+                            weightGrams = grams,
+                            classification = classification,
+                            notes = notes.trim(),
+                            isFavorite = favorite,
+                        ),
+                    )
+                },
+                modifier = Modifier.testTag("btn_save_gear"),
+            ) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun GearEditorForm(
+    name: String,
+    brand: String,
+    weightText: String,
+    unit: WeightUnit,
+    category: GearCategory,
+    classification: CarryClassification,
+    notes: String,
+    favorite: Boolean,
+    errorText: String?,
+    onNameChange: (String) -> Unit,
+    onBrandChange: (String) -> Unit,
+    onWeightChange: (String) -> Unit,
+    onUnitChange: (WeightUnit) -> Unit,
+    onCategoryChange: (GearCategory) -> Unit,
+    onClassChange: (CarryClassification) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onFavoriteChange: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text("Gear Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_gear_name"),
+        )
+        OutlinedTextField(
+            value = brand,
+            onValueChange = onBrandChange,
+            label = { Text("Brand (optional)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = weightText,
+            onValueChange = onWeightChange,
+            label = { Text("Weight (${unit.shortLabel})") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_gear_weight"),
+        )
+        UnitClassCategoryPickers(unit, classification, category, onUnitChange, onClassChange, onCategoryChange)
+        OutlinedTextField(
+            value = notes,
+            onValueChange = onNotesChange,
+            label = { Text("Notes / Specs") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = favorite, onCheckedChange = onFavoriteChange)
+            Text("Pin to Favorites")
+        }
+        errorText?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun UnitClassCategoryPickers(
+    unit: WeightUnit,
+    classification: CarryClassification,
+    category: GearCategory,
+    onUnitChange: (WeightUnit) -> Unit,
+    onClassChange: (CarryClassification) -> Unit,
+    onCategoryChange: (GearCategory) -> Unit,
+) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        WeightUnit.entries.forEach { u ->
+            FilterChip(selected = unit == u, onClick = { onUnitChange(u) }, label = { Text(u.shortLabel) })
+        }
+    }
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        CarryClassification.entries.forEach { cls ->
+            FilterChip(selected = classification == cls, onClick = { onClassChange(cls) }, label = { Text(cls.label) })
+        }
+    }
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        GearCategory.entries.forEach { cat ->
+            FilterChip(selected = category == cat, onClick = { onCategoryChange(cat) }, label = { Text(cat.shortName) })
+        }
+    }
+}

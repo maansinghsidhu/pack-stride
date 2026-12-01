@@ -1,0 +1,149 @@
+package io.appfactory.packstride.ui.screens.locker
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.WidgetRefreshTrigger
+import io.appfactory.packstride.data.prefs.UserPreferences
+import io.appfactory.packstride.data.prefs.UserPreferencesRepository
+import io.appfactory.packstride.data.repository.GearLockerRepository
+import io.appfactory.packstride.data.repository.TripChecklistRepository
+import io.appfactory.packstride.data.repository.TripRepository
+import io.appfactory.packstride.domain.model.GearCategory
+import io.appfactory.packstride.domain.model.GearItem
+import io.appfactory.packstride.domain.model.Trip
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class GearLockerUiState(
+    val allGear: List<GearItem> = emptyList(),
+    val filteredGear: List<GearItem> = emptyList(),
+    val searchQuery: String = "",
+    val selectedCategory: GearCategory? = null,
+    val favoritesOnly: Boolean = false,
+    val activeTrip: Trip? = null,
+    val preferences: UserPreferences = UserPreferences(),
+    val statusBanner: String? = null,
+)
+
+class GearLockerViewModel(
+    private val gearLockerRepository: GearLockerRepository,
+    private val tripRepository: TripRepository,
+    private val checklistRepository: TripChecklistRepository,
+    private val preferencesRepository: UserPreferencesRepository,
+    private val widgetRefreshTrigger: WidgetRefreshTrigger,
+) : ViewModel() {
+    private val searchQuery = MutableStateFlow("")
+    private val selectedCategory = MutableStateFlow<GearCategory?>(null)
+    private val favoritesOnly = MutableStateFlow(false)
+    private val statusBanner = MutableStateFlow<String?>(null)
+
+    private val filterFlow = combine(searchQuery, selectedCategory, favoritesOnly, statusBanner) { q, cat, fav, msg ->
+        LockerFilters(q, cat, fav, msg)
+    }
+
+    val uiState: StateFlow<GearLockerUiState> =
+        combine(
+            gearLockerRepository.observeMasterGear(),
+            tripRepository.observeTrips(),
+            preferencesRepository.preferences,
+            filterFlow,
+        ) { gear, trips, prefs, filters ->
+            val active = trips.firstOrNull { it.id == prefs.activeTripId } ?: trips.firstOrNull()
+            val q = filters.query.trim().lowercase()
+            val filtered =
+                gear.filter { item ->
+                    val matchesQuery =
+                        q.isBlank() ||
+                            item.name.lowercase().contains(q) ||
+                            item.brand.lowercase().contains(q) ||
+                            item.notes.lowercase().contains(q)
+                    val matchesCategory = filters.category == null || item.category == filters.category
+                    val matchesFav = !filters.favoritesOnly || item.isFavorite
+                    matchesQuery && matchesCategory && matchesFav
+                }
+            GearLockerUiState(
+                allGear = gear,
+                filteredGear = filtered,
+                searchQuery = filters.query,
+                selectedCategory = filters.category,
+                favoritesOnly = filters.favoritesOnly,
+                activeTrip = active,
+                preferences = prefs,
+                statusBanner = filters.banner,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = GearLockerUiState(),
+        )
+
+    fun setSearchQuery(query: String) {
+        searchQuery.value = query
+    }
+
+    fun selectCategory(category: GearCategory?) {
+        selectedCategory.value = category
+    }
+
+    fun toggleFavoritesOnly() {
+        favoritesOnly.value = !favoritesOnly.value
+    }
+
+    fun clearBanner() {
+        statusBanner.value = null
+    }
+
+    fun saveGearItem(item: GearItem) {
+        viewModelScope.launch {
+            gearLockerRepository.upsertGearItem(item)
+            statusBanner.value = "Saved \"${item.name}\" to Master Locker"
+        }
+    }
+
+    fun toggleFavorite(item: GearItem) {
+        viewModelScope.launch {
+            gearLockerRepository.upsertGearItem(item.copy(isFavorite = !item.isFavorite))
+        }
+    }
+
+    fun deleteGearItem(id: Long) {
+        viewModelScope.launch {
+            gearLockerRepository.deleteGearItem(id)
+        }
+    }
+
+    fun addGearToActiveTrip(item: GearItem) {
+        val trip = uiState.value.activeTrip ?: return
+        viewModelScope.launch {
+            checklistRepository.addGearToTrip(tripId = trip.id, gearItem = item)
+            widgetRefreshTrigger.refresh()
+            statusBanner.value = "Added \"${item.name}\" to ${trip.name}"
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = GearLockerViewModel(
+                gearLockerRepository = container.gearLockerRepository,
+                tripRepository = container.tripRepository,
+                checklistRepository = container.tripChecklistRepository,
+                preferencesRepository = container.preferencesRepository,
+                widgetRefreshTrigger = container.widgetRefreshTrigger,
+            ) as T
+        }
+    }
+}
+
+private data class LockerFilters(
+    val query: String,
+    val category: GearCategory?,
+    val favoritesOnly: Boolean,
+    val banner: String?,
+)

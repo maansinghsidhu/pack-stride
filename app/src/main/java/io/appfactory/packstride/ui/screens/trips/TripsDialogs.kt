@@ -1,0 +1,446 @@
+package io.appfactory.packstride.ui.screens.trips
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.appfactory.packstride.data.catalog.StarterCatalog
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
+import io.appfactory.packstride.domain.model.CarryClassification
+import io.appfactory.packstride.domain.model.GearCategory
+import io.appfactory.packstride.domain.model.GearItem
+import io.appfactory.packstride.domain.model.StarterTemplate
+import io.appfactory.packstride.domain.model.WeightUnit
+import io.appfactory.packstride.ui.theme.MonoMetrics
+
+@Composable
+fun CreateTripDialog(
+    defaultTargetGrams: Double,
+    preferredUnit: WeightUnit,
+    onDismiss: () -> Unit,
+    onCreateBlank: (name: String, subtitle: String, targetGrams: Double?) -> Unit,
+    onUseTemplate: (StarterTemplate) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var subtitle by remember { mutableStateOf("") }
+    var targetText by remember {
+        mutableStateOf(WeightUnitConverter.format(defaultTargetGrams, preferredUnit, includeUnit = false))
+    }
+    var validationError by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New Packing Trip") },
+        text = {
+            CreateTripBody(
+                name = name,
+                subtitle = subtitle,
+                targetText = targetText,
+                preferredUnit = preferredUnit,
+                validationError = validationError,
+                onNameChange = {
+                    name = it
+                    validationError = null
+                },
+                onSubtitleChange = { subtitle = it },
+                onTargetChange = {
+                    targetText = it
+                    validationError = null
+                },
+                onUseTemplate = {
+                    onUseTemplate(it)
+                    onDismiss()
+                },
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val cleanName = name.trim()
+                    if (cleanName.isBlank()) {
+                        validationError = "Enter a trip name or tap a template above"
+                        return@Button
+                    }
+                    val parsed = targetText.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+                    val targetGrams = parsed?.let { WeightUnitConverter.toGrams(it, preferredUnit) }
+                    onCreateBlank(cleanName, subtitle.trim(), targetGrams)
+                    onDismiss()
+                },
+                modifier = Modifier.testTag("btn_confirm_create_trip"),
+            ) { Text("Create Trip") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun CreateTripBody(
+    name: String,
+    subtitle: String,
+    targetText: String,
+    preferredUnit: WeightUnit,
+    validationError: String?,
+    onNameChange: (String) -> Unit,
+    onSubtitleChange: (String) -> Unit,
+    onTargetChange: (String) -> Unit,
+    onUseTemplate: (StarterTemplate) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Start from a Starter Template", style = MaterialTheme.typography.titleSmall)
+        StarterCatalog.TEMPLATES.forEach { template ->
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("btn_use_template_${template.key}")
+                    .clickable { onUseTemplate(template) },
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(template.name, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "${template.subtitle} · ${template.items.size} items",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        Text("Or Create Custom Trip", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text("Trip Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_trip_name"),
+        )
+        OutlinedTextField(
+            value = subtitle,
+            onValueChange = onSubtitleChange,
+            label = { Text("Route / Airline Note (optional)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_trip_subtitle"),
+        )
+        OutlinedTextField(
+            value = targetText,
+            onValueChange = onTargetChange,
+            label = { Text("Target Base Weight (${preferredUnit.shortLabel})") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        validationError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private data class QuickItemDraft(
+    val name: String = "",
+    val weight: String = "",
+    val unit: WeightUnit,
+    val category: GearCategory = GearCategory.MISC,
+    val classification: CarryClassification = CarryClassification.BASE,
+    val isShared: Boolean = false,
+)
+
+@Composable
+fun AddTripItemDialog(
+    masterGear: List<GearItem>,
+    preferredUnit: WeightUnit,
+    onDismiss: () -> Unit,
+    onPickFromLocker: (GearItem) -> Unit,
+    onQuickCreate: (String, Double, GearCategory, CarryClassification, Boolean) -> Unit,
+) {
+    var modeQuick by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf(QuickItemDraft(unit = preferredUnit)) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !modeQuick, onClick = { modeQuick = false }, label = { Text("From Locker") })
+                FilterChip(
+                    selected = modeQuick,
+                    onClick = { modeQuick = true },
+                    label = { Text("Quick New") },
+                    modifier = Modifier.testTag("chip_quick_new_item"),
+                )
+            }
+        },
+        text = {
+            if (!modeQuick) {
+                LockerPickerList(masterGear, search, preferredUnit, { search = it }) {
+                    onPickFromLocker(it)
+                    onDismiss()
+                }
+            } else {
+                QuickNewItemForm(
+                    name = draft.name,
+                    weight = draft.weight,
+                    unit = draft.unit,
+                    category = draft.category,
+                    classification = draft.classification,
+                    isShared = draft.isShared,
+                    errorMsg = errorMsg,
+                    onNameChange = {
+                        draft = draft.copy(name = it)
+                        errorMsg = null
+                    },
+                    onWeightChange = {
+                        draft = draft.copy(weight = it)
+                        errorMsg = null
+                    },
+                    onUnitChange = { draft = draft.copy(unit = it) },
+                    onCategoryChange = { draft = draft.copy(category = it) },
+                    onClassChange = { draft = draft.copy(classification = it) },
+                    onSharedChange = { draft = draft.copy(isShared = it) },
+                )
+            }
+        },
+        confirmButton = {
+            if (modeQuick) {
+                Button(
+                    onClick = {
+                        val wt = draft.weight.trim().toDoubleOrNull()
+                        if (draft.name.isBlank() || wt == null || wt < 0.0) {
+                            errorMsg = "Provide valid item name and non-negative weight"
+                            return@Button
+                        }
+                        val grams = WeightUnitConverter.toGrams(wt, draft.unit)
+                        onQuickCreate(draft.name.trim(), grams, draft.category, draft.classification, draft.isShared)
+                        onDismiss()
+                    },
+                    modifier = Modifier.testTag("btn_confirm_quick_add"),
+                ) { Text("Add Item") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun LockerPickerList(
+    masterGear: List<GearItem>,
+    search: String,
+    preferredUnit: WeightUnit,
+    onSearchChange: (String) -> Unit,
+    onPick: (GearItem) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = search,
+            onValueChange = onSearchChange,
+            label = { Text("Search Master Gear") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        val matches = masterGear.filter { search.isBlank() || it.name.contains(search, ignoreCase = true) }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(matches, key = { it.id }) { gear ->
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth().clickable { onPick(gear) },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(gear.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${gear.category.shortName} · ${gear.classification.label}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            WeightUnitConverter.format(gear.weightGrams, preferredUnit),
+                            style = MonoMetrics.Small,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickNewItemForm(
+    name: String,
+    weight: String,
+    unit: WeightUnit,
+    category: GearCategory,
+    classification: CarryClassification,
+    isShared: Boolean,
+    errorMsg: String?,
+    onNameChange: (String) -> Unit,
+    onWeightChange: (String) -> Unit,
+    onUnitChange: (WeightUnit) -> Unit,
+    onCategoryChange: (GearCategory) -> Unit,
+    onClassChange: (CarryClassification) -> Unit,
+    onSharedChange: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text("Item Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_quick_gear_name"),
+        )
+        OutlinedTextField(
+            value = weight,
+            onValueChange = onWeightChange,
+            label = { Text("Weight (${unit.shortLabel})") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_quick_gear_weight"),
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            WeightUnit.entries.forEach { u ->
+                FilterChip(selected = unit == u, onClick = { onUnitChange(u) }, label = { Text(u.shortLabel) })
+            }
+        }
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            CarryClassification.entries.forEach { cls ->
+                FilterChip(selected = classification == cls, onClick = {
+                    onClassChange(cls)
+                }, label = { Text(cls.label) })
+            }
+        }
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            GearCategory.entries.forEach { cat ->
+                FilterChip(selected = category == cat, onClick = {
+                    onCategoryChange(cat)
+                }, label = { Text(cat.shortName) })
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = isShared, onCheckedChange = onSharedChange)
+            Text("Shared group gear item", style = MaterialTheme.typography.bodyMedium)
+        }
+        errorMsg?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+fun ExportTripDialog(
+    tripName: String,
+    markdownPreview: String,
+    isPro: Boolean,
+    onDismiss: () -> Unit,
+    onShareMarkdown: () -> Unit,
+    onSharePlainText: () -> Unit,
+    onExportLighterPackCsv: () -> Unit,
+    onExportVisualPng: () -> Unit,
+    onExportPdfManifest: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Export $tripName") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Free Offline Exports", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f)) { Text("Markdown") }
+                    OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f)) { Text("Plain Text") }
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text(
+                    if (isPro) "Pro Field Exports (Unlocked)" else "Pro Exports (Enable in Settings)",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                OutlinedButton(onClick = onExportLighterPackCsv, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
+                    Text("Share LighterPack CSV")
+                }
+                OutlinedButton(onClick = onExportVisualPng, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
+                    Text("Share Visual Gear-Grid PNG")
+                }
+                OutlinedButton(onClick = onExportPdfManifest, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
+                    Text("Share PDF Trip Manifest")
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 140.dp),
+                ) {
+                    Text(
+                        text = markdownPreview.take(420),
+                        style = MonoMetrics.Small,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(10.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+    )
+}

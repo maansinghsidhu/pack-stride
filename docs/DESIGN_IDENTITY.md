@@ -1,10 +1,32 @@
 # Design Identity — PackStride
 
-Complete this brief **before** implementing UI screens (see `.agents/skills/android-design-craft/SKILL.md`).
-
-- **Archetype**: (Editorial Ink / Tactile Instrument / Organic Calm / Swiss Utility / Vivid Expressive / Darkroom Studio)
-- **Brand Mood**:
+- **Archetype**: Topographic Alpine Field-Guide (tactile outdoor precision instrument meets editorial trailhead field guide — never a generic purple Material template).
+- **Brand Mood**: Crisp, rugged alpine clarity. Warm limestone paper in daylight, deep alpine slate at night, topographic contour lines across hero metrics, and signal rescue-yellow / pine-teal instrumentation inspired by backcountry trail markers and precision gram scales.
 - **Primary & Accent Palette (Light / Dark)**:
+  - **Daylight (Limestone Field Paper — Default Light)**:
+    - Background / Surface: Warm Limestone `#F5F4F0` / `#FCFBF8`, Surface Container `#EFECE3` / `#E5E0D4`
+    - Primary (Pine Teal): `#0F766E` (`onPrimary = #FFFFFF`, `primaryContainer = #CCFBF1`, `onPrimaryContainer = #064E48`)
+    - Secondary (Rescue Amber): `#B45309` (`secondaryContainer = #FEF3C7`, `onSecondaryContainer = #451A03`)
+    - Tertiary (Alpine Glacier): `#0369A1` (`tertiaryContainer = #E0F2FE`, `onTertiaryContainer = #0C4A6E`)
+    - Error / Overweight: `#B91C1C` (`errorContainer = #FEE2E2`)
+    - Text / Ink: `#141A1C` (`onSurfaceVariant = #4B5558`)
+  - **Alpine Slate (Night Trail — Dark)**:
+    - Background / Surface: Alpine Slate `#0C1012` / `#111618`, Surface Container `#171E21` / `#222B2F`
+    - Primary (Luminous Pine): `#2DD4BF` (`onPrimary = #032B27`, `primaryContainer = #0F4C46`, `onPrimaryContainer = #99F6E4`)
+    - Secondary (Signal Rescue Yellow): `#EAB308` (`onSecondary = #261C00`, `secondaryContainer = #453506`, `onSecondaryContainer = #FEF08A`)
+    - Tertiary (Glacier Blue): `#38BDF8` (`tertiaryContainer = #0C4A6E`)
+    - Error / Overweight: `#F87171` (`errorContainer = #450A0A`)
+    - Text / Ink: `#F1F4F4` (`onSurfaceVariant = #9CA8AB`)
+  - **Material You Dynamic Color**: Supported as an optional toggle in Settings (`useDynamicColor`), defaulting to `false` so the bespoke Topographic Alpine Field-Guide identity renders consistently out of the box.
 - **Typography Pairing**:
+  - Display & Section Headers: Bold geometric `SansSerif` with tight tracking (`-0.02em`) for trip titles and category headers.
+  - Telemetry & Weight Instrumentation: Crisp `Monospace` with `fontFeatureSettings = "tnum"` (tabular numerals) for every gram/oz/lb/kg weight figure, percentage gauge, and swap delta so columns align cleanly without jitter.
 - **Signature Micro-Interaction & Haptics**:
-- **Native Android Superpower** (Widget / Quick Settings Tile / App Shortcuts / Share Target):
+  - Custom Compose `Canvas` **Topographic Contour Backdrop** on the active trip hero card.
+  - Custom Compose `Canvas` **Interactive Stacked-Bar Category Weight Chart** with animated transitions and tap-to-filter category pills.
+  - Custom Compose `Canvas` **Pack Progress Ring** + **Airline Scale Limit Gauge** with threshold markers.
+  - Tactile `HapticFeedbackType.TextHandleMove` / `LongPress` feedback when checking off packing items, incrementing quantities, or toggling Kit A/B swaps (controlled by user preference).
+- **Native Android Superpower**:
+  - **Jetpack Glance Home Screen Widget** (`PackStrideWidget`): Shows active trip name, Base Weight, Pack Weight, and Packed Progress, updating automatically when items are packed.
+  - **Static App Shortcuts** (`shortcuts.xml`): `'New Trip'` and `'Quick Add Gear'` deep-linking directly into trip/gear creation flows.
+  - **Offline Export & Share Sheet**: Share Markdown, Plain Text, LighterPack CSV, Printable Visual Gear-Grid PNG, and PDF Trip Manifest via `FileProvider`.
