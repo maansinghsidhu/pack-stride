@@ -1,8 +1,22 @@
-PackStride is an open-source, offline-first Android app built for speed, clarity, and privacy.
+PackStride is a fast, privacy-first backpacking gear weight calculator offline and carry on luggage weight tracker built for thru-hikers, ultralight campers, and minimalist one-bag travelers.
 
-Features:
-- Works 100% offline with zero account required
-- Zero ads, zero analytics, zero tracking
-- Modern Material 3 design with dark mode
+Whether you are dialing in a sub-4 kg ultralight hiking gear list or checking strict cabin baggage limits before boarding, PackStride works as a complete packing list app offline no ads — with zero account walls, zero trackers, and zero internet permission required.
 
-Open source under an OSI-approved license.
+KEY FREE FEATURES (100% OFFLINE):
+- Master Gear Locker: Store reusable equipment with exact weights in grams, ounces, pounds, or kilograms (g / oz / lb / kg), brand specs, favorites, and Base / Worn / Consumable classification.
+- Interactive Category Weight Matrix: Stacked-bar category breakdown calculating Base Weight, Consumables, Worn Weight, Total Pack Weight, and Skin-Out Weight in real time.
+- Unlimited Trip Checklists: Tap-to-pack progress rings, tactile quantity steppers, and category/status filters.
+- Starter Templates: Instant Weekend Carry-On, 3-Season Overnight Hike, and Digital Nomad Tech Kit presets.
+- Shareable Offline Exports: Export clean Markdown and plain-text checklists with one tap.
+- Native Android Extras: Jetpack Glance home screen widget for active trip progress and App Shortcuts for New Trip & Quick Add Gear.
+
+PRO FIELD TOOLS (INCLUDED FOR LOCAL PREVIEW):
+- Airline Carry-On & Checked Validator: Instant pass, near-limit, and overweight alerts across 42+ bundled global airlines (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas, and more) with heaviest-item trim suggestions.
+- Shave Grams Kit A vs. Kit B Simulator: Compare lighter gear upgrades side by side and calculate exact grams and ounces saved.
+- Multi-Person Group Gear Split: Assign shared tents, stoves, and first-aid kits across hikers and auto-balance per-person pack load.
+- LighterPack Android Offline CSV & Visual Manifests: Import and export LighterPack-compatible CSV files plus generate printable Visual Gear-Grid PNGs and PDF Trip Manifests offline.
+
+PRIVACY & OPEN SOURCE:
+- Works 100% offline — zero ads, zero analytics, zero telemetry, zero internet permission in the FOSS release.
+- Full JSON backup & restore so you always own your gear data.
+- Built in Kotlin & Jetpack Compose with Material 3 and Alpine Dark / Daylight Limestone themes.
