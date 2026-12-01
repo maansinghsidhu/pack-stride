@@ -36,7 +36,13 @@ class PackStrideUiFlowTest {
 
         // Navigate to Settings and toggle Pro Preview ON
         composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText("Free Tier Active").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText("Pro Preview Active").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Pro Preview Active").assertIsDisplayed()
 
         // Return to Tools -> Airline Validator is unlocked
@@ -48,7 +54,13 @@ class PackStrideUiFlowTest {
 
         // Downgrade Pro -> Free -> gracefully re-locks without losing trip data
         composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText("Pro Preview Active").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000L) {
+            composeRule.onAllNodesWithText("Free Tier Active").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("nav_toolbox").performClick()
         composeRule.onNodeWithTag("btn_unlock_pro_preview").assertIsDisplayed()
     }
