@@ -186,6 +186,7 @@ fun CategoryStackedBarChart(
                 .background(trackColor),
         ) {
             if (slices.isNotEmpty()) {
+                val sliceColors = slices.associate { it.category to categoryColor(it.category) }
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     var startX = 0f
                     val gap = if (slices.size > 1) 2.dp.toPx() else 0f
@@ -195,7 +196,8 @@ fun CategoryStackedBarChart(
                         val w = (slice.fractionOfSkinOut.coerceAtLeast(0.02f) * usableWidth)
                             .coerceAtMost(remaining)
                         val isDimmed = selectedCategory != null && selectedCategory != slice.category
-                        val color = categoryColor(slice.category).copy(alpha = if (isDimmed) 0.35f else 1f)
+                        val baseColor = sliceColors.getValue(slice.category)
+                        val color = baseColor.copy(alpha = if (isDimmed) 0.35f else 1f)
                         drawRoundRect(
                             color = color,
                             topLeft = Offset(startX, 0f),
