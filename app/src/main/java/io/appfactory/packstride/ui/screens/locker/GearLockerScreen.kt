@@ -478,15 +478,17 @@ private fun GearEditorDialog(
                 onClick = {
                     val saved =
                         buildValidatedGearItem(
-                            initial = initial,
-                            name = name,
-                            brand = brand,
-                            weightText = weightText,
-                            unit = unit,
-                            category = category,
-                            classification = classification,
-                            notes = notes,
-                            favorite = favorite,
+                            GearEditorDraft(
+                                initial = initial,
+                                name = name,
+                                brand = brand,
+                                weightText = weightText,
+                                unit = unit,
+                                category = category,
+                                classification = classification,
+                                notes = notes,
+                                favorite = favorite,
+                            ),
                         )
                     if (saved == null) {
                         errorText = "Enter a valid gear name and non-negative weight"
@@ -501,39 +503,44 @@ private fun GearEditorDialog(
     )
 }
 
-private fun buildValidatedGearItem(
-    initial: GearItem?,
-    name: String,
-    brand: String,
-    weightText: String,
-    unit: WeightUnit,
-    category: GearCategory,
-    classification: CarryClassification,
-    notes: String,
-    favorite: Boolean,
-): GearItem? {
-    val parsed = parseGearWeight(weightText)
-    if (name.isBlank() || parsed == null) return null
-    val grams = WeightUnitConverter.toGrams(parsed, unit)
-    return (initial ?: GearItem(name = name, weightGrams = grams)).copy(
-        name = name.trim(),
-        brand = brand.trim(),
-        category = category,
-        weightGrams = grams,
-        classification = classification,
-        notes = notes.trim(),
-        isFavorite = favorite,
-    )
+private data class GearEditorDraft(
+    val initial: GearItem?,
+    val name: String,
+    val brand: String,
+    val weightText: String,
+    val unit: WeightUnit,
+    val category: GearCategory,
+    val classification: CarryClassification,
+    val notes: String,
+    val favorite: Boolean,
+)
+
+private fun buildValidatedGearItem(draft: GearEditorDraft): GearItem? {
+    val parsed = parseGearWeight(draft.weightText)
+    return if (draft.name.isBlank() || parsed == null) {
+        null
+    } else {
+        val grams = WeightUnitConverter.toGrams(parsed, draft.unit)
+        (draft.initial ?: GearItem(name = draft.name, weightGrams = grams)).copy(
+            name = draft.name.trim(),
+            brand = draft.brand.trim(),
+            category = draft.category,
+            weightGrams = grams,
+            classification = draft.classification,
+            notes = draft.notes.trim(),
+            isFavorite = draft.favorite,
+        )
+    }
 }
 
 private fun parseGearWeight(raw: String): Double? =
     raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
 
 private fun convertGearWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
-    if (fromUnit == toUnit) return weightText
-    val cur = parseGearWeight(weightText) ?: return weightText
-    val grams = WeightUnitConverter.toGrams(cur, fromUnit)
-    return WeightUnitConverter.format(grams, toUnit, includeUnit = false)
+    val cur = if (fromUnit == toUnit) null else parseGearWeight(weightText)
+    return cur?.let {
+        WeightUnitConverter.format(WeightUnitConverter.toGrams(it, fromUnit), toUnit, includeUnit = false)
+    } ?: weightText
 }
 
 @Composable

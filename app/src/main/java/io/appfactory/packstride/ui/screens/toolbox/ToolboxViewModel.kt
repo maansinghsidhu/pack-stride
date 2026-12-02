@@ -129,7 +129,7 @@ class ToolboxViewModel(
             entitlementRepository.tier,
             combine(selectedTab, airlineSearch, statusMessage, ::Triple),
         ) { tripAndPrefs, items, swaps, tier, controls ->
-            buildUiState(tripAndPrefs, items, swaps, tier, controls)
+            buildToolboxUiState(tripAndPrefs, items, swaps, tier, controls)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -186,47 +186,6 @@ class ToolboxViewModel(
             summary = state.weightSummary,
             airlineValidation = state.airlineValidation,
             unit = state.preferences.preferredWeightUnit,
-        )
-    }
-
-    private fun buildUiState(
-        tripAndPrefs: Pair<Trip?, UserPreferences>,
-        items: List<TripItem>,
-        swaps: List<KitSwapPair>,
-        tier: AppTier,
-        controls: Triple<ToolboxTab, String, String?>,
-    ): ToolboxUiState {
-        val (trip, prefs) = tripAndPrefs
-        val (tab, query, message) = controls
-        val summary = WeightMatrixEngine.summarize(items, trip?.targetBaseWeightGrams)
-        val airline = AirlineCatalog.findById(trip?.airlinePresetId)
-        val mode = trip?.bagMode ?: AirlineBagMode.CARRY_ON
-        val validation = AirlineWeightValidator.validate(summary.totalPackWeightGrams, airline, mode, items)
-        val q = query.trim().lowercase()
-        val matching =
-            AirlineCatalog.ALL.filter {
-                q.isBlank() ||
-                    it.airlineName.lowercase().contains(q) ||
-                    it.iataCode.lowercase().contains(q) ||
-                    it.region.lowercase().contains(q)
-            }
-        val members = trip?.groupMembers ?: listOf(GroupMember("self", "Me"))
-        return ToolboxUiState(
-            selectedTab = tab,
-            activeTrip = trip,
-            tripItems = items,
-            weightSummary = summary,
-            selectedAirline = airline,
-            bagMode = mode,
-            airlineValidation = validation,
-            fleetResults = AirlineWeightValidator.validateFleet(summary.totalPackWeightGrams, mode, matching),
-            airlineSearch = query,
-            kitSwapSummary = KitSwapSimulator.simulate(summary.baseWeightGrams, swaps),
-            groupSplitSummary = GroupGearSplitEngine.analyze(items, members),
-            preferences = prefs,
-            tier = tier,
-            statusMessage = message,
-            isLoaded = true,
         )
     }
 
@@ -301,4 +260,45 @@ class ToolboxViewModel(
             ) as T
         }
     }
+}
+
+private fun buildToolboxUiState(
+    tripAndPrefs: Pair<Trip?, UserPreferences>,
+    items: List<TripItem>,
+    swaps: List<KitSwapPair>,
+    tier: AppTier,
+    controls: Triple<ToolboxTab, String, String?>,
+): ToolboxUiState {
+    val (trip, prefs) = tripAndPrefs
+    val (tab, query, message) = controls
+    val summary = WeightMatrixEngine.summarize(items, trip?.targetBaseWeightGrams)
+    val airline = AirlineCatalog.findById(trip?.airlinePresetId)
+    val mode = trip?.bagMode ?: AirlineBagMode.CARRY_ON
+    val validation = AirlineWeightValidator.validate(summary.totalPackWeightGrams, airline, mode, items)
+    val q = query.trim().lowercase()
+    val matching =
+        AirlineCatalog.ALL.filter {
+            q.isBlank() ||
+                it.airlineName.lowercase().contains(q) ||
+                it.iataCode.lowercase().contains(q) ||
+                it.region.lowercase().contains(q)
+        }
+    val members = trip?.groupMembers ?: listOf(GroupMember("self", "Me"))
+    return ToolboxUiState(
+        selectedTab = tab,
+        activeTrip = trip,
+        tripItems = items,
+        weightSummary = summary,
+        selectedAirline = airline,
+        bagMode = mode,
+        airlineValidation = validation,
+        fleetResults = AirlineWeightValidator.validateFleet(summary.totalPackWeightGrams, mode, matching),
+        airlineSearch = query,
+        kitSwapSummary = KitSwapSimulator.simulate(summary.baseWeightGrams, swaps),
+        groupSplitSummary = GroupGearSplitEngine.analyze(items, members),
+        preferences = prefs,
+        tier = tier,
+        statusMessage = message,
+        isLoaded = true,
+    )
 }

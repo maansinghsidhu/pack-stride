@@ -293,10 +293,10 @@ private fun parseNonNegativeWeight(raw: String): Double? =
     raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
 
 private fun convertWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
-    if (fromUnit == toUnit) return weightText
-    val cur = parseNonNegativeWeight(weightText) ?: return weightText
-    val grams = WeightUnitConverter.toGrams(cur, fromUnit)
-    return WeightUnitConverter.format(grams, toUnit, includeUnit = false)
+    val cur = if (fromUnit == toUnit) null else parseNonNegativeWeight(weightText)
+    return cur?.let {
+        WeightUnitConverter.format(WeightUnitConverter.toGrams(it, fromUnit), toUnit, includeUnit = false)
+    } ?: weightText
 }
 
 @Composable

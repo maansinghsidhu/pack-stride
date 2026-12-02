@@ -198,8 +198,12 @@ class SettingsViewModel(
                 statusMessage.value = "Signed out. Local trips and gear remain saved on this device."
             }
             is SettingsAction.ConfirmDeleteAccount -> deleteAccount()
-            is SettingsAction.ReauthenticateGoogle -> reauthGoogleAndDelete(action.activity)
-            is SettingsAction.ReauthenticatePassword -> reauthPasswordAndDelete(action.password)
+            is SettingsAction.ReauthenticateGoogle -> reauthAndDelete {
+                accountAuthRepository.reauthenticateWithGoogle(action.activity)
+            }
+            is SettingsAction.ReauthenticatePassword -> reauthAndDelete {
+                accountAuthRepository.reauthenticateWithPassword(action.password)
+            }
             is SettingsAction.DismissReauthPrompt -> reauthPrompt.value = null
             else -> Unit
         }
@@ -292,28 +296,13 @@ class SettingsViewModel(
         }
     }
 
-    private fun reauthGoogleAndDelete(activity: Activity?) {
+    private fun reauthAndDelete(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             isAccountBusy.value = true
-            val reauth = accountAuthRepository.reauthenticateWithGoogle(activity)
+            val reauth = block()
             if (reauth.isFailure) {
                 isAccountBusy.value = false
-                statusMessage.value = reauth.exceptionOrNull()?.message ?: "Google verification failed."
-                return@launch
-            }
-            reauthPrompt.value = null
-            isAccountBusy.value = false
-            deleteAccount()
-        }
-    }
-
-    private fun reauthPasswordAndDelete(password: String) {
-        viewModelScope.launch {
-            isAccountBusy.value = true
-            val reauth = accountAuthRepository.reauthenticateWithPassword(password)
-            if (reauth.isFailure) {
-                isAccountBusy.value = false
-                statusMessage.value = reauth.exceptionOrNull()?.message ?: "Password verification failed."
+                statusMessage.value = reauth.exceptionOrNull()?.message ?: "Identity verification failed."
                 return@launch
             }
             reauthPrompt.value = null
