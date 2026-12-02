@@ -47,7 +47,7 @@ android {
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
+                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: "pack-stride-i3fsp"}\"",
             )
             buildConfigField(
                 "String",
@@ -158,12 +158,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth
+    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth & Firestore
     "playImplementation"(libs.androidx.credentials)
     "playImplementation"(libs.androidx.credentials.play.services.auth)
     "playImplementation"(libs.google.identity.googleid)
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.auth)
+    "playImplementation"(libs.firebase.firestore)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
 
     debugImplementation(libs.androidx.compose.ui.tooling)

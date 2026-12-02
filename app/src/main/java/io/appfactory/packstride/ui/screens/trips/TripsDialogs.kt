@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,7 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.data.catalog.StarterCatalog
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
@@ -59,12 +61,12 @@ fun CreateTripDialog(
     onCreateBlank: (name: String, subtitle: String, targetGrams: Double?) -> Unit,
     onUseTemplate: (StarterTemplate) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var subtitle by remember { mutableStateOf("") }
-    var targetText by remember {
+    var name by rememberSaveable { mutableStateOf("") }
+    var subtitle by rememberSaveable { mutableStateOf("") }
+    var targetText by rememberSaveable {
         mutableStateOf(WeightUnitConverter.format(defaultTargetGrams, preferredUnit, includeUnit = false))
     }
-    var validationError by remember { mutableStateOf<String?>(null) }
+    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -100,7 +102,17 @@ fun CreateTripDialog(
                         validationError = "Enter a trip name or tap a template above"
                         return@Button
                     }
-                    val parsed = targetText.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+                    val trimmedTarget = targetText.trim()
+                    val parsed =
+                        if (trimmedTarget.isBlank()) {
+                            null
+                        } else {
+                            trimmedTarget.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+                                ?: run {
+                                    validationError = "Enter a positive target weight or leave blank"
+                                    return@Button
+                                }
+                        }
                     val targetGrams = parsed?.let { WeightUnitConverter.toGrams(it, preferredUnit) }
                     onCreateBlank(cleanName, subtitle.trim(), targetGrams)
                     onDismiss()
@@ -125,7 +137,7 @@ private fun CreateTripBody(
     onUseTemplate: (StarterTemplate) -> Unit,
 ) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier.imePadding().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("Start from a Starter Template", style = MaterialTheme.typography.titleSmall)
@@ -180,15 +192,6 @@ private fun CreateTripBody(
     }
 }
 
-private data class QuickItemDraft(
-    val name: String = "",
-    val weight: String = "",
-    val unit: WeightUnit,
-    val category: GearCategory = GearCategory.MISC,
-    val classification: CarryClassification = CarryClassification.BASE,
-    val isShared: Boolean = false,
-)
-
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddTripItemDialog(
@@ -198,21 +201,33 @@ fun AddTripItemDialog(
     onPickFromLocker: (GearItem) -> Unit,
     onQuickCreate: (String, Double, GearCategory, CarryClassification, Boolean) -> Unit,
 ) {
-    var modeQuick by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf("") }
-    var draft by remember { mutableStateOf(QuickItemDraft(unit = preferredUnit)) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var modeQuick by rememberSaveable { mutableStateOf(false) }
+    var search by rememberSaveable { mutableStateOf("") }
+    var quickName by rememberSaveable { mutableStateOf("") }
+    var quickWeight by rememberSaveable { mutableStateOf("") }
+    var quickUnit by rememberSaveable { mutableStateOf(preferredUnit) }
+    var quickCategory by rememberSaveable { mutableStateOf(GearCategory.MISC) }
+    var quickClass by rememberSaveable { mutableStateOf(CarryClassification.BASE) }
+    var quickShared by rememberSaveable { mutableStateOf(false) }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !modeQuick, onClick = { modeQuick = false }, label = { Text("From Locker") })
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = !modeQuick,
+                    onClick = { modeQuick = false },
+                    label = { Text("From Locker", maxLines = 1) },
+                )
                 FilterChip(
                     selected = modeQuick,
                     onClick = { modeQuick = true },
-                    label = { Text("Quick New") },
+                    label = { Text("Quick New", maxLines = 1) },
                     modifier = Modifier.testTag("chip_quick_new_item"),
                 )
             }
@@ -225,25 +240,32 @@ fun AddTripItemDialog(
                 }
             } else {
                 QuickNewItemForm(
-                    name = draft.name,
-                    weight = draft.weight,
-                    unit = draft.unit,
-                    category = draft.category,
-                    classification = draft.classification,
-                    isShared = draft.isShared,
+                    name = quickName,
+                    weight = quickWeight,
+                    unit = quickUnit,
+                    category = quickCategory,
+                    classification = quickClass,
+                    isShared = quickShared,
                     errorMsg = errorMsg,
                     onNameChange = {
-                        draft = draft.copy(name = it)
+                        quickName = it
                         errorMsg = null
                     },
                     onWeightChange = {
-                        draft = draft.copy(weight = it)
+                        quickWeight = it
                         errorMsg = null
                     },
-                    onUnitChange = { draft = draft.copy(unit = it) },
-                    onCategoryChange = { draft = draft.copy(category = it) },
-                    onClassChange = { draft = draft.copy(classification = it) },
-                    onSharedChange = { draft = draft.copy(isShared = it) },
+                    onUnitChange = { newUnit ->
+                        val cur = quickWeight.trim().replace(',', '.').toDoubleOrNull()
+                        if (cur != null && cur.isFinite() && cur >= 0.0 && newUnit != quickUnit) {
+                            val grams = WeightUnitConverter.toGrams(cur, quickUnit)
+                            quickWeight = WeightUnitConverter.format(grams, newUnit, includeUnit = false)
+                        }
+                        quickUnit = newUnit
+                    },
+                    onCategoryChange = { quickCategory = it },
+                    onClassChange = { quickClass = it },
+                    onSharedChange = { quickShared = it },
                 )
             }
         },
@@ -251,13 +273,14 @@ fun AddTripItemDialog(
             if (modeQuick) {
                 Button(
                     onClick = {
-                        val wt = draft.weight.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
-                        if (draft.name.isBlank() || wt == null) {
+                        val wt =
+                            quickWeight.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                        if (quickName.isBlank() || wt == null) {
                             errorMsg = "Provide valid item name and non-negative weight"
                             return@Button
                         }
-                        val grams = WeightUnitConverter.toGrams(wt, draft.unit)
-                        onQuickCreate(draft.name.trim(), grams, draft.category, draft.classification, draft.isShared)
+                        val grams = WeightUnitConverter.toGrams(wt, quickUnit)
+                        onQuickCreate(quickName.trim(), grams, quickCategory, quickClass, quickShared)
                         onDismiss()
                     },
                     modifier = Modifier.testTag("btn_confirm_quick_add"),
@@ -300,18 +323,26 @@ private fun LockerPickerList(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(gear.name, style = MaterialTheme.typography.titleSmall)
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                "${gear.category.shortName} · ${gear.classification.label}",
+                                text = gear.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "${gear.category.shortName} · ${gear.classification.label}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         Text(
-                            WeightUnitConverter.format(gear.weightGrams, preferredUnit),
+                            text = WeightUnitConverter.format(gear.weightGrams, preferredUnit),
                             style = MonoMetrics.Small,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -417,8 +448,12 @@ fun ExportTripDialog(
             ) {
                 Text("Free Offline Exports", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f)) { Text("Markdown") }
-                    OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f)) { Text("Plain Text") }
+                    Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f)) {
+                        Text("Markdown", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f)) {
+                        Text("Plain Text", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 Text(

@@ -1,6 +1,9 @@
 package io.appfactory.packstride.ui.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import io.appfactory.packstride.domain.model.GearCategory
 
 // Daylight — Warm Limestone Field Paper
@@ -72,8 +75,8 @@ val AlpineSafeGreenDark = Color(0xFF4ADE80)
 val AlpineWarningAmber = Color(0xFFD97706)
 val AlpineWarningAmberDark = Color(0xFFFBBF24)
 
-// Category Chart Palette (9 distinct field-guide pigments)
-private val CategoryColors =
+// Category Chart Palette (9 distinct field-guide pigments — light & high-contrast dark)
+private val CategoryColorsLight =
     listOf(
         Color(0xFF0F766E), // Shelter - Pine Teal
         Color(0xFF0284C7), // Sleep - Glacier Blue
@@ -82,8 +85,30 @@ private val CategoryColors =
         Color(0xFF4D7C0F), // Clothing - Alpine Moss
         Color(0xFF6D28D9), // Electronics - Beacon Violet
         Color(0xFFBE123C), // Hygiene - First Aid Crimson
-        Color(0xFFEAB308), // Navigation - Rescue Yellow
-        Color(0xFF526066), // Misc - Slate
+        Color(0xFFB45309), // Navigation - Rescue Amber
+        Color(0xFF475569), // Misc - Slate
     )
 
-fun categoryColor(category: GearCategory): Color = CategoryColors[category.colorTokenIndex % CategoryColors.size]
+private val CategoryColorsDark =
+    listOf(
+        Color(0xFF2DD4BF), // Shelter - Luminous Pine
+        Color(0xFF38BDF8), // Sleep - Glacier Sky
+        Color(0xFFFBBF24), // Packs - Ochre Gold
+        Color(0xFFFB923C), // Kitchen - Warm Terracotta
+        Color(0xFFA3E635), // Clothing - Alpine Lime
+        Color(0xFFA78BFA), // Electronics - Beacon Lavender
+        Color(0xFFFB7185), // Hygiene - Coral Crimson
+        Color(0xFFFACC15), // Navigation - Rescue Yellow
+        Color(0xFF94A3B8), // Misc - Alpine Slate
+    )
+
+@Composable
+fun categoryColor(category: GearCategory): Color {
+    val palette =
+        if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+            CategoryColorsDark
+        } else {
+            CategoryColorsLight
+        }
+    return palette[category.colorTokenIndex % palette.size]
+}

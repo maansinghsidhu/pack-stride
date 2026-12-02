@@ -62,12 +62,15 @@ data class ToolboxUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
     val statusMessage: String? = null,
+    val isLoaded: Boolean = false,
 )
 
 sealed interface ToolboxAction {
     data class SelectTab(val tab: ToolboxTab) : ToolboxAction
 
     data class SetAirlineSearch(val query: String) : ToolboxAction
+
+    data class ShowStatus(val message: String) : ToolboxAction
 
     data object ClearStatus : ToolboxAction
 
@@ -137,6 +140,7 @@ class ToolboxViewModel(
         when (action) {
             is ToolboxAction.SelectTab -> selectedTab.value = action.tab
             is ToolboxAction.SetAirlineSearch -> airlineSearch.value = action.query
+            is ToolboxAction.ShowStatus -> statusMessage.value = action.message
             is ToolboxAction.ClearStatus -> statusMessage.value = null
             is ToolboxAction.EnableProPreview -> viewModelScope.launch {
                 entitlementRepository.setPreviewTier(AppTier.PRO)
@@ -154,7 +158,8 @@ class ToolboxViewModel(
             is ToolboxAction.RemoveMember -> removeGroupMember(action.memberId)
             is ToolboxAction.AutoBalanceGroup -> autoBalanceGroup()
             is ToolboxAction.ToggleSharedItem -> viewModelScope.launch {
-                checklistRepository.assignTripItemMember(action.item.id, action.memberId, action.isShared)
+                val targetMember = if (action.isShared) action.memberId else null
+                checklistRepository.assignTripItemMember(action.item.id, targetMember, action.isShared)
             }
             is ToolboxAction.ImportCsv -> importCsv(action.csvText)
         }
@@ -214,6 +219,7 @@ class ToolboxViewModel(
             preferences = prefs,
             tier = tier,
             statusMessage = message,
+            isLoaded = true,
         )
     }
 
@@ -242,9 +248,13 @@ class ToolboxViewModel(
     }
 
     private fun removeGroupMember(memberId: String) {
-        val trip = uiState.value.activeTrip ?: return
+        val state = uiState.value
+        val trip = state.activeTrip ?: return
         if (trip.groupMembers.size <= 1) return
         viewModelScope.launch {
+            state.tripItems
+                .filter { it.assignedMemberId == memberId }
+                .forEach { checklistRepository.assignTripItemMember(it.id, null, it.isShared) }
             tripRepository.updateTrip(trip.copy(groupMembers = trip.groupMembers.filterNot { it.id == memberId }))
         }
     }

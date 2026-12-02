@@ -17,21 +17,22 @@ PackStride replaces clunky spreadsheets and cloud-dependent gear planners with a
 - **Offline Exports**: One-tap shareable Markdown & plain-text packing lists + full JSON backup/restore.
 - **Native Android Superpowers**: Resizable **Jetpack Glance Home Widget** (*Active Trip Progress & Base Weight*) + static **App Shortcuts** (*New Trip*, *Add Gear*) + Share-In text/CSV receiver.
 
-### Pro Field Tools (Test Locally via `Free <-> Pro Preview` Switcher in Settings)
+### Pro Field Tools (Test Locally via Plan Management & Developer Preview)
 - **Airline Carry-On & Checked Validator**: Instant pass/near-limit/overweight checks across **42+ bundled global airlines** (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas, etc.) with trim candidate suggestions.
 - **Shave Grams Kit A vs. Kit B Simulator**: Toggle gear upgrades to measure exact grams/oz and `%` base weight saved.
 - **Multi-Person Group Gear Split**: Assign shared shelter/kitchen/safety gear across hikers and run the deterministic load auto-balancer.
 - **LighterPack CSV & Visual Manifests**: Round-trip RFC 4180 LighterPack-compatible CSV import/export plus offline Visual Gear-Grid **PNG** and **PDF** trip manifests.
 
-## Privacy & Flavor Architecture
+## Dual-Flavor Architecture & Privacy
 
-| Aspect | `foss` Flavor (F-Droid / IzzyOnDroid / GitHub) | `play` Flavor (Google Play) |
+PackStride is engineered with a strict dual-flavor architecture separating open-source privacy from optional cloud sync:
+
+| Aspect | `foss` Flavor (F-Droid, IzzyOnDroid, GitHub) | `play` Flavor (Google Play Edition) |
 | :--- | :--- | :--- |
-| Internet Permission | None (100% offline) | Optional (for future Play services/OAuth only) |
-| Trackers & Analytics | Zero | Zero |
-| Auth / Firebase SDKs | None | Strictly isolated in `src/play/` (optional Local Preview fallback) |
-| Reproducible Build | `dependenciesInfo` excluded | Standard Play AAB / APK |
-| Monetization State | `BuildConfig.BILLING_ENABLED = false` (`Free <-> Pro Preview` switcher) | `BuildConfig.BILLING_ENABLED = false` (`Free <-> Pro Preview` switcher) |
+| **Internet & Network** | **100% Offline** — Internet permission is completely absent from the manifest. | Optional connection for user-initiated cloud sync and optional Google sign-in. |
+| **Telemetry & Trackers** | **Zero** analytics, tracking, or ad libraries. | **Zero** trackers or ad networks. |
+| **Cloud Backup & Auth** | None (local JSON export/import only). | Optional Google / Email sign-in with isolated Firebase tenant & named Firestore cloud backup. |
+| **Monetization & Plans** | 100% free open-source build with in-app Plan Management & Developer Preview switcher. | Optional Google Play Billing support with in-app Plan Management & Developer Preview switcher. |
 
 ## Build & Verify From Source
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +44,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,7 +121,9 @@ fun PackProgressRing(progress: Float, packedLabel: String, modifier: Modifier = 
     val activeColor = MaterialTheme.colorScheme.primary
     val completeColor = MaterialTheme.colorScheme.secondary
 
-    Box(modifier = modifier.size(72.dp), contentAlignment = Alignment.Center) {
+    val ringSize = (72f * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).dp
+
+    Box(modifier = modifier.size(ringSize), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 7.dp.toPx()
             val inset = stroke / 2f
@@ -149,11 +153,15 @@ fun PackProgressRing(progress: Float, packedLabel: String, modifier: Modifier = 
                 style = MonoMetrics.Small,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false,
             )
             Text(
                 text = packedLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -228,29 +236,37 @@ private fun CategorySliceLegendChip(
 ) {
     val pct = (slice.fractionOfSkinOut * 100f).toInt()
     val weightText = WeightUnitConverter.format(slice.totalGrams, unit)
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-        border =
-        BorderStroke(
-            1.dp,
-            if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier = Modifier.testTag("chart_slice_${slice.category.name}").clickable(onClick = onClick),
+    Box(
+        modifier =
+        Modifier
+            .heightIn(min = 48.dp)
+            .testTag("chart_slice_${slice.category.name}")
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+            border =
+            BorderStroke(
+                1.dp,
+                if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+            ),
         ) {
-            Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(categoryColor(slice.category)))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "${slice.category.shortName} · $weightText ($pct%)",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(categoryColor(slice.category)))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "${slice.category.shortName} · $weightText ($pct%)",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -339,7 +355,7 @@ fun ProGateBanner(feature: ProFeature, onUnlockPreview: () -> Unit, modifier: Mo
                 ),
                 modifier = Modifier.testTag("btn_unlock_pro_preview"),
             ) {
-                Text("Enable Pro Preview (Free Local Toggle)")
+                Text("Explore PackStride Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

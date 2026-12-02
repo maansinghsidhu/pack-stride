@@ -11,17 +11,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -37,6 +39,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,17 +88,27 @@ import kotlinx.coroutines.withContext
 @Composable
 fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var showCreateTrip by remember { mutableStateOf(false) }
-    var showAddItem by remember { mutableStateOf(false) }
-    var showExportDialog by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showCreateTrip by rememberSaveable { mutableStateOf(false) }
+    var showAddItem by rememberSaveable { mutableStateOf(false) }
+    var showExportDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
+    var exportStatus by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(openNewTripTrigger) {
         if (openNewTripTrigger > 0) showCreateTrip = true
     }
 
+    LaunchedEffect(exportStatus) {
+        val msg = exportStatus ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        exportStatus = null
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.activeTrip != null) {
                 FloatingActionButton(
@@ -115,11 +131,12 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
             TripsContentList(
                 trip = trip,
                 state = state,
+                contentPadding = innerPadding,
                 onAction = viewModel::onAction,
                 onOpenNewTrip = { showCreateTrip = true },
                 onOpenExport = { showExportDialog = true },
                 onOpenDelete = { showDeleteConfirm = true },
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -135,6 +152,7 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
         onDismissAdd = { showAddItem = false },
         onDismissExport = { showExportDialog = false },
         onDismissDelete = { showDeleteConfirm = false },
+        onExportError = { exportStatus = it },
     )
 }
 
@@ -142,6 +160,7 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
 private fun TripsContentList(
     trip: Trip,
     state: TripsUiState,
+    contentPadding: PaddingValues,
     onAction: (TripsAction) -> Unit,
     onOpenNewTrip: () -> Unit,
     onOpenExport: () -> Unit,
@@ -153,7 +172,12 @@ private fun TripsContentList(
 
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = contentPadding.calculateTopPadding() + 12.dp,
+            bottom = contentPadding.calculateBottomPadding() + 12.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "trip_selector") {
@@ -278,6 +302,7 @@ private fun TripsDialogHost(
     onDismissAdd: () -> Unit,
     onDismissExport: () -> Unit,
     onDismissDelete: () -> Unit,
+    onExportError: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -313,15 +338,19 @@ private fun TripsDialogHost(
             isPro = state.tier == AppTier.PRO,
             onDismiss = onDismissExport,
             onShareMarkdown = {
-                TripManifestRenderer.shareText(context, md, "${trip.name} Pack List", "Share Markdown")
+                runCatching {
+                    TripManifestRenderer.shareText(context, md, "${trip.name} Pack List", "Share Markdown")
+                }.onFailure { onExportError("No share app found.") }
             },
             onSharePlainText = {
                 val plain = viewModel.buildExportPlainText().orEmpty()
-                TripManifestRenderer.shareText(context, plain, "${trip.name} Checklist", "Share Checklist")
+                runCatching {
+                    TripManifestRenderer.shareText(context, plain, "${trip.name} Checklist", "Share Checklist")
+                }.onFailure { onExportError("No share app found.") }
             },
-            onExportLighterPackCsv = { shareCsvArtifact(context, scope, state) },
-            onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state) },
-            onExportPdfManifest = { sharePdfArtifact(context, scope, viewModel) },
+            onExportLighterPackCsv = { shareCsvArtifact(context, scope, state, onExportError) },
+            onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state, onExportError) },
+            onExportPdfManifest = { sharePdfArtifact(context, scope, viewModel, onExportError) },
         )
     }
     if (showDeleteConfirm && state.activeTrip != null) {
@@ -340,13 +369,21 @@ private fun TripsDialogHost(
     }
 }
 
-private fun shareCsvArtifact(context: Context, scope: CoroutineScope, state: TripsUiState) {
+private fun shareCsvArtifact(
+    context: Context,
+    scope: CoroutineScope,
+    state: TripsUiState,
+    onError: (String) -> Unit,
+) {
     scope.launch {
-        val csv = LighterPackCsvCodec.exportCsv(state.allItems, state.preferences.preferredWeightUnit)
-        val file = withContext(Dispatchers.IO) {
-            TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
-        }
-        TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
+        runCatching {
+            val csv = LighterPackCsvCodec.exportCsv(state.allItems, state.preferences.preferredWeightUnit)
+            val file =
+                withContext(Dispatchers.IO) {
+                    TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+                }
+            TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
+        }.onFailure { onError("Unable to export LighterPack CSV.") }
     }
 }
 
@@ -355,21 +392,32 @@ private fun shareVisualPngArtifact(
     scope: CoroutineScope,
     viewModel: TripsViewModel,
     state: TripsUiState,
+    onError: (String) -> Unit,
 ) {
     val model = viewModel.buildManifestModel() ?: return
     scope.launch {
-        val file = withContext(Dispatchers.IO) {
-            TripManifestRenderer.renderVisualGridPng(context, model, state.summary.categorySlices)
-        }
-        TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+        runCatching {
+            val file =
+                withContext(Dispatchers.IO) {
+                    TripManifestRenderer.renderVisualGridPng(context, model, state.summary.categorySlices)
+                }
+            TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+        }.onFailure { onError("Unable to generate PNG manifest.") }
     }
 }
 
-private fun sharePdfArtifact(context: Context, scope: CoroutineScope, viewModel: TripsViewModel) {
+private fun sharePdfArtifact(
+    context: Context,
+    scope: CoroutineScope,
+    viewModel: TripsViewModel,
+    onError: (String) -> Unit,
+) {
     val model = viewModel.buildManifestModel() ?: return
     scope.launch {
-        val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
-        TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+        runCatching {
+            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
+            TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+        }.onFailure { onError("Unable to generate PDF manifest.") }
     }
 }
 
@@ -403,7 +451,7 @@ private fun TripSelectorBar(
             Icon(Icons.Default.IosShare, contentDescription = "Export packing list")
         }
         OutlinedButton(onClick = onNewTrip, modifier = Modifier.testTag("btn_new_trip")) {
-            Text("+ Trip")
+            Text("+ Trip", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -471,6 +519,8 @@ private fun TargetDeltaBadge(delta: Double, unit: WeightUnit) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             color =
             if (delta <= 0.0) {
                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -515,9 +565,21 @@ private fun MetricCell(label: String, value: String, accent: Color, modifier: Mo
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(value, style = MonoMetrics.Medium, color = accent, maxLines = 1)
+            Text(
+                text = value,
+                style = MonoMetrics.Medium,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -564,12 +626,16 @@ private fun TripChecklistRow(
                         text = "${item.category.shortName} · ${item.classification.label}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     Text(
                         text = WeightUnitConverter.format(item.lineWeightGrams, unit),
                         style = MonoMetrics.Small,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
                     )
                 }
             }
@@ -628,7 +694,13 @@ private fun QuantityStepper(
         ) {
             Icon(Icons.Default.Remove, contentDescription = "Decrease quantity", modifier = Modifier.size(18.dp))
         }
-        Text(text = "$quantity", style = MonoMetrics.Small, modifier = Modifier.width(20.dp))
+        Text(
+            text = "$quantity",
+            style = MonoMetrics.Small,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 24.dp),
+        )
         IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp).testTag("qty_plus_$itemId")) {
             Icon(Icons.Default.Add, contentDescription = "Increase quantity", modifier = Modifier.size(18.dp))
         }
@@ -650,7 +722,7 @@ private fun EmptyTripsState(
     onUseTemplate: (StarterTemplate) -> Unit,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

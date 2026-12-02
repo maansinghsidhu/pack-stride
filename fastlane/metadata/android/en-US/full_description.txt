@@ -10,13 +10,13 @@ KEY FREE FEATURES (100% OFFLINE):
 - Shareable Offline Exports: Export clean Markdown and plain-text checklists with one tap.
 - Native Android Extras: Jetpack Glance home screen widget for active trip progress and App Shortcuts for New Trip & Quick Add Gear.
 
-PRO FIELD TOOLS (INCLUDED FOR LOCAL PREVIEW):
+PRO FIELD TOOLS:
 - Airline Carry-On & Checked Validator: Instant pass, near-limit, and overweight alerts across 42+ bundled global airlines (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas, and more) with heaviest-item trim suggestions.
 - Shave Grams Kit A vs. Kit B Simulator: Compare lighter gear upgrades side by side and calculate exact grams and ounces saved.
 - Multi-Person Group Gear Split: Assign shared tents, stoves, and first-aid kits across hikers and auto-balance per-person pack load.
 - LighterPack Android Offline CSV & Visual Manifests: Import and export LighterPack-compatible CSV files plus generate printable Visual Gear-Grid PNGs and PDF Trip Manifests offline.
 
 PRIVACY & OPEN SOURCE:
-- Works 100% offline — zero ads, zero analytics, zero telemetry, zero internet permission in the FOSS release.
-- Full JSON backup & restore so you always own your gear data.
+- Works 100% offline — zero ads, zero analytics, zero telemetry, and zero internet permission in the FOSS release.
+- Optional cloud backup in the Google Play edition lets you sign in with Google or email anytime, or continue offline with full JSON export and restore.
 - Built in Kotlin & Jetpack Compose with Material 3 and Alpine Dark / Daylight Limestone themes.

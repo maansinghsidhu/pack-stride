@@ -1,0 +1,563 @@
+package io.appfactory.packstride.ui.screens.auth
+
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AuthScreen(
+    viewModel: AuthViewModel,
+    onContinueOffline: () -> Unit,
+    onAuthSuccess: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var mode by rememberSaveable { mutableStateOf(AuthMode.SIGN_IN) }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var showForgotDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) {
+            viewModel.resetSuccessFlag()
+            onAuthSuccess()
+        }
+    }
+
+    LaunchedEffect(state.statusMessage) {
+        val msg = state.statusMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.clearMessages()
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = if (state.supportsCloudAccount) "Trailhead Sync" else "Offline Edition",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onContinueOffline, modifier = Modifier.testTag("btn_auth_back")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            AlpineAuthHeroBanner(supportsCloud = state.supportsCloudAccount)
+
+            if (!state.supportsCloudAccount) {
+                FossOfflineOnlyCard(onContinueOffline = onContinueOffline)
+                return@Column
+            }
+
+            if (!state.isFirebaseConfigured) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = "Local Preview Mode: cloud sign-in runs safely on-device without network sync.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+
+            AuthModeSelector(
+                mode = mode,
+                onSelectMode = {
+                    mode = it
+                    viewModel.clearMessages()
+                },
+            )
+
+            GoogleSignInButton(
+                isLoading = state.isLoading,
+                onClick = { viewModel.signInWithGoogle(context as? Activity) },
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text(
+                    text = "or with email",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
+
+            AuthEmailForm(
+                mode = mode,
+                displayName = displayName,
+                email = email,
+                password = password,
+                confirmPassword = confirmPassword,
+                passwordVisible = passwordVisible,
+                isLoading = state.isLoading,
+                errorMessage = state.errorMessage,
+                onDisplayNameChange = { displayName = it },
+                onEmailChange = { email = it },
+                onPasswordChange = { password = it },
+                onConfirmPasswordChange = { confirmPassword = it },
+                onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+                onForgotPassword = { showForgotDialog = true },
+                onSubmit = {
+                    viewModel.submitEmailAuth(
+                        mode = mode,
+                        displayName = displayName,
+                        email = email,
+                        password = password,
+                        confirmPassword = confirmPassword,
+                    )
+                },
+            )
+
+            OutlinedButton(
+                onClick = onContinueOffline,
+                modifier = Modifier.fillMaxWidth().testTag("btn_auth_continue_offline"),
+            ) {
+                Text("Continue Offline Without Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+
+    if (showForgotDialog) {
+        ForgotPasswordDialog(
+            initialEmail = email,
+            onDismiss = { showForgotDialog = false },
+            onSendReset = { resetEmail ->
+                viewModel.sendPasswordReset(resetEmail)
+                showForgotDialog = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun AlpineAuthHeroBanner(supportsCloud: Boolean) {
+    val primary = MaterialTheme.colorScheme.primary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val surfaceContainer = MaterialTheme.colorScheme.surfaceContainer
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val w = size.width
+                val h = size.height
+                val farRidge =
+                    Path().apply {
+                        moveTo(0f, h * 0.78f)
+                        lineTo(w * 0.28f, h * 0.42f)
+                        lineTo(w * 0.52f, h * 0.64f)
+                        lineTo(w * 0.78f, h * 0.25f)
+                        lineTo(w, h * 0.58f)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                drawPath(farRidge, color = tertiary.copy(alpha = 0.14f))
+
+                val nearRidge =
+                    Path().apply {
+                        moveTo(0f, h * 0.88f)
+                        lineTo(w * 0.22f, h * 0.62f)
+                        lineTo(w * 0.46f, h * 0.78f)
+                        lineTo(w * 0.72f, h * 0.48f)
+                        lineTo(w, h * 0.76f)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                drawPath(nearRidge, color = primary.copy(alpha = 0.18f))
+
+                for (ring in 1..3) {
+                    drawCircle(
+                        color = primary.copy(alpha = 0.16f),
+                        radius = (ring * 24).dp.toPx(),
+                        center = Offset(w * 0.84f, h * 0.28f),
+                        style = Stroke(width = 1.6f),
+                    )
+                }
+                drawCircle(
+                    color = secondary,
+                    radius = 6.dp.toPx(),
+                    center = Offset(w * 0.84f, h * 0.28f),
+                )
+            }
+
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = "PACKSTRIDE BASECAMP",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = if (supportsCloud) "Back up your Gear Locker & Trips" else "100% Offline Field Edition",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text =
+                    if (supportsCloud) {
+                        "Optional cloud sync keeps your gear weights, pack lists, and preferences safe across " +
+                            "devices. PackStride always works 100% offline first."
+                    } else {
+                        "Your gear locker, checklists, and JSON backups stay exclusively on this device with zero " +
+                            "trackers or network accounts."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FossOfflineOnlyCard(onContinueOffline: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Default.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text("No Account Needed", style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                text = "This open-source build runs completely offline. Use Export & Restore JSON in Settings " +
+                    "to move backups between devices.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onContinueOffline, modifier = Modifier.fillMaxWidth()) {
+                Text("Return to Settings")
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuthModeSelector(mode: AuthMode, onSelectMode: (AuthMode) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = mode == AuthMode.SIGN_IN,
+            onClick = { onSelectMode(AuthMode.SIGN_IN) },
+            label = { Text("Sign In", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            modifier = Modifier.weight(1f).testTag("auth_mode_signin"),
+        )
+        FilterChip(
+            selected = mode == AuthMode.CREATE_ACCOUNT,
+            onClick = { onSelectMode(AuthMode.CREATE_ACCOUNT) },
+            label = { Text("Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            modifier = Modifier.weight(1f).testTag("auth_mode_signup"),
+        )
+    }
+}
+
+@Composable
+private fun GoogleSignInButton(isLoading: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !isLoading,
+        colors =
+        ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth().testTag("btn_auth_google"),
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        } else {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(22.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "G",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+        Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun AuthEmailForm(
+    mode: AuthMode,
+    displayName: String,
+    email: String,
+    password: String,
+    confirmPassword: String,
+    passwordVisible: Boolean,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onDisplayNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onTogglePasswordVisible: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (mode == AuthMode.CREATE_ACCOUNT) {
+            OutlinedTextField(
+                value = displayName,
+                onValueChange = onDisplayNameChange,
+                label = { Text("Trail Name (optional)") },
+                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth().testTag("input_auth_name"),
+            )
+        }
+        OutlinedTextField(
+            value = email,
+            onValueChange = onEmailChange,
+            label = { Text("Email address") },
+            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth().testTag("input_auth_email"),
+        )
+        OutlinedTextField(
+            value = password,
+            onValueChange = onPasswordChange,
+            label = { Text("Password") },
+            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+            trailingIcon = {
+                IconButton(onClick = onTogglePasswordVisible, modifier = Modifier.testTag("btn_toggle_password")) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                    )
+                }
+            },
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            singleLine = true,
+            keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = if (mode == AuthMode.CREATE_ACCOUNT) ImeAction.Next else ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { if (mode == AuthMode.SIGN_IN) onSubmit() }),
+            modifier = Modifier.fillMaxWidth().testTag("input_auth_password"),
+        )
+
+        if (mode == AuthMode.CREATE_ACCOUNT) {
+            OutlinedTextField(
+                value = confirmPassword,
+                onValueChange = onConfirmPasswordChange,
+                label = { Text("Confirm password") },
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                visualTransformation =
+                if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+                modifier = Modifier.fillMaxWidth().testTag("input_auth_confirm_password"),
+            )
+        } else {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onForgotPassword, modifier = Modifier.testTag("btn_forgot_password")) {
+                    Text("Forgot password?", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+
+        if (!errorMessage.isNullOrBlank()) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(10.dp),
+                )
+            }
+        }
+
+        Button(
+            onClick = onSubmit,
+            enabled = !isLoading,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("btn_auth_submit"),
+        ) {
+            Text(
+                text = if (mode == AuthMode.SIGN_IN) "Sign In with Email" else "Create PackStride Account",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSendReset: (String) -> Unit) {
+    var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Reset Password") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Enter the email address for your PackStride account and we'll send a reset link.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = resetEmail,
+                    onValueChange = { resetEmail = it },
+                    label = { Text("Email address") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth().testTag("input_reset_email"),
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSendReset(resetEmail) },
+                enabled = resetEmail.contains("@"),
+                modifier = Modifier.testTag("btn_confirm_reset"),
+            ) {
+                Text("Send Reset Link")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}

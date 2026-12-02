@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -48,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -72,12 +76,13 @@ import io.appfactory.packstride.ui.theme.categoryColor
 fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var editingItem by remember { mutableStateOf<GearItem?>(null) }
-    var showEditor by remember { mutableStateOf(false) }
+    var editingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showEditor by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteItemId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(openQuickAddTrigger) {
         if (openQuickAddTrigger > 0) {
-            editingItem = null
+            editingItemId = null
             showEditor = true
         }
     }
@@ -92,11 +97,12 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    editingItem = null
+                    editingItemId = null
                     showEditor = true
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -116,14 +122,16 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
                 state = state,
                 viewModel = viewModel,
                 onEdit = { item ->
-                    editingItem = item
+                    editingItemId = item.id
                     showEditor = true
                 },
+                onRequestDelete = { item -> pendingDeleteItemId = item.id },
             )
         }
     }
 
     if (showEditor) {
+        val editingItem = editingItemId?.let { id -> state.allGear.firstOrNull { it.id == id } }
         GearEditorDialog(
             initial = editingItem,
             defaultUnit = state.preferences.preferredWeightUnit,
@@ -134,10 +142,36 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
             },
         )
     }
+
+    pendingDeleteItemId?.let { targetId ->
+        val itemName = state.allGear.firstOrNull { it.id == targetId }?.name ?: "this item"
+        AlertDialog(
+            onDismissRequest = { pendingDeleteItemId = null },
+            title = { Text("Delete Gear Item?") },
+            text = { Text("Remove \"$itemName\" from your Master Gear Locker?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteGearItem(targetId)
+                        pendingDeleteItemId = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteItemId = null }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
 @Composable
-private fun LockerBodyList(state: GearLockerUiState, viewModel: GearLockerViewModel, onEdit: (GearItem) -> Unit) {
+private fun LockerBodyList(
+    state: GearLockerUiState,
+    viewModel: GearLockerViewModel,
+    onEdit: (GearItem) -> Unit,
+    onRequestDelete: (GearItem) -> Unit,
+) {
     if (state.filteredGear.isEmpty()) {
         LockerEmptyState(
             hasActiveFilters = state.searchQuery.isNotBlank() || state.selectedCategory != null || state.favoritesOnly,
@@ -163,7 +197,7 @@ private fun LockerBodyList(state: GearLockerUiState, viewModel: GearLockerViewMo
                 onAddToTrip = { viewModel.addGearToActiveTrip(item) },
                 onToggleFavorite = { viewModel.toggleFavorite(item) },
                 onEdit = { onEdit(item) },
-                onDelete = { viewModel.deleteGearItem(item.id) },
+                onDelete = { onRequestDelete(item) },
             )
         }
         item { Spacer(modifier = Modifier.height(72.dp)) }
@@ -205,7 +239,13 @@ private fun LockerHeader(
         OutlinedTextField(
             value = state.searchQuery,
             onValueChange = onSearchChange,
-            placeholder = { Text("Search ${state.allGear.size} gear items by name or brand") },
+            placeholder = {
+                Text(
+                    text = "Search ${state.allGear.size} gear items by name or brand",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_locker_search"),
@@ -321,9 +361,12 @@ private fun GearCardFooter(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            WeightUnitConverter.formatDual(item.weightGrams, primaryUnit, secondaryUnit),
+            text = WeightUnitConverter.formatDual(item.weightGrams, primaryUnit, secondaryUnit),
             style = MonoMetrics.Medium,
             color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
@@ -336,7 +379,7 @@ private fun GearCardFooter(
                 onClick = onAddToTrip,
                 enabled = hasActiveTrip,
                 modifier = Modifier.testTag("btn_add_to_active_trip_${item.id}"),
-            ) { Text("+ Trip") }
+            ) { Text("+ Trip", maxLines = 1) }
         }
     }
 }
@@ -349,19 +392,21 @@ private fun GearEditorDialog(
     onDismiss: () -> Unit,
     onSave: (GearItem) -> Unit,
 ) {
-    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var brand by remember { mutableStateOf(initial?.brand.orEmpty()) }
-    var unit by remember { mutableStateOf(defaultUnit) }
-    var weightText by remember {
+    var name by rememberSaveable(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
+    var brand by rememberSaveable(initial?.id) { mutableStateOf(initial?.brand.orEmpty()) }
+    var unit by rememberSaveable(initial?.id) { mutableStateOf(defaultUnit) }
+    var weightText by rememberSaveable(initial?.id) {
         mutableStateOf(
             initial?.let { WeightUnitConverter.format(it.weightGrams, defaultUnit, includeUnit = false) }.orEmpty(),
         )
     }
-    var category by remember { mutableStateOf(initial?.category ?: GearCategory.MISC) }
-    var classification by remember { mutableStateOf(initial?.classification ?: CarryClassification.BASE) }
-    var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
-    var favorite by remember { mutableStateOf(initial?.isFavorite ?: false) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var category by rememberSaveable(initial?.id) { mutableStateOf(initial?.category ?: GearCategory.MISC) }
+    var classification by rememberSaveable(initial?.id) {
+        mutableStateOf(initial?.classification ?: CarryClassification.BASE)
+    }
+    var notes by rememberSaveable(initial?.id) { mutableStateOf(initial?.notes.orEmpty()) }
+    var favorite by rememberSaveable(initial?.id) { mutableStateOf(initial?.isFavorite ?: false) }
+    var errorText by rememberSaveable(initial?.id) { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -387,7 +432,14 @@ private fun GearEditorDialog(
                     weightText = it
                     errorText = null
                 },
-                onUnitChange = { unit = it },
+                onUnitChange = { newUnit ->
+                    val currentVal = weightText.trim().replace(',', '.').toDoubleOrNull()
+                    if (currentVal != null && currentVal.isFinite() && currentVal >= 0.0 && newUnit != unit) {
+                        val grams = WeightUnitConverter.toGrams(currentVal, unit)
+                        weightText = WeightUnitConverter.format(grams, newUnit, includeUnit = false)
+                    }
+                    unit = newUnit
+                },
                 onCategoryChange = { category = it },
                 onClassChange = { classification = it },
                 onNotesChange = { notes = it },
@@ -397,7 +449,8 @@ private fun GearEditorDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val parsed = weightText.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                    val parsed =
+                        weightText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
                     if (name.isBlank() || parsed == null) {
                         errorText = "Enter a valid gear name and non-negative weight"
                         return@Button
@@ -443,7 +496,7 @@ private fun GearEditorForm(
     onFavoriteChange: (Boolean) -> Unit,
 ) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier.imePadding().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OutlinedTextField(
