@@ -130,39 +130,70 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
         }
     }
 
+    if (showEditor || pendingDeleteItemId != null) {
+        LockerDialogsHost(
+            state = state,
+            editingItemId = editingItemId,
+            showEditor = showEditor,
+            pendingDeleteItemId = pendingDeleteItemId,
+            onDismissEditor = { showEditor = false },
+            onSaveGear = { saved ->
+                viewModel.saveGearItem(saved)
+                showEditor = false
+            },
+            onDismissDelete = { pendingDeleteItemId = null },
+            onConfirmDelete = { id ->
+                viewModel.deleteGearItem(id)
+                pendingDeleteItemId = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun LockerDialogsHost(
+    state: GearLockerUiState,
+    editingItemId: Long?,
+    showEditor: Boolean,
+    pendingDeleteItemId: Long?,
+    onDismissEditor: () -> Unit,
+    onSaveGear: (GearItem) -> Unit,
+    onDismissDelete: () -> Unit,
+    onConfirmDelete: (Long) -> Unit,
+) {
     if (showEditor) {
         val editingItem = editingItemId?.let { id -> state.allGear.firstOrNull { it.id == id } }
         GearEditorDialog(
             initial = editingItem,
             defaultUnit = state.preferences.preferredWeightUnit,
-            onDismiss = { showEditor = false },
-            onSave = { saved ->
-                viewModel.saveGearItem(saved)
-                showEditor = false
-            },
+            onDismiss = onDismissEditor,
+            onSave = onSaveGear,
         )
     }
-
     pendingDeleteItemId?.let { targetId ->
         val itemName = state.allGear.firstOrNull { it.id == targetId }?.name ?: "this item"
-        AlertDialog(
-            onDismissRequest = { pendingDeleteItemId = null },
-            title = { Text("Delete Gear Item?") },
-            text = { Text("Remove \"$itemName\" from your Master Gear Locker?") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.deleteGearItem(targetId)
-                        pendingDeleteItemId = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete") }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteItemId = null }) { Text("Cancel") }
-            },
+        DeleteGearConfirmDialog(
+            itemName = itemName,
+            onDismiss = onDismissDelete,
+            onConfirm = { onConfirmDelete(targetId) },
         )
     }
+}
+
+@Composable
+private fun DeleteGearConfirmDialog(itemName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Gear Item?") },
+        text = { Text("Remove \"$itemName\" from your Master Gear Locker?") },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) { Text("Delete") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -433,11 +464,7 @@ private fun GearEditorDialog(
                     errorText = null
                 },
                 onUnitChange = { newUnit ->
-                    val currentVal = weightText.trim().replace(',', '.').toDoubleOrNull()
-                    if (currentVal != null && currentVal.isFinite() && currentVal >= 0.0 && newUnit != unit) {
-                        val grams = WeightUnitConverter.toGrams(currentVal, unit)
-                        weightText = WeightUnitConverter.format(grams, newUnit, includeUnit = false)
-                    }
+                    weightText = convertGearWeightInput(weightText, unit, newUnit)
                     unit = newUnit
                 },
                 onCategoryChange = { category = it },
@@ -449,30 +476,64 @@ private fun GearEditorDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val parsed =
-                        weightText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
-                    if (name.isBlank() || parsed == null) {
-                        errorText = "Enter a valid gear name and non-negative weight"
-                        return@Button
-                    }
-                    val grams = WeightUnitConverter.toGrams(parsed, unit)
-                    onSave(
-                        (initial ?: GearItem(name = name, weightGrams = grams)).copy(
-                            name = name.trim(),
-                            brand = brand.trim(),
+                    val saved =
+                        buildValidatedGearItem(
+                            initial = initial,
+                            name = name,
+                            brand = brand,
+                            weightText = weightText,
+                            unit = unit,
                             category = category,
-                            weightGrams = grams,
                             classification = classification,
-                            notes = notes.trim(),
-                            isFavorite = favorite,
-                        ),
-                    )
+                            notes = notes,
+                            favorite = favorite,
+                        )
+                    if (saved == null) {
+                        errorText = "Enter a valid gear name and non-negative weight"
+                    } else {
+                        onSave(saved)
+                    }
                 },
                 modifier = Modifier.testTag("btn_save_gear"),
             ) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+private fun buildValidatedGearItem(
+    initial: GearItem?,
+    name: String,
+    brand: String,
+    weightText: String,
+    unit: WeightUnit,
+    category: GearCategory,
+    classification: CarryClassification,
+    notes: String,
+    favorite: Boolean,
+): GearItem? {
+    val parsed = parseGearWeight(weightText)
+    if (name.isBlank() || parsed == null) return null
+    val grams = WeightUnitConverter.toGrams(parsed, unit)
+    return (initial ?: GearItem(name = name, weightGrams = grams)).copy(
+        name = name.trim(),
+        brand = brand.trim(),
+        category = category,
+        weightGrams = grams,
+        classification = classification,
+        notes = notes.trim(),
+        isFavorite = favorite,
+    )
+}
+
+private fun parseGearWeight(raw: String): Double? =
+    raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+
+private fun convertGearWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
+    if (fromUnit == toUnit) return weightText
+    val cur = parseGearWeight(weightText) ?: return weightText
+    val grams = WeightUnitConverter.toGrams(cur, fromUnit)
+    return WeightUnitConverter.format(grams, toUnit, includeUnit = false)
 }
 
 @Composable

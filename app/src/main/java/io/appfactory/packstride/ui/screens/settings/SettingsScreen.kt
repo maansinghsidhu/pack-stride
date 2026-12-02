@@ -2,7 +2,6 @@ package io.appfactory.packstride.ui.screens.settings
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,7 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -64,27 +61,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.packstride.BuildConfig
-import io.appfactory.packstride.data.export.TripManifestRenderer
 import io.appfactory.packstride.domain.model.ThemeMode
 import io.appfactory.packstride.domain.model.WeightUnit
 import io.appfactory.packstride.platform.AccountState
 import io.appfactory.packstride.platform.AppTier
-import io.appfactory.packstride.platform.AuthProviderType
+import io.appfactory.packstride.platform.CloudSyncStatus
 import io.appfactory.packstride.platform.DistributionInfo
 import io.appfactory.packstride.platform.SyncStateStatus
 import io.appfactory.packstride.ui.components.TopographicContourCard
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import kotlin.math.abs
 
 @Composable
 fun SettingsScreen(
@@ -107,19 +98,7 @@ fun SettingsScreen(
     val jsonPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri != null) {
-                scope.launch {
-                    val content =
-                        runCatching {
-                            withContext(Dispatchers.IO) {
-                                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                            }
-                        }.getOrNull()
-                    if (!content.isNullOrBlank()) {
-                        viewModel.onAction(SettingsAction.RestoreBackup(content))
-                    } else {
-                        viewModel.onAction(SettingsAction.ShowStatus("Could not read selected backup file."))
-                    }
-                }
+                importBackupUri(context, uri, scope, viewModel)
             }
         }
 
@@ -216,18 +195,12 @@ private fun SettingsContentList(
             onLogout = onRequestLogout,
             onDeleteAccount = onRequestDeleteAccount,
         )
-
         SubscriptionSummaryCard(
             tier = state.tier,
             onManagePlan = onNavigateToSubscription,
             onRestorePurchases = { onAction(SettingsAction.RestorePurchases) },
         )
-
-        PreferencesSection(
-            state = state,
-            onAction = onAction,
-        )
-
+        PreferencesSection(state = state, onAction = onAction)
         DataAndPrivacySection(
             onExportJson = onExportJson,
             onOpenRestore = onOpenRestore,
@@ -235,13 +208,11 @@ private fun SettingsContentList(
             onOpenPrivacy = { onOpenLegalDoc(LegalDocType.PRIVACY) },
             onOpenTerms = { onOpenLegalDoc(LegalDocType.TERMS) },
         )
-
         AboutAndGrowthSection(
             context = context,
             onStatus = { onAction(SettingsAction.ShowStatus(it)) },
             onOpenLicenses = { onOpenLegalDoc(LegalDocType.LICENSES) },
         )
-
         DeveloperPreviewSection(
             state = state,
             expanded = devExpanded,
@@ -262,23 +233,9 @@ private fun AccountAndCloudSection(
     onDeleteAccount: () -> Unit,
 ) {
     if (!state.supportsCloudAccount) {
-        TopographicContourCard {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Offline-First FOSS Edition", style = MaterialTheme.typography.titleMedium)
-                }
-                Text(
-                    text = "Zero trackers, zero accounts, and zero internet permission. Use JSON export & restore " +
-                        "below to back up your gear locker and trips anywhere.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        FossAccountNoticeCard()
         return
     }
-
     TopographicContourCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when (val acc = state.accountState) {
@@ -298,16 +255,27 @@ private fun AccountAndCloudSection(
                     }
                 }
                 is AccountState.SignedIn -> {
-                    SignedInAccountBody(
-                        account = acc,
-                        state = state,
-                        onSyncNow = onSyncNow,
-                        onRestoreCloud = onRestoreCloud,
-                        onLogout = onLogout,
-                        onDeleteAccount = onDeleteAccount,
-                    )
+                    SignedInAccountBody(acc, state, onSyncNow, onRestoreCloud, onLogout, onDeleteAccount)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FossAccountNoticeCard() {
+    TopographicContourCard {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text("Offline-First FOSS Edition", style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                text = "Zero trackers, zero accounts, and zero internet permission. Use JSON export & restore " +
+                    "below to back up your gear locker and trips anywhere.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -321,6 +289,57 @@ private fun SignedInAccountBody(
     onLogout: () -> Unit,
     onDeleteAccount: () -> Unit,
 ) {
+    AccountProfileHeader(account = account)
+    Text(
+        text = "${account.provider} · ${formatSyncLabel(state.syncStatus)}",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onSyncNow,
+            enabled = !state.isAccountBusy,
+            modifier = Modifier.weight(1f).testTag("btn_sync_now"),
+        ) {
+            if (state.isAccountBusy) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+            Text(" Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onRestoreCloud,
+            enabled = !state.isAccountBusy,
+            modifier = Modifier.weight(1f).testTag("btn_restore_cloud"),
+        ) {
+            Text("Pull Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onLogout,
+            enabled = !state.isAccountBusy,
+            modifier = Modifier.weight(1f).testTag("btn_logout"),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(" Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onDeleteAccount,
+            enabled = !state.isAccountBusy,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+            modifier = Modifier.weight(1f).testTag("btn_delete_account"),
+        ) {
+            Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(" Delete", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun AccountProfileHeader(account: AccountState.SignedIn) {
     val initials =
         account.displayName
             .split(" ")
@@ -328,26 +347,8 @@ private fun SignedInAccountBody(
             .take(2)
             .joinToString("") { it.first().uppercase() }
             .ifBlank { "PS" }
-    val syncLabel =
-        when (state.syncStatus.status) {
-            SyncStateStatus.SYNCING -> "Syncing..."
-            SyncStateStatus.ERROR -> state.syncStatus.message ?: "Sync paused"
-            SyncStateStatus.SYNCED, SyncStateStatus.IDLE -> {
-                val ts = state.syncStatus.lastSyncedAtEpochMs
-                if (ts != null) {
-                    "Last synced ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))}"
-                } else {
-                    "Ready to sync"
-                }
-            }
-        }
-
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(44.dp),
-        ) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = initials,
@@ -372,69 +373,26 @@ private fun SignedInAccountBody(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(
-            imageVector = Icons.Default.CloudDone,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        Icon(Icons.Default.CloudDone, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
+}
 
-    Text(
-        text = "${account.provider} · $syncLabel",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
-
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = onSyncNow,
-            enabled = !state.isAccountBusy,
-            modifier = Modifier.weight(1f).testTag("btn_sync_now"),
-        ) {
-            if (state.isAccountBusy) {
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
-            }
-            Text(" Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        OutlinedButton(
-            onClick = onRestoreCloud,
-            enabled = !state.isAccountBusy,
-            modifier = Modifier.weight(1f).testTag("btn_restore_cloud"),
-        ) {
-            Text("Pull Cloud", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = onLogout,
-            enabled = !state.isAccountBusy,
-            modifier = Modifier.weight(1f).testTag("btn_logout"),
-        ) {
-            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(" Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        OutlinedButton(
-            onClick = onDeleteAccount,
-            enabled = !state.isAccountBusy,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
-            modifier = Modifier.weight(1f).testTag("btn_delete_account"),
-        ) {
-            Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(" Delete", maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun formatSyncLabel(syncStatus: CloudSyncStatus): String = when (syncStatus.status) {
+    SyncStateStatus.SYNCING -> "Syncing..."
+    SyncStateStatus.ERROR -> syncStatus.message ?: "Sync paused"
+    SyncStateStatus.SYNCED, SyncStateStatus.IDLE -> {
+        val ts = syncStatus.lastSyncedAtEpochMs
+        if (ts != null) {
+            val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))
+            "Last synced $formatted"
+        } else {
+            "Ready to sync"
         }
     }
 }
 
 @Composable
-private fun SubscriptionSummaryCard(
-    tier: AppTier,
-    onManagePlan: () -> Unit,
-    onRestorePurchases: () -> Unit,
-) {
+private fun SubscriptionSummaryCard(tier: AppTier, onManagePlan: () -> Unit, onRestorePurchases: () -> Unit) {
     val isPro = tier == AppTier.PRO
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -443,50 +401,7 @@ private fun SubscriptionSummaryCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.WorkspacePremium,
-                        contentDescription = null,
-                        tint = if (isPro) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = if (isPro) "PackStride Pro" else "PackStride Free",
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color =
-                    if (isPro) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                ) {
-                    Text(
-                        text = if (isPro) "PRO" else "FREE",
-                        style = MaterialTheme.typography.labelSmall,
-                        color =
-                        if (isPro) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
-            }
+            SubscriptionSummaryHeader(isPro = isPro)
             Text(
                 text =
                 if (isPro) {
@@ -498,10 +413,7 @@ private fun SubscriptionSummaryCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = onManagePlan,
-                    modifier = Modifier.weight(1f).testTag("btn_manage_plan"),
-                ) {
+                Button(onClick = onManagePlan, modifier = Modifier.weight(1f).testTag("btn_manage_plan")) {
                     Text("Manage Plan & Pricing", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
@@ -516,8 +428,46 @@ private fun SubscriptionSummaryCard(
 }
 
 @Composable
+private fun SubscriptionSummaryHeader(isPro: Boolean) {
+    val badgeBg =
+        if (isPro) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val badgeFg =
+        if (isPro) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                imageVector = Icons.Default.WorkspacePremium,
+                contentDescription = null,
+                tint = if (isPro) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = if (isPro) "PackStride Pro" else "PackStride Free",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Surface(shape = RoundedCornerShape(8.dp), color = badgeBg) {
+            Text(
+                text = if (isPro) "PRO" else "FREE",
+                style = MaterialTheme.typography.labelSmall,
+                color = badgeFg,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun PreferencesSection(state: SettingsUiState, onAction: (SettingsAction) -> Unit) {
-    val prefs = state.preferences
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
@@ -526,78 +476,90 @@ private fun PreferencesSection(state: SettingsUiState, onAction: (SettingsAction
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("App Preferences", style = MaterialTheme.typography.titleMedium)
-            Text("Primary Weight Unit", style = MaterialTheme.typography.bodySmall)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                WeightUnit.entries.forEach { unit ->
-                    FilterChip(
-                        selected = prefs.preferredWeightUnit == unit,
-                        onClick = { onAction(SettingsAction.SetPrimaryUnit(unit)) },
-                        label = { Text("${unit.displayName} (${unit.shortLabel})", maxLines = 1) },
-                        modifier = Modifier.testTag("unit_chip_${unit.name}"),
-                    )
-                }
-            }
-            Text("Secondary Comparison Unit", style = MaterialTheme.typography.bodySmall)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                WeightUnit.entries.forEach { unit ->
-                    FilterChip(
-                        selected = prefs.secondaryWeightUnit == unit,
-                        onClick = { onAction(SettingsAction.SetSecondaryUnit(unit)) },
-                        label = { Text(unit.shortLabel, maxLines = 1) },
-                    )
-                }
-            }
-            Text("Default Target Base Weight", style = MaterialTheme.typography.bodySmall)
-            val targets = listOf(3500.0 to "3.5 kg", 4536.0 to "4.5 kg", 6000.0 to "6.0 kg", 8000.0 to "8.0 kg")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                targets.forEach { (grams, label) ->
-                    FilterChip(
-                        selected = kotlin.math.abs(prefs.defaultTargetBaseWeightGrams - grams) < 50.0,
-                        onClick = { onAction(SettingsAction.SetDefaultTargetBaseGrams(grams)) },
-                        label = { Text(label, maxLines = 1) },
-                    )
-                }
-            }
+            WeightUnitAndTargetPickers(state = state, onAction = onAction)
             HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
-            Text("Theme & Tactile Physics", style = MaterialTheme.typography.bodySmall)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = prefs.themeMode == mode,
-                        onClick = { onAction(SettingsAction.SetThemeMode(mode)) },
-                        label = { Text(mode.label, maxLines = 1) },
-                        modifier = Modifier.testTag("theme_chip_${mode.name}"),
-                    )
-                }
-            }
-            SettingsSwitchRow(
-                title = "Material You Dynamic Color",
-                subtitle = "Off by default to keep Topographic Alpine Field-Guide colors",
-                checked = prefs.useDynamicColor,
-                testTag = "switch_dynamic_color",
-                onCheckedChange = { onAction(SettingsAction.SetDynamicColor(it)) },
-            )
-            SettingsSwitchRow(
-                title = "Check-off Haptic Feedback",
-                subtitle = "Tactile click when packing items or toggling kit swaps",
-                checked = prefs.hapticsEnabled,
-                testTag = "switch_haptics",
-                onCheckedChange = { onAction(SettingsAction.SetHaptics(it)) },
+            ThemeAndPhysicsControls(state = state, onAction = onAction)
+        }
+    }
+}
+
+@Composable
+private fun WeightUnitAndTargetPickers(state: SettingsUiState, onAction: (SettingsAction) -> Unit) {
+    val prefs = state.preferences
+    Text("Primary Weight Unit", style = MaterialTheme.typography.bodySmall)
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WeightUnit.entries.forEach { unit ->
+            FilterChip(
+                selected = prefs.preferredWeightUnit == unit,
+                onClick = { onAction(SettingsAction.SetPrimaryUnit(unit)) },
+                label = { Text("${unit.displayName} (${unit.shortLabel})", maxLines = 1) },
+                modifier = Modifier.testTag("unit_chip_${unit.name}"),
             )
         }
     }
+    Text("Secondary Comparison Unit", style = MaterialTheme.typography.bodySmall)
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WeightUnit.entries.forEach { unit ->
+            FilterChip(
+                selected = prefs.secondaryWeightUnit == unit,
+                onClick = { onAction(SettingsAction.SetSecondaryUnit(unit)) },
+                label = { Text(unit.shortLabel, maxLines = 1) },
+            )
+        }
+    }
+    Text("Default Target Base Weight", style = MaterialTheme.typography.bodySmall)
+    val targets = listOf(3500.0 to "3.5 kg", 4536.0 to "4.5 kg", 6000.0 to "6.0 kg", 8000.0 to "8.0 kg")
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        targets.forEach { (grams, label) ->
+            FilterChip(
+                selected = abs(prefs.defaultTargetBaseWeightGrams - grams) < 50.0,
+                onClick = { onAction(SettingsAction.SetDefaultTargetBaseGrams(grams)) },
+                label = { Text(label, maxLines = 1) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemeAndPhysicsControls(state: SettingsUiState, onAction: (SettingsAction) -> Unit) {
+    val prefs = state.preferences
+    Text("Theme & Tactile Physics", style = MaterialTheme.typography.bodySmall)
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = prefs.themeMode == mode,
+                onClick = { onAction(SettingsAction.SetThemeMode(mode)) },
+                label = { Text(mode.label, maxLines = 1) },
+                modifier = Modifier.testTag("theme_chip_${mode.name}"),
+            )
+        }
+    }
+    SettingsSwitchRow(
+        title = "Material You Dynamic Color",
+        subtitle = "Off by default to keep Topographic Alpine Field-Guide colors",
+        checked = prefs.useDynamicColor,
+        testTag = "switch_dynamic_color",
+        onCheckedChange = { onAction(SettingsAction.SetDynamicColor(it)) },
+    )
+    SettingsSwitchRow(
+        title = "Check-off Haptic Feedback",
+        subtitle = "Tactile click when packing items or toggling kit swaps",
+        checked = prefs.hapticsEnabled,
+        testTag = "switch_haptics",
+        onCheckedChange = { onAction(SettingsAction.SetHaptics(it)) },
+    )
 }
 
 @Composable
@@ -615,7 +577,11 @@ private fun SettingsSwitchRow(
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(testTag))
     }
@@ -661,11 +627,7 @@ private fun DataAndPrivacySection(
 }
 
 @Composable
-private fun AboutAndGrowthSection(
-    context: Context,
-    onStatus: (String) -> Unit,
-    onOpenLicenses: () -> Unit,
-) {
+private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, onOpenLicenses: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
@@ -702,8 +664,9 @@ private fun AboutAndGrowthSection(
                     Text("Licenses", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            val versionLabel = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
             Text(
-                text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${DistributionInfo.CHANNEL}",
+                text = "Version $versionLabel · ${DistributionInfo.CHANNEL}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -727,7 +690,11 @@ private fun DeveloperPreviewSection(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth().testTag("section_developer_preview").clickable(onClick = onToggleExpanded),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("section_developer_preview")
+                    .clickable(onClick = onToggleExpanded),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -754,295 +721,5 @@ private fun DeveloperPreviewSection(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SettingsDialogsHost(
-    state: SettingsUiState,
-    showRestoreDialog: Boolean,
-    showLogoutDialog: Boolean,
-    deleteConfirmStep: Int,
-    showClearCacheDialog: Boolean,
-    legalDoc: LegalDocType?,
-    onDismissRestore: () -> Unit,
-    onPickBackupFile: () -> Unit,
-    onRestoreBackupText: (String) -> Unit,
-    onDismissLogout: () -> Unit,
-    onConfirmLogout: () -> Unit,
-    onAdvanceDeleteStep: (Int) -> Unit,
-    onConfirmFinalDelete: () -> Unit,
-    onDismissClearCache: () -> Unit,
-    onConfirmClearCache: () -> Unit,
-    onDismissLegal: () -> Unit,
-    onReauthGoogle: () -> Unit,
-    onReauthPassword: (String) -> Unit,
-    onDismissReauth: () -> Unit,
-) {
-    if (showRestoreDialog) {
-        RestoreBackupDialog(
-            onDismiss = onDismissRestore,
-            onPickFile = onPickBackupFile,
-            onRestoreText = onRestoreBackupText,
-        )
-    }
-    if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissLogout,
-            title = { Text("Log Out of Cloud Sync?") },
-            text = {
-                Text(
-                    "Your trips, gear locker, and preferences stay safely stored on this device. " +
-                        "Cloud sync will pause until you sign in again.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            },
-            confirmButton = {
-                Button(onClick = onConfirmLogout, modifier = Modifier.testTag("btn_confirm_logout")) {
-                    Text("Log Out")
-                }
-            },
-            dismissButton = { TextButton(onClick = onDismissLogout) { Text("Cancel") } },
-        )
-    }
-    if (deleteConfirmStep == 1) {
-        AlertDialog(
-            onDismissRequest = { onAdvanceDeleteStep(0) },
-            title = { Text("Delete Cloud Account?") },
-            text = {
-                Text(
-                    "This permanently deletes your PackStride cloud account and all synced backups. " +
-                        "Local data on this device will remain intact.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = { onAdvanceDeleteStep(2) },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.testTag("btn_delete_step1_continue"),
-                ) {
-                    Text("Continue")
-                }
-            },
-            dismissButton = { TextButton(onClick = { onAdvanceDeleteStep(0) }) { Text("Keep Account") } },
-        )
-    }
-    if (deleteConfirmStep == 2) {
-        ConfirmFinalDeleteDialog(
-            onDismiss = { onAdvanceDeleteStep(0) },
-            onConfirmDelete = onConfirmFinalDelete,
-        )
-    }
-    state.reauthPrompt?.let { prompt ->
-        ReauthenticateBeforeDeleteDialog(
-            prompt = prompt,
-            isBusy = state.isAccountBusy,
-            onDismiss = onDismissReauth,
-            onVerifyGoogle = onReauthGoogle,
-            onVerifyPassword = onReauthPassword,
-        )
-    }
-    if (showClearCacheDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissClearCache,
-            title = { Text("Clear Export Cache?") },
-            text = {
-                Text(
-                    "Removes temporary exported PNG, PDF, CSV, and JSON share files. Your trips and Gear Locker " +
-                        "stay untouched.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            },
-            confirmButton = {
-                Button(onClick = onConfirmClearCache, modifier = Modifier.testTag("btn_confirm_clear_cache")) {
-                    Text("Clear Cache")
-                }
-            },
-            dismissButton = { TextButton(onClick = onDismissClearCache) { Text("Cancel") } },
-        )
-    }
-    legalDoc?.let { LegalDocumentDialog(docType = it, onDismiss = onDismissLegal) }
-}
-
-@Composable
-private fun ConfirmFinalDeleteDialog(onDismiss: () -> Unit, onConfirmDelete: () -> Unit) {
-    var confirmText by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Confirm Permanent Deletion") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "Type DELETE below to permanently remove your cloud account and synced backups.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                OutlinedTextField(
-                    value = confirmText,
-                    onValueChange = { confirmText = it },
-                    label = { Text("Type DELETE") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("input_confirm_delete"),
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirmDelete,
-                enabled = confirmText.trim().equals("DELETE", ignoreCase = true),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.testTag("btn_delete_step2_confirm"),
-            ) {
-                Text("Delete Permanently")
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
-}
-
-@Composable
-private fun ReauthenticateBeforeDeleteDialog(
-    prompt: ReauthPromptState,
-    isBusy: Boolean,
-    onDismiss: () -> Unit,
-    onVerifyGoogle: () -> Unit,
-    onVerifyPassword: (String) -> Unit,
-) {
-    var password by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Verify Identity to Delete") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "For your security, verify your sign-in before deleting ${prompt.email.ifBlank { "your account" }}.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (prompt.providerType != AuthProviderType.GOOGLE) {
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Current password") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            if (prompt.providerType == AuthProviderType.GOOGLE) {
-                Button(onClick = onVerifyGoogle, enabled = !isBusy) {
-                    Text("Verify with Google")
-                }
-            } else {
-                Button(onClick = { onVerifyPassword(password) }, enabled = !isBusy && password.isNotBlank()) {
-                    Text("Verify & Delete")
-                }
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
-}
-
-@Composable
-private fun RestoreBackupDialog(onDismiss: () -> Unit, onPickFile: () -> Unit, onRestoreText: (String) -> Unit) {
-    var jsonInput by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Restore JSON Backup") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPickFile, modifier = Modifier.fillMaxWidth()) {
-                    Text("Pick .json Backup File")
-                }
-                OutlinedTextField(
-                    value = jsonInput,
-                    onValueChange = { jsonInput = it },
-                    label = { Text("Or paste PackStride JSON") },
-                    minLines = 3,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = { onRestoreText(jsonInput) }, enabled = jsonInput.isNotBlank()) { Text("Restore") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
-}
-
-private fun exportJsonBackup(context: Context, scope: CoroutineScope, viewModel: SettingsViewModel) {
-    scope.launch {
-        runCatching {
-            val json = withContext(Dispatchers.IO) { viewModel.exportBackupJson() }
-            val file =
-                withContext(Dispatchers.IO) {
-                    TripManifestRenderer.writeTextArtifact(context, "packstride-backup.json", json)
-                }
-            TripManifestRenderer.shareFile(context, file, "application/json", "Export PackStride Backup")
-        }.onFailure {
-            viewModel.onAction(SettingsAction.ShowStatus("Unable to export backup file."))
-        }
-    }
-}
-
-private fun clearExportCache(context: Context, scope: CoroutineScope, viewModel: SettingsViewModel) {
-    scope.launch {
-        val removed =
-            withContext(Dispatchers.IO) {
-                var count = 0
-                listOf(File(context.cacheDir, "exports"), File(context.filesDir, "exports")).forEach { dir ->
-                    if (dir.exists()) {
-                        dir.listFiles()?.forEach { file ->
-                            if (file.delete()) count++
-                        }
-                    }
-                }
-                count
-            }
-        viewModel.onAction(SettingsAction.ShowStatus("Cleared $removed cached export files."))
-    }
-}
-
-private fun openRateApp(context: Context, onStatus: (String) -> Unit) {
-    val pkg = context.packageName
-    val opened =
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")))
-        }.recoverCatching {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg")),
-            )
-        }.isSuccess
-    if (!opened) onStatus("Rate PackStride on Google Play or F-Droid!")
-}
-
-private fun sharePackStrideApp(context: Context, onStatus: (String) -> Unit) {
-    val shareText =
-        "Dial in your ultralight backpacking & carry-on pack weights offline with PackStride: " +
-            "https://github.com/maansinghsidhu/pack-stride"
-    val intent =
-        Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareText)
-        }
-    runCatching {
-        context.startActivity(Intent.createChooser(intent, "Share PackStride"))
-    }.onFailure {
-        onStatus("No share handler found on this device.")
-    }
-}
-
-private fun sendFeedback(context: Context, onStatus: (String) -> Unit) {
-    val intent =
-        Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("mailto:support@appfactory.io")
-            putExtra(Intent.EXTRA_SUBJECT, "PackStride v${BuildConfig.VERSION_NAME} Feedback")
-        }
-    val launched = runCatching { context.startActivity(intent) }.isSuccess
-    if (!launched) {
-        onStatus("Email support@appfactory.io or open an issue on GitHub.")
     }
 }

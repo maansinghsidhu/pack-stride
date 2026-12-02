@@ -1,5 +1,6 @@
 package io.appfactory.packstride.ui.screens.subscription
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -59,24 +60,20 @@ import io.appfactory.packstride.ui.components.TopographicContourCard
 import io.appfactory.packstride.ui.screens.settings.LegalDocType
 import io.appfactory.packstride.ui.screens.settings.LegalDocumentDialog
 import io.appfactory.packstride.ui.screens.settings.SettingsAction
+import io.appfactory.packstride.ui.screens.settings.SettingsUiState
 import io.appfactory.packstride.ui.screens.settings.SettingsViewModel
 import io.appfactory.packstride.ui.theme.MonoMetrics
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubscriptionScreen(
-    viewModel: SettingsViewModel,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedPlan by rememberSaveable { mutableStateOf(SubscriptionPlan.YEARLY) }
     var openLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
-    val isPro = state.tier == AppTier.PRO
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
@@ -87,124 +84,161 @@ fun SubscriptionScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Subscription & Plan",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("btn_subscription_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
+        topBar = { SubscriptionTopBar(onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            PlanStatusHeroCard(isPro = isPro, isBillingLive = state.isBillingLive)
-
-            Text("Choose Your Plan", style = MaterialTheme.typography.titleMedium)
-            SubscriptionPlan.entries.forEach { plan ->
-                PlanOptionCard(
-                    plan = plan,
-                    selected = selectedPlan == plan,
-                    onClick = { selectedPlan = plan },
-                )
-            }
-
-            Button(
-                onClick = {
-                    if (isPro) {
-                        viewModel.onAction(SettingsAction.ToggleProPreview(false))
-                        viewModel.onAction(SettingsAction.ShowStatus("Switched to PackStride Free plan."))
-                    } else {
-                        viewModel.onAction(SettingsAction.ToggleProPreview(true))
-                        val msg =
-                            if (state.isBillingLive) {
-                                "Unlocked ${selectedPlan.title}."
-                            } else {
-                                "PackStride Pro unlocked in preview mode (${selectedPlan.title})."
-                            }
-                        viewModel.onAction(SettingsAction.ShowStatus(msg))
+        SubscriptionBody(
+            state = state,
+            selectedPlan = selectedPlan,
+            onSelectPlan = { selectedPlan = it },
+            onTogglePlan = { togglePlan(state, selectedPlan, viewModel::onAction) },
+            onRestore = { viewModel.onAction(SettingsAction.RestorePurchases) },
+            onManagePlay = {
+                openPlaySubscriptions(context) {
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Open Google Play Store -> Subscriptions to manage.")
                     }
-                },
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth().testTag("btn_activate_pro_plan"),
-            ) {
-                Text(
-                    text = if (isPro) "Return to Free Plan" else "Unlock ${selectedPlan.title}",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            FreeVsProComparisonCard()
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
-                    onClick = { viewModel.onAction(SettingsAction.RestorePurchases) },
-                    modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
-                ) {
-                    Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                OutlinedButton(
-                    onClick = {
-                        val opened =
-                            runCatching {
-                                val intent =
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://play.google.com/store/account/subscriptions"),
-                                    )
-                                context.startActivity(intent)
-                            }.isSuccess
-                        if (!opened) {
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Open Google Play Store -> Subscriptions to manage.")
-                            }
-                        }
-                    },
-                    modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
-                ) {
-                    Text("Manage in Play", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = { openLegalDoc = LegalDocType.TERMS }) {
-                    Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { openLegalDoc = LegalDocType.PRIVACY }) {
-                    Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+            },
+            onOpenLegal = { openLegalDoc = it },
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+        )
     }
 
     openLegalDoc?.let { doc ->
         LegalDocumentDialog(docType = doc, onDismiss = { openLegalDoc = null })
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SubscriptionTopBar(onBack: () -> Unit) {
+    TopAppBar(
+        title = {
+            Text(
+                text = "Subscription & Plan",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack, modifier = Modifier.testTag("btn_subscription_back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+    )
+}
+
+@Composable
+private fun SubscriptionBody(
+    state: SettingsUiState,
+    selectedPlan: SubscriptionPlan,
+    onSelectPlan: (SubscriptionPlan) -> Unit,
+    onTogglePlan: () -> Unit,
+    onRestore: () -> Unit,
+    onManagePlay: () -> Unit,
+    onOpenLegal: (LegalDocType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isPro = state.tier == AppTier.PRO
+    Column(
+        modifier =
+        modifier
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        PlanStatusHeroCard(isPro = isPro, isBillingLive = state.isBillingLive)
+        Text("Choose Your Plan", style = MaterialTheme.typography.titleMedium)
+        SubscriptionPlan.entries.forEach { plan ->
+            PlanOptionCard(
+                plan = plan,
+                selected = selectedPlan == plan,
+                onClick = { onSelectPlan(plan) },
+            )
+        }
+        Button(
+            onClick = onTogglePlan,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("btn_activate_pro_plan"),
+        ) {
+            Text(
+                text = if (isPro) "Return to Free Plan" else "Unlock ${selectedPlan.title}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        FreeVsProComparisonCard()
+        SubscriptionActionsRow(onRestore = onRestore, onManagePlay = onManagePlay)
+        SubscriptionLegalFooter(onOpenLegal = onOpenLegal)
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun SubscriptionActionsRow(onRestore: () -> Unit, onManagePlay: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(
+            onClick = onRestore,
+            modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
+        ) {
+            Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onManagePlay,
+            modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
+        ) {
+            Text("Manage in Play", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionLegalFooter(onOpenLegal: (LegalDocType) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
+            Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
+            Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private fun togglePlan(state: SettingsUiState, selectedPlan: SubscriptionPlan, onAction: (SettingsAction) -> Unit) {
+    if (state.tier == AppTier.PRO) {
+        onAction(SettingsAction.ToggleProPreview(false))
+        onAction(SettingsAction.ShowStatus("Switched to PackStride Free plan."))
+    } else {
+        onAction(SettingsAction.ToggleProPreview(true))
+        val msg =
+            if (state.isBillingLive) {
+                "Unlocked ${selectedPlan.title}."
+            } else {
+                "PackStride Pro unlocked in preview mode (${selectedPlan.title})."
+            }
+        onAction(SettingsAction.ShowStatus(msg))
+    }
+}
+
+private fun openPlaySubscriptions(context: Context, onFallback: () -> Unit) {
+    val opened =
+        runCatching {
+            val intent =
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/account/subscriptions"),
+                )
+            context.startActivity(intent)
+        }.isSuccess
+    if (!opened) onFallback()
 }
 
 @Composable
@@ -234,27 +268,7 @@ private fun PlanStatusHeroCard(isPro: Boolean, isBillingLive: Boolean) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color =
-                    if (isPro) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-                ) {
-                    Text(
-                        text = if (isPro) "ACTIVE" else "FREE",
-                        style = MaterialTheme.typography.labelSmall,
-                        color =
-                        if (isPro) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
+                PlanStatusBadge(isPro = isPro)
             }
             Text(
                 text =
@@ -280,28 +294,53 @@ private fun PlanStatusHeroCard(isPro: Boolean, isBillingLive: Boolean) {
 }
 
 @Composable
+private fun PlanStatusBadge(isPro: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (isPro) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+    ) {
+        Text(
+            text = if (isPro) "ACTIVE" else "FREE",
+            style = MaterialTheme.typography.labelSmall,
+            color =
+            if (isPro) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
 private fun PlanOptionCard(plan: SubscriptionPlan, selected: Boolean, onClick: () -> Unit) {
+    val bgColor =
+        if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        }
+    val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface,
-        border =
-        BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .testTag("plan_card_${plan.name}")
-            .clickable(onClick = onClick),
+        color = bgColor,
+        border = BorderStroke(width = if (selected) 2.dp else 1.dp, color = borderColor),
+        modifier = Modifier.fillMaxWidth().testTag("plan_card_${plan.name}").clickable(onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Text(
                         text = plan.title,
                         style = MaterialTheme.typography.titleSmall,
@@ -359,9 +398,7 @@ private fun FreeVsProComparisonCard() {
                     "3 Starter trip templates & Markdown / Text exports",
                     "Glance home widget, App Shortcuts & JSON backup",
                 )
-            freeFeatures.forEach { item ->
-                ComparisonLine(label = item, isProAccent = false)
-            }
+            freeFeatures.forEach { item -> ComparisonLine(label = item, isProAccent = false) }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text(
                 text = "Unlocked with PackStride Pro",

@@ -214,24 +214,7 @@ fun AddTripItemDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(
-                    selected = !modeQuick,
-                    onClick = { modeQuick = false },
-                    label = { Text("From Locker", maxLines = 1) },
-                )
-                FilterChip(
-                    selected = modeQuick,
-                    onClick = { modeQuick = true },
-                    label = { Text("Quick New", maxLines = 1) },
-                    modifier = Modifier.testTag("chip_quick_new_item"),
-                )
-            }
-        },
+        title = { AddTripItemModeRow(modeQuick = modeQuick, onModeChange = { modeQuick = it }) },
         text = {
             if (!modeQuick) {
                 LockerPickerList(masterGear, search, preferredUnit, { search = it }) {
@@ -256,11 +239,7 @@ fun AddTripItemDialog(
                         errorMsg = null
                     },
                     onUnitChange = { newUnit ->
-                        val cur = quickWeight.trim().replace(',', '.').toDoubleOrNull()
-                        if (cur != null && cur.isFinite() && cur >= 0.0 && newUnit != quickUnit) {
-                            val grams = WeightUnitConverter.toGrams(cur, quickUnit)
-                            quickWeight = WeightUnitConverter.format(grams, newUnit, includeUnit = false)
-                        }
+                        quickWeight = convertWeightInput(quickWeight, quickUnit, newUnit)
                         quickUnit = newUnit
                     },
                     onCategoryChange = { quickCategory = it },
@@ -273,8 +252,7 @@ fun AddTripItemDialog(
             if (modeQuick) {
                 Button(
                     onClick = {
-                        val wt =
-                            quickWeight.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+                        val wt = parseNonNegativeWeight(quickWeight)
                         if (quickName.isBlank() || wt == null) {
                             errorMsg = "Provide valid item name and non-negative weight"
                             return@Button
@@ -289,6 +267,36 @@ fun AddTripItemDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
+}
+
+@Composable
+private fun AddTripItemModeRow(modeQuick: Boolean, onModeChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = !modeQuick,
+            onClick = { onModeChange(false) },
+            label = { Text("From Locker", maxLines = 1) },
+        )
+        FilterChip(
+            selected = modeQuick,
+            onClick = { onModeChange(true) },
+            label = { Text("Quick New", maxLines = 1) },
+            modifier = Modifier.testTag("chip_quick_new_item"),
+        )
+    }
+}
+
+private fun parseNonNegativeWeight(raw: String): Double? =
+    raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+
+private fun convertWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
+    if (fromUnit == toUnit) return weightText
+    val cur = parseNonNegativeWeight(weightText) ?: return weightText
+    val grams = WeightUnitConverter.toGrams(cur, fromUnit)
+    return WeightUnitConverter.format(grams, toUnit, includeUnit = false)
 }
 
 @Composable

@@ -27,6 +27,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+enum class LegalDocType(val title: String) {
+    PRIVACY("Privacy Policy"),
+    TERMS("Terms of Service"),
+    LICENSES("Open-Source Licenses"),
+}
+
 data class ReauthPromptState(val providerType: AuthProviderType, val email: String)
 
 data class SettingsUiState(
@@ -131,6 +137,31 @@ class SettingsViewModel(
 
     fun onAction(action: SettingsAction) {
         when (action) {
+            is SettingsAction.ToggleProPreview,
+            is SettingsAction.RestorePurchases,
+            is SettingsAction.SetPrimaryUnit,
+            is SettingsAction.SetSecondaryUnit,
+            is SettingsAction.SetDefaultTargetBaseGrams,
+            is SettingsAction.SetThemeMode,
+            is SettingsAction.SetDynamicColor,
+            is SettingsAction.SetHaptics,
+            -> handlePreferenceAction(action)
+            is SettingsAction.SyncNow,
+            is SettingsAction.RestoreFromCloud,
+            is SettingsAction.SignOut,
+            is SettingsAction.ConfirmDeleteAccount,
+            is SettingsAction.ReauthenticateGoogle,
+            is SettingsAction.ReauthenticatePassword,
+            is SettingsAction.DismissReauthPrompt,
+            -> handleAccountAction(action)
+            is SettingsAction.RestoreBackup -> restoreBackup(action.jsonText)
+            is SettingsAction.ShowStatus -> statusMessage.value = action.message
+            is SettingsAction.ClearStatus -> statusMessage.value = null
+        }
+    }
+
+    private fun handlePreferenceAction(action: SettingsAction) {
+        when (action) {
             is SettingsAction.ToggleProPreview -> viewModelScope.launch {
                 entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
             }
@@ -154,6 +185,12 @@ class SettingsViewModel(
             is SettingsAction.SetHaptics -> viewModelScope.launch {
                 preferencesRepository.setHapticsEnabled(action.enabled)
             }
+            else -> Unit
+        }
+    }
+
+    private fun handleAccountAction(action: SettingsAction) {
+        when (action) {
             is SettingsAction.SyncNow -> syncNow()
             is SettingsAction.RestoreFromCloud -> restoreFromCloud()
             is SettingsAction.SignOut -> viewModelScope.launch {
@@ -164,9 +201,7 @@ class SettingsViewModel(
             is SettingsAction.ReauthenticateGoogle -> reauthGoogleAndDelete(action.activity)
             is SettingsAction.ReauthenticatePassword -> reauthPasswordAndDelete(action.password)
             is SettingsAction.DismissReauthPrompt -> reauthPrompt.value = null
-            is SettingsAction.RestoreBackup -> restoreBackup(action.jsonText)
-            is SettingsAction.ShowStatus -> statusMessage.value = action.message
-            is SettingsAction.ClearStatus -> statusMessage.value = null
+            else -> Unit
         }
     }
 

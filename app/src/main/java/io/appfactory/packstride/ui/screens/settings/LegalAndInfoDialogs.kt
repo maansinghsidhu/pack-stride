@@ -14,12 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.platform.DistributionInfo
 
-enum class LegalDocType(val title: String) {
-    PRIVACY("Privacy Policy"),
-    TERMS("Terms of Service"),
-    LICENSES("Open-Source Licenses"),
-}
-
 @Composable
 fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit) {
     AlertDialog(

@@ -135,50 +135,79 @@ fun AppRoot(
             }
         },
     ) { innerPadding ->
-        NavHost(
+        AppNavHost(
             navController = navController,
-            startDestination = TopDestination.TRIPS.route,
+            tripsViewModel = tripsViewModel,
+            lockerViewModel = lockerViewModel,
+            toolboxViewModel = toolboxViewModel,
+            settingsViewModel = settingsViewModel,
+            authViewModel = authViewModel,
+            newTripTrigger = newTripTrigger,
+            quickAddTrigger = quickAddTrigger,
+            incomingSharedText = incomingSharedText,
+            onConsumeSharedText = onConsumeSharedText,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
-        ) {
-            composable(TopDestination.TRIPS.route) {
-                TripsScreen(viewModel = tripsViewModel, openNewTripTrigger = newTripTrigger)
-            }
-            composable(TopDestination.LOCKER.route) {
-                GearLockerScreen(viewModel = lockerViewModel, openQuickAddTrigger = quickAddTrigger)
-            }
-            composable(TopDestination.TOOLBOX.route) {
-                ToolboxScreen(
-                    viewModel = toolboxViewModel,
-                    incomingSharedText = incomingSharedText,
-                    onConsumeSharedText = onConsumeSharedText,
-                    onOpenPlans = { navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true } },
-                )
-            }
-            composable(TopDestination.SETTINGS.route) {
-                SettingsScreen(
-                    viewModel = settingsViewModel,
-                    onNavigateToAuth = { navController.navigate(ROUTE_AUTH) { launchSingleTop = true } },
-                    onNavigateToSubscription = {
-                        navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true }
-                    },
-                )
-            }
-            composable(ROUTE_AUTH) {
-                AuthScreen(
-                    viewModel = authViewModel,
-                    onContinueOffline = { navController.popBackStack() },
-                    onAuthSuccess = {
-                        settingsViewModel.onAction(SettingsAction.ShowStatus("Signed in to cloud backup."))
-                        navController.popBackStack()
-                    },
-                )
-            }
-            composable(ROUTE_SUBSCRIPTION) {
-                SubscriptionScreen(
-                    viewModel = settingsViewModel,
-                    onBack = { navController.popBackStack() },
-                )
-            }
+        )
+    }
+}
+
+@Composable
+private fun AppNavHost(
+    navController: NavHostController,
+    tripsViewModel: TripsViewModel,
+    lockerViewModel: GearLockerViewModel,
+    toolboxViewModel: ToolboxViewModel,
+    settingsViewModel: SettingsViewModel,
+    authViewModel: AuthViewModel,
+    newTripTrigger: Int,
+    quickAddTrigger: Int,
+    incomingSharedText: String?,
+    onConsumeSharedText: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = TopDestination.TRIPS.route,
+        modifier = modifier,
+    ) {
+        composable(TopDestination.TRIPS.route) {
+            TripsScreen(viewModel = tripsViewModel, openNewTripTrigger = newTripTrigger)
+        }
+        composable(TopDestination.LOCKER.route) {
+            GearLockerScreen(viewModel = lockerViewModel, openQuickAddTrigger = quickAddTrigger)
+        }
+        composable(TopDestination.TOOLBOX.route) {
+            ToolboxScreen(
+                viewModel = toolboxViewModel,
+                incomingSharedText = incomingSharedText,
+                onConsumeSharedText = onConsumeSharedText,
+                onOpenPlans = { navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true } },
+            )
+        }
+        composable(TopDestination.SETTINGS.route) {
+            SettingsScreen(
+                viewModel = settingsViewModel,
+                onNavigateToAuth = { navController.navigate(ROUTE_AUTH) { launchSingleTop = true } },
+                onNavigateToSubscription = {
+                    navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true }
+                },
+            )
+        }
+        composable(ROUTE_AUTH) {
+            AuthScreen(
+                viewModel = authViewModel,
+                onContinueOffline = { navController.popBackStack() },
+                onAuthSuccess = {
+                    settingsViewModel.onAction(SettingsAction.ShowStatus("Signed in to cloud backup."))
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(ROUTE_SUBSCRIPTION) {
+            SubscriptionScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

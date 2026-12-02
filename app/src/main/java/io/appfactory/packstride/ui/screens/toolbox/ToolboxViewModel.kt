@@ -145,6 +145,12 @@ class ToolboxViewModel(
             is ToolboxAction.EnableProPreview -> viewModelScope.launch {
                 entitlementRepository.setPreviewTier(AppTier.PRO)
             }
+            else -> dispatchToolAction(action)
+        }
+    }
+
+    private fun dispatchToolAction(action: ToolboxAction) {
+        when (action) {
             is ToolboxAction.BindAirline -> bindAirline(action.preset)
             is ToolboxAction.SetBagMode -> setBagMode(action.mode)
             is ToolboxAction.ToggleKitSwap -> viewModelScope.launch {
@@ -162,6 +168,7 @@ class ToolboxViewModel(
                 checklistRepository.assignTripItemMember(action.item.id, targetMember, action.isShared)
             }
             is ToolboxAction.ImportCsv -> importCsv(action.csvText)
+            else -> Unit
         }
     }
 

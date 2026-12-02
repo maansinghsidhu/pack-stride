@@ -426,15 +426,19 @@ class SettingsAndAuthViewModelTest {
 
         override suspend fun deleteAccount(): Result<DeleteAccountResult> {
             deleteAccountCallCount++
-            val current =
-                _accountState.value as? AccountState.SignedIn
-                    ?: return Result.success(DeleteAccountResult.Deleted)
-            if (requireRecentLoginBeforeDelete) {
-                return Result.success(DeleteAccountResult.RequiresRecentLogin(current.providerType, current.email))
-            }
-            _accountState.value = AccountState.SignedOut
-            _syncStatus.value = CloudSyncStatus(isSupported = true, status = SyncStateStatus.IDLE)
-            return Result.success(DeleteAccountResult.Deleted)
+            val current = _accountState.value as? AccountState.SignedIn
+            val outcome =
+                when {
+                    current == null -> DeleteAccountResult.Deleted
+                    requireRecentLoginBeforeDelete ->
+                        DeleteAccountResult.RequiresRecentLogin(current.providerType, current.email)
+                    else -> {
+                        _accountState.value = AccountState.SignedOut
+                        _syncStatus.value = CloudSyncStatus(isSupported = true, status = SyncStateStatus.IDLE)
+                        DeleteAccountResult.Deleted
+                    }
+                }
+            return Result.success(outcome)
         }
 
         override suspend fun signOut() {

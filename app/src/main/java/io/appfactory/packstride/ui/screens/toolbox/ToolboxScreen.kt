@@ -78,24 +78,7 @@ fun ToolboxScreen(
         }
 
     LaunchedEffect(incomingSharedText, state.isLoaded, state.tier, state.activeTrip?.id) {
-        if (incomingSharedText.isNullOrBlank() || !state.isLoaded) return@LaunchedEffect
-        when {
-            state.tier != AppTier.PRO -> {
-                viewModel.dispatch(
-                    ToolboxAction.ShowStatus("PackStride Pro unlocks LighterPack CSV import."),
-                )
-            }
-            state.activeTrip == null -> {
-                viewModel.dispatch(
-                    ToolboxAction.ShowStatus("Create or select a trip first to import shared CSV."),
-                )
-            }
-            else -> {
-                viewModel.dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
-                viewModel.dispatch(ToolboxAction.ImportCsv(incomingSharedText))
-            }
-        }
-        onConsumeSharedText()
+        handleIncomingSharedCsv(incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
     }
 
     LaunchedEffect(state.statusMessage) {
@@ -125,23 +108,44 @@ fun ToolboxScreen(
                 state = state,
                 viewModel = viewModel,
                 onOpenPlans = onOpenPlans,
-                onPickCsv = {
-                    csvPicker.launch(
-                        arrayOf(
-                            "text/*",
-                            "text/csv",
-                            "text/comma-separated-values",
-                            "application/csv",
-                            "application/vnd.ms-excel",
-                        ),
-                    )
-                },
+                onPickCsv = { csvPicker.launch(CSV_MIME_TYPES) },
                 context = context,
                 scope = scope,
             )
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
+
+private val CSV_MIME_TYPES =
+    arrayOf(
+        "text/*",
+        "text/csv",
+        "text/comma-separated-values",
+        "application/csv",
+        "application/vnd.ms-excel",
+    )
+
+private fun handleIncomingSharedCsv(
+    incomingSharedText: String?,
+    state: ToolboxUiState,
+    dispatch: (ToolboxAction) -> Unit,
+    onConsumeSharedText: () -> Unit,
+) {
+    if (incomingSharedText.isNullOrBlank() || !state.isLoaded) return
+    when {
+        state.tier != AppTier.PRO -> {
+            dispatch(ToolboxAction.ShowStatus("PackStride Pro unlocks LighterPack CSV import."))
+        }
+        state.activeTrip == null -> {
+            dispatch(ToolboxAction.ShowStatus("Create or select a trip first to import shared CSV."))
+        }
+        else -> {
+            dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
+            dispatch(ToolboxAction.ImportCsv(incomingSharedText))
+        }
+    }
+    onConsumeSharedText()
 }
 
 @Composable

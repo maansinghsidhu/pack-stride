@@ -55,8 +55,6 @@ interface AccountAuthRepository {
     val isFirebaseConfigured: Boolean
     val supportsCloudAccount: Boolean
 
-    suspend fun signIn(activity: Activity? = null): Result<AccountState.SignedIn> = signInWithGoogle(activity)
-
     suspend fun signInWithGoogle(activity: Activity? = null): Result<AccountState.SignedIn>
 
     suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn>
