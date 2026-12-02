@@ -23,10 +23,7 @@ data class PackStrideBackup(
     val kitSwaps: List<KitSwapPair>,
 )
 
-data class BackupSnapshot(
-    val json: String,
-    val itemCount: Int,
-)
+data class BackupSnapshot(val json: String, val itemCount: Int)
 
 interface PackStrideBackupService {
     suspend fun ensureStarterDataSeeded()

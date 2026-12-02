@@ -369,12 +369,7 @@ private fun TripsDialogHost(
     }
 }
 
-private fun shareCsvArtifact(
-    context: Context,
-    scope: CoroutineScope,
-    state: TripsUiState,
-    onError: (String) -> Unit,
-) {
+private fun shareCsvArtifact(context: Context, scope: CoroutineScope, state: TripsUiState, onError: (String) -> Unit) {
     scope.launch {
         runCatching {
             val csv = LighterPackCsvCodec.exportCsv(state.allItems, state.preferences.preferredWeightUnit)

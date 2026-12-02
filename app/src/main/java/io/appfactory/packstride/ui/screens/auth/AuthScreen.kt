@@ -313,12 +313,7 @@ private fun AlpineAuthHeroBanner(supportsCloud: Boolean) {
 }
 
 @Composable
-private fun AlpineRidgesCanvas(
-    primary: Color,
-    tertiary: Color,
-    secondary: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun AlpineRidgesCanvas(primary: Color, tertiary: Color, secondary: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
