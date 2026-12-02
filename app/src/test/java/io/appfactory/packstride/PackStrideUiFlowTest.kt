@@ -3,6 +3,7 @@ package io.appfactory.packstride
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -34,7 +35,7 @@ class PackStrideUiFlowTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText("3-Season Overnight Hike").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("FREE").assertIsDisplayed()
+        composeRule.onNodeWithTag("topbar_tier_badge").assertTextEquals("FREE")
 
         // Navigate to Tools in Free tier -> shows Pro Gate
         composeRule.onNodeWithTag("nav_toolbox").performClick()
@@ -56,7 +57,7 @@ class PackStrideUiFlowTest {
         composeRule.waitUntil(timeoutMillis = 3_000L) {
             composeRule.onAllNodesWithText("Lufthansa (LH)").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("PRO").assertIsDisplayed()
+        composeRule.onNodeWithTag("topbar_tier_badge").assertTextEquals("PRO")
         composeRule.onNodeWithText("Lufthansa (LH)").assertIsDisplayed()
 
         // Navigate to Settings -> expand Developer Preview -> toggle switch_pro_preview off
@@ -73,7 +74,7 @@ class PackStrideUiFlowTest {
             composeRule.onAllNodesWithText("Free Tier Active").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Free Tier Active").assertIsDisplayed()
-        composeRule.onNodeWithText("FREE").assertIsDisplayed()
+        composeRule.onNodeWithTag("topbar_tier_badge").assertTextEquals("FREE")
 
         // Return to Toolbox -> Pro Gate re-locked cleanly
         composeRule.onNodeWithTag("nav_toolbox").performClick()

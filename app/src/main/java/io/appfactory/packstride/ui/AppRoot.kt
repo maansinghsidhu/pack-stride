@@ -245,7 +245,7 @@ private fun PackStrideTopBar(isPro: Boolean) {
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.testTag("topbar_tier_badge").padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
         },
