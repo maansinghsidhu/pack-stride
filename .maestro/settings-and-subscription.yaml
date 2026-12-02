@@ -1,0 +1,40 @@
+appId: io.appfactory.packstride
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "3-Season Overnight Hike"
+    timeout: 10000
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible: "Offline-First FOSS Edition"
+    timeout: 5000
+- assertVisible: "Offline-First FOSS Edition"
+- assertVisible: "PackStride Free"
+- tapOn:
+    id: "btn_manage_plan"
+- extendedWaitUntil:
+    visible: "Annual Thru-Hiker"
+    timeout: 5000
+- assertVisible: "Annual Thru-Hiker"
+- scrollUntilVisible:
+    element: "Included in Free Forever"
+    direction: DOWN
+- assertVisible: "Included in Free Forever"
+- takeScreenshot: "09-subscription-plans"
+- tapOn:
+    id: "btn_subscription_back"
+- extendedWaitUntil:
+    visible: "App Preferences"
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+- tapOn:
+    id: "btn_privacy_policy"
+- extendedWaitUntil:
+    visible: "Offline-First Guarantee"
+    timeout: 5000
+- assertVisible: "Offline-First Guarantee"
+- tapOn: "Close"

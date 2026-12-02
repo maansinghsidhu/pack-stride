@@ -23,10 +23,14 @@ data class PackStrideBackup(
     val kitSwaps: List<KitSwapPair>,
 )
 
+data class BackupSnapshot(val json: String, val itemCount: Int)
+
 interface PackStrideBackupService {
     suspend fun ensureStarterDataSeeded()
 
     suspend fun exportBackupJson(): String
+
+    suspend fun exportBackupSnapshot(): BackupSnapshot
 
     suspend fun restoreBackupJson(jsonText: String): Result<Int>
 }
@@ -80,16 +84,25 @@ class RoomPackStrideBackupService(
         }
     }
 
-    override suspend fun exportBackupJson(): String {
+    override suspend fun exportBackupJson(): String = exportBackupSnapshot().json
+
+    override suspend fun exportBackupSnapshot(): BackupSnapshot {
+        val gear = gearDao.getAllOnce().map { it.toDomain() }
+        val trips = tripDao.getAllTripsOnce().map { it.toDomain() }
+        val tripItems = tripItemDao.getAllTripItemsOnce().map { it.toDomain() }
+        val kitSwaps = kitSwapDao.getAllOnce().map { it.toDomain() }
         val backup =
             PackStrideBackup(
                 exportedAtEpochMs = System.currentTimeMillis(),
-                gearItems = gearDao.getAllOnce().map { it.toDomain() },
-                trips = tripDao.getAllTripsOnce().map { it.toDomain() },
-                tripItems = tripItemDao.getAllTripItemsOnce().map { it.toDomain() },
-                kitSwaps = kitSwapDao.getAllOnce().map { it.toDomain() },
+                gearItems = gear,
+                trips = trips,
+                tripItems = tripItems,
+                kitSwaps = kitSwaps,
             )
-        return json.encodeToString(backup)
+        return BackupSnapshot(
+            json = json.encodeToString(backup),
+            itemCount = gear.size + trips.size + tripItems.size + kitSwaps.size,
+        )
     }
 
     override suspend fun restoreBackupJson(jsonText: String): Result<Int> = runCatching {

@@ -13,22 +13,27 @@ appId: io.appfactory.packstride
     timeout: 5000
 - takeScreenshot: "04-pro-gate-free"
 - tapOn:
-    id: "nav_settings"
+    id: "btn_unlock_pro_preview"
 - extendedWaitUntil:
-    visible: "Free Tier Active"
+    visible: "Subscription & Plan"
+    timeout: 5000
+- assertVisible: "Subscription & Plan"
+- scrollUntilVisible:
+    element:
+      id: "btn_activate_pro_plan"
+    direction: DOWN
+- tapOn:
+    id: "btn_activate_pro_plan"
+- extendedWaitUntil:
+    visible: "ACTIVE"
     timeout: 5000
 - tapOn:
-    id: "switch_pro_preview"
-- extendedWaitUntil:
-    visible: "Pro Preview Active"
-    timeout: 5000
-- assertVisible: "PRO PREVIEW"
-- takeScreenshot: "05-settings-pro-preview"
-- tapOn:
-    id: "nav_toolbox"
+    id: "btn_subscription_back"
 - extendedWaitUntil:
     visible: "Lufthansa (LH)"
     timeout: 5000
+- assertVisible: "PRO"
+- assertVisible: "Lufthansa (LH)"
 - tapOn:
     id: "input_airline_search"
 - inputText: "Singapore"
@@ -49,3 +54,29 @@ appId: io.appfactory.packstride
     visible: "Group Load Balance"
     timeout: 5000
 - takeScreenshot: "08-group-split"
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible: "App Preferences"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "section_developer_preview"
+    direction: DOWN
+- tapOn:
+    id: "section_developer_preview"
+- extendedWaitUntil:
+    visible: "Pro Preview Active"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+- assertVisible: "Pro Preview Active"
+- takeScreenshot: "05-settings-pro-preview"
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: "Free Tier Active"
+    timeout: 5000
+- assertVisible: "Free Tier Active"

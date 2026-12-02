@@ -102,46 +102,52 @@ private fun PackStrideWidgetContent(snapshot: WidgetSnapshot) {
             .background(bg)
             .cornerRadius(18.dp)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(14.dp),
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "PACKSTRIDE · ACTIVE TRIP",
             style = TextStyle(color = primary, fontSize = 10.sp, fontWeight = FontWeight.Bold),
-        )
-        Spacer(modifier = GlanceModifier.height(4.dp))
-        Text(
-            text = snapshot.tripName,
-            style = TextStyle(color = textMain, fontSize = 16.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
         )
-        Spacer(modifier = GlanceModifier.height(8.dp))
+        Spacer(modifier = GlanceModifier.height(2.dp))
+        Text(
+            text = snapshot.tripName,
+            style = TextStyle(color = textMain, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+        Spacer(modifier = GlanceModifier.height(6.dp))
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     text = "BASE",
                     style = TextStyle(color = textSub, fontSize = 10.sp),
+                    maxLines = 1,
                 )
                 Text(
                     text = snapshot.baseWeight,
-                    style = TextStyle(color = primary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = primary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
                 )
             }
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     text = "PACK TOTAL",
                     style = TextStyle(color = textSub, fontSize = 10.sp),
+                    maxLines = 1,
                 )
                 Text(
                     text = snapshot.packWeight,
-                    style = TextStyle(color = secondary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = secondary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
                 )
             }
         }
-        Spacer(modifier = GlanceModifier.height(8.dp))
+        Spacer(modifier = GlanceModifier.height(6.dp))
         Text(
             text = snapshot.progressLabel,
             style = TextStyle(color = textMain, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
         )
     }
 }

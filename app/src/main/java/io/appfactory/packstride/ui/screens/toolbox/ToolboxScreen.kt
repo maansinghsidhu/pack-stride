@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.packstride.data.export.TripManifestRenderer
@@ -48,6 +50,7 @@ fun ToolboxScreen(
     viewModel: ToolboxViewModel,
     incomingSharedText: String?,
     onConsumeSharedText: () -> Unit,
+    onOpenPlans: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -59,29 +62,36 @@ fun ToolboxScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri != null) {
                 scope.launch {
-                    val content = withContext(Dispatchers.IO) {
-                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    val content =
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                            }
+                        }.getOrNull()
+                    if (!content.isNullOrBlank()) {
+                        viewModel.dispatch(ToolboxAction.ImportCsv(content))
+                    } else {
+                        viewModel.dispatch(ToolboxAction.ShowStatus("Could not read selected CSV file."))
                     }
-                    if (!content.isNullOrBlank()) viewModel.dispatch(ToolboxAction.ImportCsv(content))
                 }
             }
         }
 
-    LaunchedEffect(incomingSharedText) {
-        if (!incomingSharedText.isNullOrBlank() && state.tier == AppTier.PRO) {
-            viewModel.dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
-            viewModel.dispatch(ToolboxAction.ImportCsv(incomingSharedText))
-            onConsumeSharedText()
-        }
+    LaunchedEffect(incomingSharedText, state.isLoaded, state.tier, state.activeTrip?.id) {
+        handleIncomingSharedCsv(incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
     }
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
         viewModel.dispatch(ToolboxAction.ClearStatus)
+        snackbarHostState.showSnackbar(msg)
     }
 
-    Scaffold(modifier = modifier.fillMaxSize(), snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
         Column(
             modifier =
             Modifier
@@ -97,13 +107,45 @@ fun ToolboxScreen(
             ToolboxFeatureBody(
                 state = state,
                 viewModel = viewModel,
-                onPickCsv = { csvPicker.launch(arrayOf("text/*", "text/csv")) },
+                onOpenPlans = onOpenPlans,
+                onPickCsv = { csvPicker.launch(CSV_MIME_TYPES) },
                 context = context,
                 scope = scope,
             )
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
+
+private val CSV_MIME_TYPES =
+    arrayOf(
+        "text/*",
+        "text/csv",
+        "text/comma-separated-values",
+        "application/csv",
+        "application/vnd.ms-excel",
+    )
+
+private fun handleIncomingSharedCsv(
+    incomingSharedText: String?,
+    state: ToolboxUiState,
+    dispatch: (ToolboxAction) -> Unit,
+    onConsumeSharedText: () -> Unit,
+) {
+    if (incomingSharedText.isNullOrBlank() || !state.isLoaded) return
+    when {
+        state.tier != AppTier.PRO -> {
+            dispatch(ToolboxAction.ShowStatus("PackStride Pro unlocks LighterPack CSV import."))
+        }
+        state.activeTrip == null -> {
+            dispatch(ToolboxAction.ShowStatus("Create or select a trip first to import shared CSV."))
+        }
+        else -> {
+            dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
+            dispatch(ToolboxAction.ImportCsv(incomingSharedText))
+        }
+    }
+    onConsumeSharedText()
 }
 
 @Composable
@@ -123,7 +165,7 @@ private fun ToolboxTabStrip(selectedTab: ToolboxTab, onSelect: (ToolboxTab) -> U
             FilterChip(
                 selected = selectedTab == tab,
                 onClick = { onSelect(tab) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(tags[tab].orEmpty()),
             )
         }
@@ -134,6 +176,7 @@ private fun ToolboxTabStrip(selectedTab: ToolboxTab, onSelect: (ToolboxTab) -> U
 private fun ToolboxFeatureBody(
     state: ToolboxUiState,
     viewModel: ToolboxViewModel,
+    onOpenPlans: () -> Unit,
     onPickCsv: () -> Unit,
     context: Context,
     scope: CoroutineScope,
@@ -147,7 +190,7 @@ private fun ToolboxFeatureBody(
         }
 
     if (!EntitlementGate.isUnlocked(state.tier, required)) {
-        ProGateBanner(feature = required, onUnlockPreview = { viewModel.dispatch(ToolboxAction.EnableProPreview) })
+        ProGateBanner(feature = required, onUnlockPreview = onOpenPlans)
         FreeTeaserCard(state = state)
         return
     }
@@ -159,11 +202,13 @@ private fun ToolboxFeatureBody(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "Create or select a trip on the Trips tab to validate or split live trip gear.",
+                text = "Create or select a trip on the Trips tab to validate airlines, balance group gear, " +
+                    "or export manifests.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(14.dp),
             )
         }
+        return
     }
 
     when (state.selectedTab) {
@@ -203,11 +248,16 @@ private fun ToolboxFeatureBody(
 
 private fun shareCsvExport(context: Context, scope: CoroutineScope, viewModel: ToolboxViewModel) {
     scope.launch {
-        val csv = viewModel.buildLighterPackCsv()
-        val file = withContext(Dispatchers.IO) {
-            TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+        runCatching {
+            val csv = viewModel.buildLighterPackCsv()
+            val file =
+                withContext(Dispatchers.IO) {
+                    TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+                }
+            TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
+        }.onFailure {
+            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to export LighterPack CSV."))
         }
-        TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
     }
 }
 
@@ -217,20 +267,37 @@ private fun sharePngExport(
     viewModel: ToolboxViewModel,
     state: ToolboxUiState,
 ) {
-    val model = viewModel.buildManifestModel() ?: return
-    scope.launch {
-        val file = withContext(Dispatchers.IO) {
-            TripManifestRenderer.renderVisualGridPng(context, model, state.weightSummary.categorySlices)
+    val model =
+        viewModel.buildManifestModel() ?: run {
+            viewModel.dispatch(ToolboxAction.ShowStatus("Select an active trip first."))
+            return
         }
-        TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+    scope.launch {
+        runCatching {
+            val file =
+                withContext(Dispatchers.IO) {
+                    TripManifestRenderer.renderVisualGridPng(context, model, state.weightSummary.categorySlices)
+                }
+            TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+        }.onFailure {
+            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to generate visual gear-grid PNG."))
+        }
     }
 }
 
 private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: ToolboxViewModel) {
-    val model = viewModel.buildManifestModel() ?: return
+    val model =
+        viewModel.buildManifestModel() ?: run {
+            viewModel.dispatch(ToolboxAction.ShowStatus("Select an active trip first."))
+            return
+        }
     scope.launch {
-        val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
-        TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+        runCatching {
+            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
+            TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+        }.onFailure {
+            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to generate PDF trip manifest."))
+        }
     }
 }
 
@@ -244,10 +311,15 @@ private fun FreeTeaserCard(state: ToolboxUiState) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Live Trip Preview (${state.activeTrip?.name ?: "None"})", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Current Pack Weight: $packStr · Enable Pro Preview above or in Settings to unlock all " +
-                    "42+ global airlines, Kit A/B gram-shave simulator, Group Gear Split, and CSV/PNG/PDF exports.",
+                text = "Live Trip Preview (${state.activeTrip?.name ?: "None"})",
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "Current Pack Weight: $packStr · Upgrade to PackStride Pro to unlock 42+ global airlines, " +
+                    "Kit A/B gram-shave simulator, Group Gear Split, and CSV/PNG/PDF exports.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

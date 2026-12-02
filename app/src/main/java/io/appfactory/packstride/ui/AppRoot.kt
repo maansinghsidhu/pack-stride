@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,10 +46,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.platform.AppTier
+import io.appfactory.packstride.ui.screens.auth.AuthScreen
+import io.appfactory.packstride.ui.screens.auth.AuthViewModel
 import io.appfactory.packstride.ui.screens.locker.GearLockerScreen
 import io.appfactory.packstride.ui.screens.locker.GearLockerViewModel
+import io.appfactory.packstride.ui.screens.settings.SettingsAction
 import io.appfactory.packstride.ui.screens.settings.SettingsScreen
 import io.appfactory.packstride.ui.screens.settings.SettingsViewModel
+import io.appfactory.packstride.ui.screens.subscription.SubscriptionScreen
 import io.appfactory.packstride.ui.screens.toolbox.ToolboxScreen
 import io.appfactory.packstride.ui.screens.toolbox.ToolboxViewModel
 import io.appfactory.packstride.ui.screens.trips.TripsScreen
@@ -56,6 +61,9 @@ import io.appfactory.packstride.ui.screens.trips.TripsViewModel
 
 const val ACTION_NEW_TRIP = "io.appfactory.packstride.ACTION_NEW_TRIP"
 const val ACTION_QUICK_ADD_GEAR = "io.appfactory.packstride.ACTION_QUICK_ADD_GEAR"
+
+private const val ROUTE_AUTH = "auth"
+private const val ROUTE_SUBSCRIPTION = "subscription"
 
 private enum class TopDestination(val route: String, val label: String, val icon: ImageVector, val testTag: String) {
     TRIPS("trips", "Trips", Icons.Default.Backpack, "nav_trips"),
@@ -81,9 +89,14 @@ fun AppRoot(
     val lockerViewModel: GearLockerViewModel = viewModel(factory = GearLockerViewModel.factory(container))
     val toolboxViewModel: ToolboxViewModel = viewModel(factory = ToolboxViewModel.factory(container))
     val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
+    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(container))
 
     val shellState by appRootViewModel.shellState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val isTopDestination = TopDestination.entries.any { it.route == currentRoute } || currentRoute == null
+
     var newTripTrigger by remember { mutableIntStateOf(0) }
     var quickAddTrigger by remember { mutableIntStateOf(0) }
 
@@ -111,30 +124,90 @@ fun AppRoot(
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = { PackStrideTopBar(isPro = shellState.tier == AppTier.PRO) },
-        bottomBar = { PackStrideBottomBar(navController = navController) },
+        topBar = {
+            if (isTopDestination) {
+                PackStrideTopBar(isPro = shellState.tier == AppTier.PRO)
+            }
+        },
+        bottomBar = {
+            if (isTopDestination) {
+                PackStrideBottomBar(navController = navController)
+            }
+        },
     ) { innerPadding ->
-        NavHost(
+        AppNavHost(
             navController = navController,
-            startDestination = TopDestination.TRIPS.route,
+            tripsViewModel = tripsViewModel,
+            lockerViewModel = lockerViewModel,
+            toolboxViewModel = toolboxViewModel,
+            settingsViewModel = settingsViewModel,
+            authViewModel = authViewModel,
+            newTripTrigger = newTripTrigger,
+            quickAddTrigger = quickAddTrigger,
+            incomingSharedText = incomingSharedText,
+            onConsumeSharedText = onConsumeSharedText,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
-        ) {
-            composable(TopDestination.TRIPS.route) {
-                TripsScreen(viewModel = tripsViewModel, openNewTripTrigger = newTripTrigger)
-            }
-            composable(TopDestination.LOCKER.route) {
-                GearLockerScreen(viewModel = lockerViewModel, openQuickAddTrigger = quickAddTrigger)
-            }
-            composable(TopDestination.TOOLBOX.route) {
-                ToolboxScreen(
-                    viewModel = toolboxViewModel,
-                    incomingSharedText = incomingSharedText,
-                    onConsumeSharedText = onConsumeSharedText,
-                )
-            }
-            composable(TopDestination.SETTINGS.route) {
-                SettingsScreen(viewModel = settingsViewModel)
-            }
+        )
+    }
+}
+
+@Composable
+private fun AppNavHost(
+    navController: NavHostController,
+    tripsViewModel: TripsViewModel,
+    lockerViewModel: GearLockerViewModel,
+    toolboxViewModel: ToolboxViewModel,
+    settingsViewModel: SettingsViewModel,
+    authViewModel: AuthViewModel,
+    newTripTrigger: Int,
+    quickAddTrigger: Int,
+    incomingSharedText: String?,
+    onConsumeSharedText: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = TopDestination.TRIPS.route,
+        modifier = modifier,
+    ) {
+        composable(TopDestination.TRIPS.route) {
+            TripsScreen(viewModel = tripsViewModel, openNewTripTrigger = newTripTrigger)
+        }
+        composable(TopDestination.LOCKER.route) {
+            GearLockerScreen(viewModel = lockerViewModel, openQuickAddTrigger = quickAddTrigger)
+        }
+        composable(TopDestination.TOOLBOX.route) {
+            ToolboxScreen(
+                viewModel = toolboxViewModel,
+                incomingSharedText = incomingSharedText,
+                onConsumeSharedText = onConsumeSharedText,
+                onOpenPlans = { navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true } },
+            )
+        }
+        composable(TopDestination.SETTINGS.route) {
+            SettingsScreen(
+                viewModel = settingsViewModel,
+                onNavigateToAuth = { navController.navigate(ROUTE_AUTH) { launchSingleTop = true } },
+                onNavigateToSubscription = {
+                    navController.navigate(ROUTE_SUBSCRIPTION) { launchSingleTop = true }
+                },
+            )
+        }
+        composable(ROUTE_AUTH) {
+            AuthScreen(
+                viewModel = authViewModel,
+                onContinueOffline = { navController.popBackStack() },
+                onAuthSuccess = {
+                    settingsViewModel.onAction(SettingsAction.ShowStatus("Signed in to cloud backup."))
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(ROUTE_SUBSCRIPTION) {
+            SubscriptionScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }
@@ -143,7 +216,14 @@ fun AppRoot(
 @Composable
 private fun PackStrideTopBar(isPro: Boolean) {
     TopAppBar(
-        title = { Text("PackStride", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                text = "PackStride",
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         actions = {
             Surface(
@@ -157,7 +237,7 @@ private fun PackStrideTopBar(isPro: Boolean) {
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Text(
-                    text = if (isPro) "PRO PREVIEW" else "FREE",
+                    text = if (isPro) "PRO" else "FREE",
                     style = MaterialTheme.typography.labelSmall,
                     color =
                     if (isPro) {
@@ -165,7 +245,7 @@ private fun PackStrideTopBar(isPro: Boolean) {
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.testTag("topbar_tier_badge").padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
         },
@@ -189,7 +269,7 @@ private fun PackStrideBottomBar(navController: NavHostController) {
                     }
                 },
                 icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(dest.testTag),
             )
         }

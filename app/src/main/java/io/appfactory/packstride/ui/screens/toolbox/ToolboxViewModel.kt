@@ -62,12 +62,15 @@ data class ToolboxUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
     val statusMessage: String? = null,
+    val isLoaded: Boolean = false,
 )
 
 sealed interface ToolboxAction {
     data class SelectTab(val tab: ToolboxTab) : ToolboxAction
 
     data class SetAirlineSearch(val query: String) : ToolboxAction
+
+    data class ShowStatus(val message: String) : ToolboxAction
 
     data object ClearStatus : ToolboxAction
 
@@ -126,7 +129,7 @@ class ToolboxViewModel(
             entitlementRepository.tier,
             combine(selectedTab, airlineSearch, statusMessage, ::Triple),
         ) { tripAndPrefs, items, swaps, tier, controls ->
-            buildUiState(tripAndPrefs, items, swaps, tier, controls)
+            buildToolboxUiState(tripAndPrefs, items, swaps, tier, controls)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -137,10 +140,17 @@ class ToolboxViewModel(
         when (action) {
             is ToolboxAction.SelectTab -> selectedTab.value = action.tab
             is ToolboxAction.SetAirlineSearch -> airlineSearch.value = action.query
+            is ToolboxAction.ShowStatus -> statusMessage.value = action.message
             is ToolboxAction.ClearStatus -> statusMessage.value = null
             is ToolboxAction.EnableProPreview -> viewModelScope.launch {
                 entitlementRepository.setPreviewTier(AppTier.PRO)
             }
+            else -> dispatchToolAction(action)
+        }
+    }
+
+    private fun dispatchToolAction(action: ToolboxAction) {
+        when (action) {
             is ToolboxAction.BindAirline -> bindAirline(action.preset)
             is ToolboxAction.SetBagMode -> setBagMode(action.mode)
             is ToolboxAction.ToggleKitSwap -> viewModelScope.launch {
@@ -154,9 +164,11 @@ class ToolboxViewModel(
             is ToolboxAction.RemoveMember -> removeGroupMember(action.memberId)
             is ToolboxAction.AutoBalanceGroup -> autoBalanceGroup()
             is ToolboxAction.ToggleSharedItem -> viewModelScope.launch {
-                checklistRepository.assignTripItemMember(action.item.id, action.memberId, action.isShared)
+                val targetMember = if (action.isShared) action.memberId else null
+                checklistRepository.assignTripItemMember(action.item.id, targetMember, action.isShared)
             }
             is ToolboxAction.ImportCsv -> importCsv(action.csvText)
+            else -> Unit
         }
     }
 
@@ -174,46 +186,6 @@ class ToolboxViewModel(
             summary = state.weightSummary,
             airlineValidation = state.airlineValidation,
             unit = state.preferences.preferredWeightUnit,
-        )
-    }
-
-    private fun buildUiState(
-        tripAndPrefs: Pair<Trip?, UserPreferences>,
-        items: List<TripItem>,
-        swaps: List<KitSwapPair>,
-        tier: AppTier,
-        controls: Triple<ToolboxTab, String, String?>,
-    ): ToolboxUiState {
-        val (trip, prefs) = tripAndPrefs
-        val (tab, query, message) = controls
-        val summary = WeightMatrixEngine.summarize(items, trip?.targetBaseWeightGrams)
-        val airline = AirlineCatalog.findById(trip?.airlinePresetId)
-        val mode = trip?.bagMode ?: AirlineBagMode.CARRY_ON
-        val validation = AirlineWeightValidator.validate(summary.totalPackWeightGrams, airline, mode, items)
-        val q = query.trim().lowercase()
-        val matching =
-            AirlineCatalog.ALL.filter {
-                q.isBlank() ||
-                    it.airlineName.lowercase().contains(q) ||
-                    it.iataCode.lowercase().contains(q) ||
-                    it.region.lowercase().contains(q)
-            }
-        val members = trip?.groupMembers ?: listOf(GroupMember("self", "Me"))
-        return ToolboxUiState(
-            selectedTab = tab,
-            activeTrip = trip,
-            tripItems = items,
-            weightSummary = summary,
-            selectedAirline = airline,
-            bagMode = mode,
-            airlineValidation = validation,
-            fleetResults = AirlineWeightValidator.validateFleet(summary.totalPackWeightGrams, mode, matching),
-            airlineSearch = query,
-            kitSwapSummary = KitSwapSimulator.simulate(summary.baseWeightGrams, swaps),
-            groupSplitSummary = GroupGearSplitEngine.analyze(items, members),
-            preferences = prefs,
-            tier = tier,
-            statusMessage = message,
         )
     }
 
@@ -242,9 +214,13 @@ class ToolboxViewModel(
     }
 
     private fun removeGroupMember(memberId: String) {
-        val trip = uiState.value.activeTrip ?: return
+        val state = uiState.value
+        val trip = state.activeTrip ?: return
         if (trip.groupMembers.size <= 1) return
         viewModelScope.launch {
+            state.tripItems
+                .filter { it.assignedMemberId == memberId }
+                .forEach { checklistRepository.assignTripItemMember(it.id, null, it.isShared) }
             tripRepository.updateTrip(trip.copy(groupMembers = trip.groupMembers.filterNot { it.id == memberId }))
         }
     }
@@ -284,4 +260,45 @@ class ToolboxViewModel(
             ) as T
         }
     }
+}
+
+private fun buildToolboxUiState(
+    tripAndPrefs: Pair<Trip?, UserPreferences>,
+    items: List<TripItem>,
+    swaps: List<KitSwapPair>,
+    tier: AppTier,
+    controls: Triple<ToolboxTab, String, String?>,
+): ToolboxUiState {
+    val (trip, prefs) = tripAndPrefs
+    val (tab, query, message) = controls
+    val summary = WeightMatrixEngine.summarize(items, trip?.targetBaseWeightGrams)
+    val airline = AirlineCatalog.findById(trip?.airlinePresetId)
+    val mode = trip?.bagMode ?: AirlineBagMode.CARRY_ON
+    val validation = AirlineWeightValidator.validate(summary.totalPackWeightGrams, airline, mode, items)
+    val q = query.trim().lowercase()
+    val matching =
+        AirlineCatalog.ALL.filter {
+            q.isBlank() ||
+                it.airlineName.lowercase().contains(q) ||
+                it.iataCode.lowercase().contains(q) ||
+                it.region.lowercase().contains(q)
+        }
+    val members = trip?.groupMembers ?: listOf(GroupMember("self", "Me"))
+    return ToolboxUiState(
+        selectedTab = tab,
+        activeTrip = trip,
+        tripItems = items,
+        weightSummary = summary,
+        selectedAirline = airline,
+        bagMode = mode,
+        airlineValidation = validation,
+        fleetResults = AirlineWeightValidator.validateFleet(summary.totalPackWeightGrams, mode, matching),
+        airlineSearch = query,
+        kitSwapSummary = KitSwapSimulator.simulate(summary.baseWeightGrams, swaps),
+        groupSplitSummary = GroupGearSplitEngine.analyze(items, members),
+        preferences = prefs,
+        tier = tier,
+        statusMessage = message,
+        isLoaded = true,
+    )
 }
