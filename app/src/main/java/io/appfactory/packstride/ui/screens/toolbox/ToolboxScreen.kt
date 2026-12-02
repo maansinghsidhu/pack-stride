@@ -83,8 +83,8 @@ fun ToolboxScreen(
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
         viewModel.dispatch(ToolboxAction.ClearStatus)
+        snackbarHostState.showSnackbar(msg)
     }
 
     Scaffold(

@@ -77,8 +77,8 @@ fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifie
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
         viewModel.onAction(SettingsAction.ClearStatus)
+        snackbarHostState.showSnackbar(msg)
     }
 
     Scaffold(
