@@ -223,12 +223,14 @@ private fun SettingsContentList(
             onStatus = { onAction(SettingsAction.ShowStatus(it)) },
             onOpenLicenses = { onOpenLegalDoc(LegalDocType.LICENSES) },
         )
-        DeveloperPreviewSection(
-            state = state,
-            expanded = devExpanded,
-            onToggleExpanded = { devExpanded = !devExpanded },
-            onTogglePro = { onAction(SettingsAction.ToggleProPreview(it)) },
-        )
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+            DeveloperPreviewSection(
+                state = state,
+                expanded = devExpanded,
+                onToggleExpanded = { devExpanded = !devExpanded },
+                onTogglePro = { onAction(SettingsAction.ToggleProPreview(it)) },
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
