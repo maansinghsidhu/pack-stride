@@ -16,8 +16,10 @@ import io.appfactory.packstride.data.repository.TripChecklistRepository
 import io.appfactory.packstride.data.repository.TripRepository
 import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.EntitlementRepository
+import io.appfactory.packstride.platform.InAppReviewHelper
 import io.appfactory.packstride.platform.LocalPreviewEntitlementRepository
 import io.appfactory.packstride.platform.PlatformAccountAuthRepository
+import io.appfactory.packstride.platform.PlatformInAppReviewHelper
 import io.appfactory.packstride.platform.widget.PackStrideWidgetUpdater
 
 fun interface WidgetRefreshTrigger {
@@ -41,6 +43,10 @@ class AppContainer private constructor(context: Context) {
 
     val accountAuthRepository: AccountAuthRepository by lazy {
         PlatformAccountAuthRepository(appContext)
+    }
+
+    val inAppReviewHelper: InAppReviewHelper by lazy {
+        PlatformInAppReviewHelper()
     }
 
     val gearLockerRepository: GearLockerRepository by lazy {
