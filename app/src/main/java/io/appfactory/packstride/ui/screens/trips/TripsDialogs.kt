@@ -36,13 +36,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.packstride.R
 import io.appfactory.packstride.data.catalog.StarterCatalog
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.CarryClassification
@@ -61,6 +64,7 @@ fun CreateTripDialog(
     onCreateBlank: (name: String, subtitle: String, targetGrams: Double?) -> Unit,
     onUseTemplate: (StarterTemplate) -> Unit,
 ) {
+    val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
     var subtitle by rememberSaveable { mutableStateOf("") }
     var targetText by rememberSaveable {
@@ -71,7 +75,7 @@ fun CreateTripDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text("New Packing Trip") },
+        title = { Text(stringResource(R.string.dialog_new_trip_title)) },
         text = {
             CreateTripBody(
                 name = name,
@@ -99,7 +103,7 @@ fun CreateTripDialog(
                 onClick = {
                     val cleanName = name.trim()
                     if (cleanName.isBlank()) {
-                        validationError = "Enter a trip name or tap a template above"
+                        validationError = context.getString(R.string.error_trip_name_required)
                         return@Button
                     }
                     val trimmedTarget = targetText.trim()
@@ -109,7 +113,7 @@ fun CreateTripDialog(
                         } else {
                             trimmedTarget.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
                                 ?: run {
-                                    validationError = "Enter a positive target weight or leave blank"
+                                    validationError = context.getString(R.string.error_positive_target_weight)
                                     return@Button
                                 }
                         }
@@ -118,9 +122,9 @@ fun CreateTripDialog(
                     onDismiss()
                 },
                 modifier = Modifier.testTag("btn_confirm_create_trip"),
-            ) { Text("Create Trip") }
+            ) { Text(stringResource(R.string.action_create_trip)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -140,8 +144,10 @@ private fun CreateTripBody(
         modifier = Modifier.imePadding().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Start from a Starter Template", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.trips_start_from_template), style = MaterialTheme.typography.titleSmall)
         StarterCatalog.TEMPLATES.forEach { template ->
+            val templateTitle = template.nameRes?.let { stringResource(it) } ?: template.name
+            val templateSubtitle = template.subtitleRes?.let { stringResource(it) } ?: template.subtitle
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -153,9 +159,13 @@ private fun CreateTripBody(
                     .clickable { onUseTemplate(template) },
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(template.name, style = MaterialTheme.typography.titleSmall)
+                    Text(templateTitle, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${template.subtitle} · ${template.items.size} items",
+                        stringResource(
+                            R.string.trips_template_subtitle_format,
+                            templateSubtitle,
+                            template.items.size,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -163,25 +173,32 @@ private fun CreateTripBody(
             }
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-        Text("Or Create Custom Trip", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.trips_or_create_custom), style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = { Text("Trip Name") },
+            label = { Text(stringResource(R.string.label_trip_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_trip_name"),
         )
         OutlinedTextField(
             value = subtitle,
             onValueChange = onSubtitleChange,
-            label = { Text("Route / Airline Note (optional)") },
+            label = { Text(stringResource(R.string.label_trip_subtitle)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_trip_subtitle"),
         )
         OutlinedTextField(
             value = targetText,
             onValueChange = onTargetChange,
-            label = { Text("Target Base Weight (${preferredUnit.shortLabel})") },
+            label = {
+                Text(
+                    stringResource(
+                        R.string.label_target_base_weight,
+                        stringResource(preferredUnit.shortLabelRes),
+                    ),
+                )
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -201,6 +218,7 @@ fun AddTripItemDialog(
     onPickFromLocker: (GearItem) -> Unit,
     onQuickCreate: (String, Double, GearCategory, CarryClassification, Boolean) -> Unit,
 ) {
+    val context = LocalContext.current
     var modeQuick by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     var quickName by rememberSaveable { mutableStateOf("") }
@@ -254,7 +272,7 @@ fun AddTripItemDialog(
                     onClick = {
                         val wt = parseNonNegativeWeight(quickWeight)
                         if (quickName.isBlank() || wt == null) {
-                            errorMsg = "Provide valid item name and non-negative weight"
+                            errorMsg = context.getString(R.string.error_valid_item_name_weight)
                             return@Button
                         }
                         val grams = WeightUnitConverter.toGrams(wt, quickUnit)
@@ -262,10 +280,10 @@ fun AddTripItemDialog(
                         onDismiss()
                     },
                     modifier = Modifier.testTag("btn_confirm_quick_add"),
-                ) { Text("Add Item") }
+                ) { Text(stringResource(R.string.action_add_item)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -278,12 +296,12 @@ private fun AddTripItemModeRow(modeQuick: Boolean, onModeChange: (Boolean) -> Un
         FilterChip(
             selected = !modeQuick,
             onClick = { onModeChange(false) },
-            label = { Text("From Locker", maxLines = 1) },
+            label = { Text(stringResource(R.string.tab_from_locker), maxLines = 1) },
         )
         FilterChip(
             selected = modeQuick,
             onClick = { onModeChange(true) },
-            label = { Text("Quick New", maxLines = 1) },
+            label = { Text(stringResource(R.string.tab_quick_new), maxLines = 1) },
             modifier = Modifier.testTag("chip_quick_new_item"),
         )
     }
@@ -311,7 +329,7 @@ private fun LockerPickerList(
         OutlinedTextField(
             value = search,
             onValueChange = onSearchChange,
-            label = { Text("Search Master Gear") },
+            label = { Text(stringResource(R.string.label_search_master_gear)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -339,7 +357,9 @@ private fun LockerPickerList(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${gear.category.shortName} · ${gear.classification.label}",
+                                text = "${stringResource(gear.category.shortNameRes)} · ${
+                                    stringResource(gear.classification.labelRes)
+                                }",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -382,14 +402,14 @@ private fun QuickNewItemForm(
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = { Text("Item Name") },
+            label = { Text(stringResource(R.string.label_item_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_quick_gear_name"),
         )
         OutlinedTextField(
             value = weight,
             onValueChange = onWeightChange,
-            label = { Text("Weight (${unit.shortLabel})") },
+            label = { Text(stringResource(R.string.label_weight_with_unit, stringResource(unit.shortLabelRes))) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_quick_gear_weight"),
@@ -399,7 +419,11 @@ private fun QuickNewItemForm(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             WeightUnit.entries.forEach { u ->
-                FilterChip(selected = unit == u, onClick = { onUnitChange(u) }, label = { Text(u.shortLabel) })
+                FilterChip(
+                    selected = unit == u,
+                    onClick = { onUnitChange(u) },
+                    label = { Text(stringResource(u.shortLabelRes)) },
+                )
             }
         }
         Row(
@@ -409,7 +433,7 @@ private fun QuickNewItemForm(
             CarryClassification.entries.forEach { cls ->
                 FilterChip(selected = classification == cls, onClick = {
                     onClassChange(cls)
-                }, label = { Text(cls.label) })
+                }, label = { Text(stringResource(cls.labelRes)) })
             }
         }
         Row(
@@ -419,12 +443,12 @@ private fun QuickNewItemForm(
             GearCategory.entries.forEach { cat ->
                 FilterChip(selected = category == cat, onClick = {
                     onCategoryChange(cat)
-                }, label = { Text(cat.shortName) })
+                }, label = { Text(stringResource(cat.shortNameRes)) })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = isShared, onCheckedChange = onSharedChange)
-            Text("Shared group gear item", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.label_shared_group_gear), style = MaterialTheme.typography.bodyMedium)
         }
         errorMsg?.let {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -448,35 +472,43 @@ fun ExportTripDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text("Export $tripName") },
+        title = { Text(stringResource(R.string.dialog_export_title, tripName)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Free Offline Exports", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.export_free_offline), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f)) {
-                        Text("Markdown", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.export_markdown),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f)) {
-                        Text("Plain Text", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.export_plain_text),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 Text(
-                    if (isPro) "Pro Field Exports (Unlocked)" else "Pro Exports (Enable in Settings)",
+                    stringResource(if (isPro) R.string.export_pro_unlocked else R.string.export_pro_locked),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 OutlinedButton(onClick = onExportLighterPackCsv, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text("Share LighterPack CSV")
+                    Text(stringResource(R.string.export_share_csv))
                 }
                 OutlinedButton(onClick = onExportVisualPng, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text("Share Visual Gear-Grid PNG")
+                    Text(stringResource(R.string.export_share_png))
                 }
                 OutlinedButton(onClick = onExportPdfManifest, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text("Share PDF Trip Manifest")
+                    Text(stringResource(R.string.export_share_pdf))
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Surface(
@@ -493,6 +525,6 @@ fun ExportTripDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
     )
 }

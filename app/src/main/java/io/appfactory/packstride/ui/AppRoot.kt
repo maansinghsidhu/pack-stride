@@ -1,5 +1,6 @@
 package io.appfactory.packstride.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +47,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.ui.screens.auth.AuthScreen
 import io.appfactory.packstride.ui.screens.auth.AuthViewModel
@@ -65,11 +68,16 @@ const val ACTION_QUICK_ADD_GEAR = "io.appfactory.packstride.ACTION_QUICK_ADD_GEA
 private const val ROUTE_AUTH = "auth"
 private const val ROUTE_SUBSCRIPTION = "subscription"
 
-private enum class TopDestination(val route: String, val label: String, val icon: ImageVector, val testTag: String) {
-    TRIPS("trips", "Trips", Icons.Default.Backpack, "nav_trips"),
-    LOCKER("locker", "Locker", Icons.Default.Inventory2, "nav_locker"),
-    TOOLBOX("toolbox", "Tools", Icons.Default.Build, "nav_toolbox"),
-    SETTINGS("settings", "Settings", Icons.Default.Settings, "nav_settings"),
+private enum class TopDestination(
+    val route: String,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val testTag: String,
+) {
+    TRIPS("trips", R.string.nav_trips, Icons.Default.Backpack, "nav_trips"),
+    LOCKER("locker", R.string.nav_locker, Icons.Default.Inventory2, "nav_locker"),
+    TOOLBOX("toolbox", R.string.nav_toolbox, Icons.Default.Build, "nav_toolbox"),
+    SETTINGS("settings", R.string.nav_settings, Icons.Default.Settings, "nav_settings"),
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -194,11 +202,14 @@ private fun AppNavHost(
             )
         }
         composable(ROUTE_AUTH) {
+            val context = LocalContext.current
             AuthScreen(
                 viewModel = authViewModel,
                 onContinueOffline = { navController.popBackStack() },
                 onAuthSuccess = {
-                    settingsViewModel.onAction(SettingsAction.ShowStatus("Signed in to cloud backup."))
+                    settingsViewModel.onAction(
+                        SettingsAction.ShowStatus(context.getString(R.string.status_signed_in_cloud_backup)),
+                    )
                     navController.popBackStack()
                 },
             )
@@ -218,7 +229,7 @@ private fun PackStrideTopBar(isPro: Boolean) {
     TopAppBar(
         title = {
             Text(
-                text = "PackStride",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -237,7 +248,7 @@ private fun PackStrideTopBar(isPro: Boolean) {
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Text(
-                    text = if (isPro) "PRO" else "FREE",
+                    text = stringResource(if (isPro) R.string.tier_pro else R.string.tier_free),
                     style = MaterialTheme.typography.labelSmall,
                     color =
                     if (isPro) {
@@ -259,6 +270,7 @@ private fun PackStrideBottomBar(navController: NavHostController) {
     NavigationBar {
         TopDestination.entries.forEach { dest ->
             val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = selected,
                 onClick = {
@@ -268,8 +280,8 @@ private fun PackStrideBottomBar(navController: NavHostController) {
                         restoreState = true
                     }
                 },
-                icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(dest.icon, contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(dest.testTag),
             )
         }

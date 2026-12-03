@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">轻装行囊</string>
+    <string name="widget_description">当前行程打包进度、基础重量与背包总重量。</string>
+    <string name="shortcut_new_trip_short">新建行程</string>
+    <string name="shortcut_new_trip_long">创建新的打包行程</string>
+    <string name="shortcut_quick_add_short">添加装备</string>
+    <string name="shortcut_quick_add_long">快速添加装备到装备库</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">行程</string>
+    <string name="nav_locker">装备库</string>
+    <string name="nav_toolbox">工具</string>
+    <string name="nav_settings">设置</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">免费</string>
+    <string name="status_signed_in_cloud_backup">已登录云端备份。</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">跟随系统</string>
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_language_dialog_title">选择应用语言</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_save">保存</string>
+    <string name="action_close">关闭</string>
+    <string name="action_done">完成</string>
+    <string name="action_add">添加</string>
+    <string name="action_continue">继续</string>
+    <string name="action_restore">恢复</string>
+    <string name="action_back">返回</string>
+    <string name="common_none">无</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">克</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">盎司</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">磅</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">千克</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">基础</string>
+    <string name="class_worn">穿戴</string>
+    <string name="class_consumable">消耗品</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">帐篷与天幕</string>
+    <string name="cat_shelter_short">庇护</string>
+    <string name="cat_sleep_name">睡眠系统</string>
+    <string name="cat_sleep_short">睡眠</string>
+    <string name="cat_packs_name">背包与收纳</string>
+    <string name="cat_packs_short">背包</string>
+    <string name="cat_cooking_name">炊具与饮水</string>
+    <string name="cat_cooking_short">炊具</string>
+    <string name="cat_clothing_name">服装与分层</string>
+    <string name="cat_clothing_short">服装</string>
+    <string name="cat_electronics_name">数码与电源</string>
+    <string name="cat_electronics_short">数码</string>
+    <string name="cat_hygiene_name">洗漱与急救</string>
+    <string name="cat_hygiene_short">洗漱</string>
+    <string name="cat_safety_name">导航与安全</string>
+    <string name="cat_safety_short">安全</string>
+    <string name="cat_misc_name">杂项与必备</string>
+    <string name="cat_misc_short">杂项</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">系统</string>
+    <string name="theme_light">日光</string>
+    <string name="theme_dark">高山暗色</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">随身及托运行李限重校验器</string>
+    <string name="pro_airline_subtitle">支持 42+ 家全球航司 kg/lb 限重实时预警</string>
+    <string name="pro_swaps_title">方案 A vs 方案 B 减重模拟器</string>
+    <string name="pro_swaps_subtitle">对比轻量化替换装备并精确计算节省的克数与盎司</string>
+    <string name="pro_group_title">多人团队装备分摊</string>
+    <string name="pro_group_subtitle">在队友间分配并自动平衡公用帐篷、炉具与急救包负重</string>
+    <string name="pro_csv_title">LighterPack CSV 导入与导出</string>
+    <string name="pro_csv_subtitle">完全兼容 LighterPack 装备清单的 RFC 4180 CSV 双向读写</string>
+    <string name="pro_manifest_title">可视化 PNG 网格与 PDF 清单</string>
+    <string name="pro_manifest_subtitle">离线生成可打印的行程清单与装备分布图卡</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">随身登机</string>
+    <string name="bag_mode_personal_item">个人随身包</string>
+    <string name="bag_mode_checked">托运行李</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">三季过夜轻装徒步</string>
+    <string name="template_overnight_subtitle">4 kg 以内超轻高山装备方案</string>
+    <string name="template_weekend_name">周末登机轻旅行</string>
+    <string name="template_weekend_subtitle">符合全球廉航 7 kg 登机标准</string>
+    <string name="template_nomad_name">数字游民数码套装</string>
+    <string name="template_nomad_subtitle">远程办公 + 欧盟 8 kg 登机限重</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">月度山野通行证</string>
+    <string name="plan_monthly_period">/ 月</string>
+    <string name="plan_monthly_desc">按月灵活使用全部 Pro 专业工具。</string>
+    <string name="plan_yearly_title">年度长线徒步版</string>
+    <string name="plan_yearly_period">/ 年</string>
+    <string name="plan_yearly_badge" formatted="false">省 44%</string>
+    <string name="plan_yearly_desc">全年畅享航司校验、减重模拟、团队分摊与导出功能。</string>
+    <string name="plan_lifetime_title">终身大本营版</string>
+    <string name="plan_lifetime_period">买断</string>
+    <string name="plan_lifetime_badge">超值之选</string>
+    <string name="plan_lifetime_desc">永久拥有 PackStride Pro 及未来全部离线工具。</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">全部</string>
+    <string name="filter_to_pack">待打包</string>
+    <string name="toolbox_tab_airline">航司</string>
+    <string name="toolbox_tab_swaps">减重模拟</string>
+    <string name="toolbox_tab_group">团队分摊</string>
+    <string name="toolbox_tab_csv">CSV 与打印</string>
+    <string name="legal_privacy_title">隐私政策</string>
+    <string name="legal_terms_title">服务条款</string>
+    <string name="legal_licenses_title">开源许可</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Pro 功能</string>
+    <string name="pro_field_tool_badge">PRO 专业工具</string>
+    <string name="action_explore_pro">探索 PackStride Pro</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · 当前行程</string>
+    <string name="widget_label_base">基础</string>
+    <string name="widget_label_pack_total">背包总重</string>
+    <string name="widget_empty_progress">创建你的首个行程</string>
+    <string name="widget_error_progress">点击打开清单</string>
+    <string name="widget_packed_progress_format">已打包 %1$d/%2$d (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">添加装备到行程</string>
+    <string name="trips_matrix_title">分类重量矩阵</string>
+    <string name="trips_clear_slice">清除筛选</string>
+    <string name="trips_filtered_empty">没有符合当前筛选的物品</string>
+    <string name="trips_show_all_items">显示全部</string>
+    <string name="trips_delete_title">删除行程？</string>
+    <string name="trips_delete_message">确定删除“%1$s”？主装备库中的装备不会受影响。</string>
+    <string name="share_markdown_subject">%1$s 打包清单</string>
+    <string name="share_markdown_chooser">分享 Markdown</string>
+    <string name="share_plain_subject">%1$s 检查表</string>
+    <string name="share_plain_chooser">分享清单</string>
+    <string name="error_no_share_app">未找到可用的分享应用。</string>
+    <string name="share_csv_chooser">分享 LighterPack CSV</string>
+    <string name="error_export_csv">无法导出 LighterPack CSV。</string>
+    <string name="share_png_chooser">分享可视化装备图 PNG</string>
+    <string name="error_export_png">无法生成 PNG 清单。</string>
+    <string name="share_pdf_chooser">分享 PDF 行程清单</string>
+    <string name="error_export_pdf">无法生成 PDF 清单。</string>
+    <string name="cd_export_packing_list">导出打包清单</string>
+    <string name="btn_plus_trip">+ 行程</string>
+    <string name="cd_delete_trip">删除行程</string>
+    <string name="trips_under_target">低于目标 %1$s</string>
+    <string name="trips_over_target">超出目标 %1$s</string>
+    <string name="metric_base_weight">基础重量</string>
+    <string name="metric_pack_total">背包总重</string>
+    <string name="metric_skin_out">全身负重</string>
+    <string name="cd_packed">已打包</string>
+    <string name="cd_decrease_qty">减少数量</string>
+    <string name="cd_increase_qty">增加数量</string>
+    <string name="cd_remove_from_trip">从行程移除</string>
+    <string name="trips_empty_title">暂无活动行程</string>
+    <string name="trips_empty_subtitle">可从轻量化模板开始，或创建自定义打包清单。</string>
+    <string name="trips_btn_create_custom">创建自定义行程</string>
+    <string name="trips_template_items_format">%1$s (%2$d 项)</string>
+    <string name="dialog_new_trip_title">新建打包行程</string>
+    <string name="error_trip_name_required">请输入行程名称或点击上方模板</string>
+    <string name="error_positive_target_weight">请输入正数目标重量或留空</string>
+    <string name="action_create_trip">创建行程</string>
+    <string name="trips_start_from_template">从模板开始</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d 项</string>
+    <string name="trips_or_create_custom">或创建自定义行程</string>
+    <string name="label_trip_name">行程名称</string>
+    <string name="label_trip_subtitle">路线 / 航司备注（可选）</string>
+    <string name="label_target_base_weight">目标基础重量 (%1$s)</string>
+    <string name="error_valid_item_name_weight">请输入有效名称和非负重量</string>
+    <string name="action_add_item">添加物品</string>
+    <string name="tab_from_locker">从装备库选</string>
+    <string name="tab_quick_new">快速新建</string>
+    <string name="label_search_master_gear">搜索主装备库</string>
+    <string name="label_item_name">物品名称</string>
+    <string name="label_weight_with_unit">重量 (%1$s)</string>
+    <string name="label_shared_group_gear">团队共用装备</string>
+    <string name="dialog_export_title">导出 %1$s</string>
+    <string name="export_free_offline">免费离线导出</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">纯文本</string>
+    <string name="export_pro_unlocked">Pro 专业导出（已解锁）</string>
+    <string name="export_pro_locked">Pro 导出（请在设置中开启）</string>
+    <string name="export_share_csv">分享 LighterPack CSV</string>
+    <string name="export_share_png">分享可视化装备图 PNG</string>
+    <string name="export_share_pdf">分享 PDF 行程清单</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">添加装备</string>
+    <string name="locker_this_item">此物品</string>
+    <string name="locker_delete_title">删除装备？</string>
+    <string name="locker_delete_message">确定从主装备库中移除“%1$s”？</string>
+    <string name="locker_empty_title">未找到装备</string>
+    <string name="locker_empty_subtitle">请尝试清除筛选条件，或点击 + 按钮添加新装备。</string>
+    <string name="locker_reset_filters">重置筛选</string>
+    <string name="locker_search_placeholder">按名称或品牌搜索 %1$d 件装备</string>
+    <string name="filter_favorites">收藏</string>
+    <string name="cd_toggle_favorite">切换收藏</string>
+    <string name="cd_edit_gear">编辑装备</string>
+    <string name="cd_delete_gear">删除装备</string>
+    <string name="dialog_add_master_gear">添加到主装备库</string>
+    <string name="dialog_edit_gear">编辑装备</string>
+    <string name="error_valid_gear_name_weight">请输入有效的装备名称和非负重量</string>
+    <string name="label_gear_name">装备名称</string>
+    <string name="label_brand_optional">品牌（可选）</string>
+    <string name="label_notes_specs">备注 / 规格</string>
+    <string name="label_pin_favorites">置顶到收藏</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">无法读取所选的 CSV 文件。</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro 可解锁 LighterPack CSV 导入。</string>
+    <string name="status_select_trip_for_csv">请先创建或选择一个行程以导入分享的 CSV。</string>
+    <string name="toolbox_no_active_trip">请在“行程”标签页创建或选择行程，以校验航司限重、分摊团队装备或导出清单。</string>
+    <string name="error_select_active_trip">请先选择一个活动行程。</string>
+    <string name="error_generate_png">无法生成可视化装备网格 PNG。</string>
+    <string name="error_generate_pdf">无法生成 PDF 行程清单。</string>
+    <string name="toolbox_preview_title">当前行程预览 (%1$s)</string>
+    <string name="toolbox_preview_body">当前背包重量：%1$s · 升级至 PackStride Pro 可解锁 42+ 全球航司、A/B 减重模拟、团队分摊与 CSV/PNG/PDF 导出。</string>
+    <string name="airline_search_label">搜索 42+ 家全球航司（IATA 代码或地区）</string>
+    <string name="airline_unrestricted">不限重</string>
+    <string name="airline_no_wt_cap">无限重</string>
+    <string name="airline_headroom">余量 %1$s</string>
+    <string name="airline_trim_to_clear">需减重 %1$s</string>
+    <string name="airline_pack_cap_format">背包: %1$s / 上限: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">建议优先减重物品：%1$s</string>
+    <string name="airline_status_pass">通过 · 安全余量</string>
+    <string name="airline_status_near">接近限重</string>
+    <string name="airline_status_overweight">超重警告</string>
+    <string name="airline_status_no_cap">未公布限重</string>
+    <string name="swap_btn_add_custom">+ 添加自定义装备替换</string>
+    <string name="swap_summary_title">方案 A vs 方案 B 减重模拟器</string>
+    <string name="swap_kit_a_base">方案 A 基准</string>
+    <string name="swap_kit_b_sim">方案 B 模拟</string>
+    <string name="swap_net_shaved">净减重</string>
+    <string name="swap_summary_stats">已启用 %1$d 项替换 · 基础重量减轻 %2$d%%</string>
+    <string name="swap_saves_format">节省 %1$s</string>
+    <string name="dialog_new_swap_title">新建装备替换对比</string>
+    <string name="label_swap_label">替换标签</string>
+    <string name="label_kit_a_item">方案 A 装备</string>
+    <string name="label_kit_a_weight">方案 A 重量 (%1$s)</string>
+    <string name="label_kit_b_item">方案 B 装备</string>
+    <string name="label_kit_b_weight">方案 B 重量 (%1$s)</string>
+    <string name="error_fill_swap_fields">请填写所有装备名称和数字重量</string>
+    <string name="action_add_swap">添加替换</string>
+    <string name="label_add_hiker">添加队员 / 同行者</string>
+    <string name="group_tap_to_mark">点击物品切换“共用 / 个人”</string>
+    <string name="group_default_me">我</string>
+    <string name="group_unassigned">未分配</string>
+    <string name="group_balance_title">团队负重平衡</string>
+    <string name="group_avg_unassigned">人均负重：%1$s · 待分配共用：%2$s</string>
+    <string name="group_btn_auto_balance">自动平衡共用装备</string>
+    <string name="cd_remove_hiker">移除队员</string>
+    <string name="group_personal_shared">个人: %1$s · 共用: %2$s</string>
+    <string name="group_chip_shared">共用</string>
+    <string name="group_chip_personal">个人</string>
+    <string name="csv_section_title">LighterPack CSV 导入与导出</string>
+    <string name="csv_btn_load_sample">加载示例 CSV</string>
+    <string name="csv_btn_open_file">打开 .csv 文件</string>
+    <string name="csv_paste_label">在此粘贴 LighterPack CSV</string>
+    <string name="csv_btn_import">导入 CSV 到当前行程</string>
+    <string name="csv_manifests_title">可打印视觉清单与 CSV 导出</string>
+    <string name="csv_btn_export_csv">导出 LighterPack CSV</string>
+    <string name="csv_btn_export_png">生成并分享装备图 PNG</string>
+    <string name="csv_btn_export_pdf">生成并分享 PDF 行程清单</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">账号与云端备份</string>
+    <string name="settings_account_signed_out_body" formatted="false">可选登录以在设备间同步装备库、行程和偏好设置。无需账号 PackStride 也能 100% 离线使用。</string>
+    <string name="settings_btn_sign_in_create">登录或创建账号</string>
+    <string name="settings_foss_title">离线优先 FOSS 开源版</string>
+    <string name="settings_foss_body">零追踪、零账号、零网络权限。使用下方的 JSON 导出与恢复即可随时备份您的装备库和行程。</string>
+    <string name="settings_btn_sync_now">立即同步</string>
+    <string name="settings_btn_pull_cloud">拉取云端</string>
+    <string name="settings_btn_log_out">退出登录</string>
+    <string name="settings_sync_syncing">同步中…</string>
+    <string name="settings_sync_paused">同步已暂停</string>
+    <string name="settings_sync_last_format">上次同步：%1$s</string>
+    <string name="settings_sync_ready">准备就绪</string>
+    <string name="settings_sub_pro_body">已解锁航司校验器、方案 A/B 模拟器、团队分摊及 CSV/PNG/PDF 导出。</string>
+    <string name="settings_sub_free_body">升级解锁 42+ 航司限重、A/B 减重模拟、团队分摊及可打印清单。</string>
+    <string name="settings_btn_manage_plan">管理方案与定价</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride 免费版</string>
+    <string name="settings_prefs_title">应用偏好</string>
+    <string name="settings_primary_unit_label">主重量单位</string>
+    <string name="settings_secondary_unit_label">副对比单位</string>
+    <string name="settings_target_weight_label">默认目标基础重量</string>
+    <string name="settings_theme_physics_label">主题与触感反馈</string>
+    <string name="settings_dynamic_color_title">Material You 动态取色</string>
+    <string name="settings_dynamic_color_subtitle">默认关闭以保留高山等高线地形主题色</string>
+    <string name="settings_haptics_title">勾选触感震动</string>
+    <string name="settings_haptics_subtitle">勾选物品或切换装备方案时提供轻微震动</string>
+    <string name="settings_data_privacy_title">数据与隐私</string>
+    <string name="settings_btn_export_json">导出 JSON</string>
+    <string name="settings_btn_restore_json">恢复 JSON</string>
+    <string name="settings_btn_clear_cache">清理导出缓存</string>
+    <string name="settings_about_title">关于 PackStride</string>
+    <string name="settings_btn_rate_app">给应用评分</string>
+    <string name="settings_btn_share_app">分享应用</string>
+    <string name="settings_btn_send_feedback">发送反馈</string>
+    <string name="settings_btn_licenses">开源许可</string>
+    <string name="settings_version_format">版本 %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">开发者与预览选项</string>
+    <string name="cd_collapse">收起</string>
+    <string name="cd_expand">展开</string>
+    <string name="settings_pro_preview_active">Pro 预览已开启</string>
+    <string name="settings_free_tier_active">免费版已激活</string>
+    <string name="settings_pro_preview_subtitle">在 Play 计费启用前在本地切换等级以测试 Pro 工具。</string>
+    <string name="settings_channel_entitlement_format">渠道：%1$s · 权益：%2$s</string>
+    <string name="dialog_logout_title">退出云端同步？</string>
+    <string name="dialog_logout_body">您的行程、装备库和偏好设置仍安全保存在本机。再次登录前将暂停云端同步。</string>
+    <string name="dialog_delete_account_title">删除云端账号？</string>
+    <string name="dialog_delete_account_body">此操作将永久删除您的 PackStride 云端账号及所有同步备份。本地设备数据保持不变。</string>
+    <string name="action_keep_account">保留账号</string>
+    <string name="dialog_clear_cache_title">清理导出缓存？</string>
+    <string name="dialog_clear_cache_body">将清除临时导出的 PNG、PDF、CSV 和 JSON 分享文件。您的行程和装备库不受影响。</string>
+    <string name="action_clear_cache">清理缓存</string>
+    <string name="dialog_confirm_delete_title">确认永久删除</string>
+    <string name="dialog_confirm_delete_body">请在下方输入 DELETE 以永久移除您的云端账号和同步备份。</string>
+    <string name="label_type_delete">输入 DELETE</string>
+    <string name="action_delete_permanently">永久删除</string>
+    <string name="dialog_reauth_title">验证身份以删除</string>
+    <string name="dialog_reauth_your_account">您的账号</string>
+    <string name="dialog_reauth_body">为保障安全，请在删除 %1$s 前重新验证登录。</string>
+    <string name="label_current_password">当前密码</string>
+    <string name="action_verify_google">通过 Google 验证</string>
+    <string name="action_verify_delete">验证并删除</string>
+    <string name="dialog_restore_json_title">恢复 JSON 备份</string>
+    <string name="btn_pick_json_file">选择 .json 备份文件</string>
+    <string name="label_paste_json">或粘贴 PackStride JSON</string>
+    <string name="legal_privacy_offline_title">离线优先承诺</string>
+    <string name="legal_privacy_offline_body">PackStride 仅在您的设备本地保存装备库、行程、清单与偏好。零广告、零行为追踪、零第三方分析 SDK。</string>
+    <string name="legal_privacy_cloud_title">可选云同步 (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">FOSS 版本不包含网络权限，也不含任何云端或 Google Play 服务代码。仅在您手动导出 JSON 文件时产生备份。</string>
+    <string name="legal_privacy_cloud_play" formatted="false">创建账号或使用 Google 登录完全可选。点击立即同步后，您的 JSON 快照与单位偏好会保存在独立数据库中您的 ID 名下。可随时在 设置 -&gt; 账号 中删除。</string>
+    <string name="legal_terms_using_title">使用 PackStride</string>
+    <string name="legal_terms_using_body">PackStride 基于 Apache 2.0 许可证作为户外打包规划与称重计算工具提供。您对所有清单及导出内容拥有完整所有权。</string>
+    <string name="legal_terms_airline_title">重量与航司提示</string>
+    <string name="legal_terms_airline_body">航司随身与托运行李规定常因舱位和航线变化。出发前请务必向承运航司确认官方行李限额。</string>
+    <string name="legal_terms_pro_title">Pro 功能与订阅</string>
+    <string name="legal_terms_pro_body">核心离线规划工具永久免费。启用计费后，PackStride Pro 订阅将通过 Google Play 订阅进行管理。</string>
+    <string name="legal_licenses_intro">PackStride 是依据 Apache License 2.0 发布的开源软件。</string>
+    <string name="legal_licenses_play_list">核心库：\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">核心库：\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• FOSS 构建中零闭源或遥测库</string>
+    <string name="error_read_backup_file">无法读取所选的备份文件。</string>
+    <string name="share_backup_chooser">导出 PackStride 备份</string>
+    <string name="error_export_backup_file">无法导出备份文件。</string>
+    <string name="status_cleared_export_cache">已清除 %1$d 个导出缓存文件。</string>
+    <string name="status_rate_app_fallback">欢迎在 Google Play 或 F-Droid 为 PackStride 评分！</string>
+    <string name="share_app_text">使用 PackStride 离线精准计算徒步背包与登机行李重量：https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">分享 PackStride</string>
+    <string name="error_no_share_handler">未在此设备上找到分享处理程序。</string>
+    <string name="feedback_email_subject">PackStride v%1$s 意见反馈</string>
+    <string name="status_feedback_fallback">请发送邮件至 support@appfactory.io 或在 GitHub 提交 Issue。</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">订阅与方案</string>
+    <string name="sub_choose_plan">选择您的方案</string>
+    <string name="sub_btn_return_free">切回免费版</string>
+    <string name="sub_btn_unlock_plan">解锁 %1$s</string>
+    <string name="sub_btn_restore">恢复购买</string>
+    <string name="sub_btn_manage_play">在 Play 管理</string>
+    <string name="sub_play_manage_fallback">请打开 Google Play 商店 -&gt; 订阅 进行管理。</string>
+    <string name="sub_status_switched_free">已切换至 PackStride 免费方案。</string>
+    <string name="sub_status_unlocked_live">已解锁：%1$s。</string>
+    <string name="sub_status_unlocked_preview">已在预览模式下解锁 PackStride Pro（%1$s）。</string>
+    <string name="sub_hero_pro_body">全部专业工具已解锁：42+ 航司限重、A/B 减重模拟、团队装备分摊、LighterPack CSV 及 PNG/PDF 清单。</string>
+    <string name="sub_hero_free_body">核心打包清单、主装备库、重量矩阵及 Markdown 导出永久免费。升级即可解锁进阶远征与航司工具。</string>
+    <string name="sub_preview_pricing_note">Play Store 计费上线期间展示预览价格，随时可体验 Pro 工具。</string>
+    <string name="sub_badge_active">已激活</string>
+    <string name="sub_free_forever_title">永久免费包含内容</string>
+    <string name="sub_free_feature_1">无限行程、打包清单与主装备库</string>
+    <string name="sub_free_feature_2">分类重量矩阵（基础、穿戴、消耗品、全身负重）</string>
+    <string name="sub_free_feature_3">3 个初始行程模板与 Markdown / 纯文本导出</string>
+    <string name="sub_free_feature_4">Glance 桌面小组件、应用快捷方式与 JSON 备份</string>
+    <string name="sub_pro_unlocked_title">PackStride Pro 解锁特权</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">大本营同步</string>
+    <string name="auth_topbar_offline">离线版本</string>
+    <string name="auth_btn_continue_offline">无账号离线继续</string>
+    <string name="auth_preview_mode_pill">本地预览模式：云端登录在设备本地安全运行，无网络同步。</string>
+    <string name="auth_or_with_email">或使用邮箱</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">备份您的装备库与行程</string>
+    <string name="auth_banner_title_offline" formatted="false">100% 离线野外版</string>
+    <string name="auth_banner_body_cloud" formatted="false">可选云端同步可在多设备间安全保存装备重量、打包清单与偏好。PackStride 始终坚持离线优先。</string>
+    <string name="auth_banner_body_offline">您的装备库、清单和 JSON 备份仅保存在本机，绝无追踪器或网络账号。</string>
+    <string name="auth_foss_no_account">无需账号</string>
+    <string name="auth_foss_body">此开源构建完全离线运行。请在“设置”中使用导出和恢复 JSON 在设备间迁移备份。</string>
+    <string name="auth_btn_return_settings">返回设置</string>
+    <string name="auth_mode_sign_in">登录</string>
+    <string name="auth_mode_create_account">创建账号</string>
+    <string name="auth_btn_google">使用 Google 继续</string>
+    <string name="auth_label_trail_name">户外昵称（可选）</string>
+    <string name="auth_label_email">电子邮箱</string>
+    <string name="auth_btn_sign_in_email">邮箱登录</string>
+    <string name="auth_btn_create_account">创建 PackStride 账号</string>
+    <string name="auth_label_password">密码</string>
+    <string name="auth_cd_hide_password">隐藏密码</string>
+    <string name="auth_cd_show_password">显示密码</string>
+    <string name="auth_label_confirm_password">确认密码</string>
+    <string name="auth_btn_forgot_password">忘记密码？</string>
+    <string name="auth_reset_dialog_title">重置密码</string>
+    <string name="auth_reset_dialog_body">输入您的 PackStride 账号邮箱，我们将发送重置链接。</string>
+    <string name="auth_btn_send_reset">发送重置链接</string>
+</resources>

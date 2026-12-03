@@ -1,0 +1,22 @@
+PackStride é uma calculadora de peso de equipamentos de trilha e validador de bagagem de mão rápida, privada e offline, feita para trilheiros ultraleves, campistas e viajantes minimalistas.
+
+Seja para montar um kit de trilha abaixo de 4 kg ou conferir limites rígidos de bagagem de mão antes do embarque, o PackStride funciona offline, sem anúncios, sem login obrigatório e sem permissão de internet.
+
+RECURSOS GRATUITOS (100% OFFLINE):
+- Depósito principal de equipamentos: armazene itens reutilizáveis com pesos exatos em g, oz, lb ou kg, marca, favoritos e classificação Base / Vestido / Consumível.
+- Matriz interativa por categoria: gráfico de barras empilhadas que calcula em tempo real Peso Base, Consumíveis, Peso Vestido, Total da Mochila e Peso Total.
+- Checklists de viagem ilimitados: anel de progresso, seletores de quantidade e filtros por categoria ou pendentes.
+- Modelos iniciais: Fim de semana na cabine, Trilha de 1 noite (3 estações) e Kit técnico nômade digital.
+- Exportações offline: compartilhe listas limpas em Markdown e texto simples com um toque.
+- Extras nativos Android: widget Jetpack Glance na tela inicial e atalhos para Nova viagem e Adicionar item.
+
+FERRAMENTAS PRO DE CAMPO:
+- Validador de bagagem de mão e despachada: verificação instantânea em mais de 42 companhias aéreas globais (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas e mais) com sugestões de redução.
+- Simulador Kit A vs. Kit B: compare trocas mais leves lado a lado e calcule exatamente os gramas e onças economizados.
+- Divisão de equipamento em grupo: atribua barracas, fogareiros e kits médicos compartilhados e equilibre a carga automaticamente.
+- CSV LighterPack e manifestos visuais: importe e exporte CSV compatíveis com LighterPack e gere grades PNG e manifestos PDF offline.
+
+PRIVACIDADE E CÓDIGO ABERTO:
+- Funciona 100% offline: zero anúncios, zero rastreadores e zero permissão de internet na edição FOSS.
+- Backup opcional na nuvem na edição Google Play ou exportação/restauração JSON local completa.
+- Feito em Kotlin e Jetpack Compose com Material 3 e temas Alpino Escuro / Luz do Dia.

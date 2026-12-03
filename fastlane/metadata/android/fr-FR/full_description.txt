@@ -1,0 +1,22 @@
+PackStride est un calculateur de poids d'équipement de randonnée et un validateur de bagage cabine rapide, respectueux de la vie privée et 100 % hors ligne, conçu pour les randonneurs ultralégers et voyageurs minimalistes.
+
+Que vous visiez un sac sous les 4 kg ou vérifiiez les limites strictes des compagnies aériennes avant l'embarquement, PackStride fonctionne sans publicité, sans compte obligatoire et sans connexion internet.
+
+FONCTIONNALITÉS GRATUITES (100 % HORS LIGNE) :
+- Casier matériel principal : enregistrez vos équipements avec poids précis en g, oz, lb ou kg, marque, favoris et catégorie Base / Porté / Consommable.
+- Matrice interactive par catégorie : graphique en barres empilées calculant Poids de base, Consommables, Porté, Total du sac et Poids total en temps réel.
+- Listes de voyage illimitées : anneau de progression, compteurs de quantité et filtres par catégorie ou restant à emballer.
+- Modèles de départ : Week-end cabine, Bivouac 1 nuit (3 saisons) et Kit tech nomade numérique.
+- Exports hors ligne : partagez vos listes en Markdown et texte brut en un geste.
+- Atouts natifs Android : widget Jetpack Glance sur l'écran d'accueil et raccourcis Nouveau voyage / Ajouter matériel.
+
+OUTILS PRO DE TERRAIN :
+- Validateur bagage cabine & soute : contrôle instantané sur plus de 42 compagnies aériennes mondiales (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas, etc.) avec suggestions d'allègement.
+- Simulateur Kit A vs Kit B : comparez vos améliorations ultralégères et calculez les grammes et onces économisés.
+- Répartition d'équipement en groupe : attribuez tentes, réchauds et trousses de secours et équilibrez automatiquement la charge.
+- CSV LighterPack & manifestes visuels : import/export CSV compatible LighterPack et génération de grilles PNG et fiches PDF hors ligne.
+
+VIE PRIVÉE & OPEN SOURCE :
+- 100 % hors ligne : zéro publicité, zéro traceur et zéro permission internet dans la version FOSS.
+- Sauvegarde cloud optionnelle sur Google Play ou export/restauration JSON locale complète.
+- Conçu en Kotlin & Jetpack Compose avec Material 3 et thèmes Alpin Sombre / Plein Jour.

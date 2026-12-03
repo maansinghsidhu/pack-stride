@@ -49,10 +49,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.SubscriptionPlan
@@ -91,12 +93,12 @@ fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifie
             state = state,
             selectedPlan = selectedPlan,
             onSelectPlan = { selectedPlan = it },
-            onTogglePlan = { togglePlan(state, selectedPlan, viewModel::onAction) },
+            onTogglePlan = { togglePlan(context, state, selectedPlan, viewModel::onAction) },
             onRestore = { viewModel.onAction(SettingsAction.RestorePurchases) },
             onManagePlay = {
                 openPlaySubscriptions(context) {
                     scope.launch {
-                        snackbarHostState.showSnackbar("Open Google Play Store -> Subscriptions to manage.")
+                        snackbarHostState.showSnackbar(context.getString(R.string.sub_play_manage_fallback))
                     }
                 }
             },
@@ -116,14 +118,14 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
     TopAppBar(
         title = {
             Text(
-                text = "Subscription & Plan",
+                text = stringResource(R.string.sub_title),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         },
         navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.testTag("btn_subscription_back")) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -151,7 +153,7 @@ private fun SubscriptionBody(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PlanStatusHeroCard(isPro = isPro, isBillingLive = state.isBillingLive)
-        Text("Choose Your Plan", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.titleMedium)
         SubscriptionPlan.entries.forEach { plan ->
             PlanOptionCard(
                 plan = plan,
@@ -165,7 +167,12 @@ private fun SubscriptionBody(
             modifier = Modifier.fillMaxWidth().testTag("btn_activate_pro_plan"),
         ) {
             Text(
-                text = if (isPro) "Return to Free Plan" else "Unlock ${selectedPlan.title}",
+                text =
+                if (isPro) {
+                    stringResource(R.string.sub_btn_return_free)
+                } else {
+                    stringResource(R.string.sub_btn_unlock_plan, stringResource(selectedPlan.titleRes))
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -184,13 +191,13 @@ private fun SubscriptionActionsRow(onRestore: () -> Unit, onManagePlay: () -> Un
             onClick = onRestore,
             modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
         ) {
-            Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onManagePlay,
             modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
         ) {
-            Text("Manage in Play", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.sub_btn_manage_play), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -203,26 +210,32 @@ private fun SubscriptionLegalFooter(onOpenLegal: (LegalDocType) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
-            Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
-            Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-private fun togglePlan(state: SettingsUiState, selectedPlan: SubscriptionPlan, onAction: (SettingsAction) -> Unit) {
+private fun togglePlan(
+    context: Context,
+    state: SettingsUiState,
+    selectedPlan: SubscriptionPlan,
+    onAction: (SettingsAction) -> Unit,
+) {
     if (state.tier == AppTier.PRO) {
         onAction(SettingsAction.ToggleProPreview(false))
-        onAction(SettingsAction.ShowStatus("Switched to PackStride Free plan."))
+        onAction(SettingsAction.ShowStatus(context.getString(R.string.sub_status_switched_free)))
     } else {
         onAction(SettingsAction.ToggleProPreview(true))
+        val planTitle = context.getString(selectedPlan.titleRes)
         val msg =
             if (state.isBillingLive) {
-                "Unlocked ${selectedPlan.title}."
+                context.getString(R.string.sub_status_unlocked_live, planTitle)
             } else {
-                "PackStride Pro unlocked in preview mode (${selectedPlan.title})."
+                context.getString(R.string.sub_status_unlocked_preview, planTitle)
             }
         onAction(SettingsAction.ShowStatus(msg))
     }
@@ -260,8 +273,9 @@ private fun PlanStatusHeroCard(isPro: Boolean, isBillingLive: Boolean) {
                         contentDescription = null,
                         tint = if (isPro) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                     )
+                    val heroTitleRes = if (isPro) R.string.settings_sub_pro_title else R.string.settings_sub_free_title
                     Text(
-                        text = if (isPro) "PackStride Pro" else "PackStride Free",
+                        text = stringResource(heroTitleRes),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -271,20 +285,13 @@ private fun PlanStatusHeroCard(isPro: Boolean, isBillingLive: Boolean) {
                 PlanStatusBadge(isPro = isPro)
             }
             Text(
-                text =
-                if (isPro) {
-                    "All field tools unlocked: 42+ airline limits, Kit A/B gram-shave simulator, " +
-                        "group gear splitter, LighterPack CSV, and PNG/PDF manifests."
-                } else {
-                    "Core trip checklists, Master Gear Locker, Weight Matrix, and Markdown exports are " +
-                        "always free. Upgrade for advanced expedition and airline tools."
-                },
+                text = stringResource(if (isPro) R.string.sub_hero_pro_body else R.string.sub_hero_free_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!isBillingLive) {
                 Text(
-                    text = "Preview pricing shown while Play Store billing rolls out — try Pro tools anytime.",
+                    text = stringResource(R.string.sub_preview_pricing_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -300,7 +307,7 @@ private fun PlanStatusBadge(isPro: Boolean) {
         color = if (isPro) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
     ) {
         Text(
-            text = if (isPro) "ACTIVE" else "FREE",
+            text = stringResource(if (isPro) R.string.sub_badge_active else R.string.tier_free),
             style = MaterialTheme.typography.labelSmall,
             color =
             if (isPro) {
@@ -342,18 +349,18 @@ private fun PlanOptionCard(plan: SubscriptionPlan, selected: Boolean, onClick: (
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = plan.title,
+                        text = stringResource(plan.titleRes),
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    plan.badge?.let { badge ->
+                    plan.badgeRes?.let { badgeRes ->
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Text(
-                                text = badge,
+                                text = stringResource(badgeRes),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -362,7 +369,7 @@ private fun PlanOptionCard(plan: SubscriptionPlan, selected: Boolean, onClick: (
                     }
                 }
                 Text(
-                    text = plan.description,
+                    text = stringResource(plan.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -372,7 +379,7 @@ private fun PlanOptionCard(plan: SubscriptionPlan, selected: Boolean, onClick: (
             Column(horizontalAlignment = Alignment.End) {
                 Text(text = plan.priceLabel, style = MonoMetrics.Medium, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    text = plan.periodLabel,
+                    text = stringResource(plan.periodLabelRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -390,23 +397,26 @@ private fun FreeVsProComparisonCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Included in Free Forever", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.sub_free_forever_title), style = MaterialTheme.typography.titleSmall)
             val freeFeatures =
                 listOf(
-                    "Unlimited trips, checklists & Master Gear Locker",
-                    "Category Weight Matrix (Base, Worn, Consumable, Skin-Out)",
-                    "3 Starter trip templates & Markdown / Text exports",
-                    "Glance home widget, App Shortcuts & JSON backup",
+                    stringResource(R.string.sub_free_feature_1),
+                    stringResource(R.string.sub_free_feature_2),
+                    stringResource(R.string.sub_free_feature_3),
+                    stringResource(R.string.sub_free_feature_4),
                 )
             freeFeatures.forEach { item -> ComparisonLine(label = item, isProAccent = false) }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text(
-                text = "Unlocked with PackStride Pro",
+                text = stringResource(R.string.sub_pro_unlocked_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
             ProFeature.entries.forEach { feature ->
-                ComparisonLine(label = "${feature.title} — ${feature.subtitle}", isProAccent = true)
+                ComparisonLine(
+                    label = "${stringResource(feature.titleRes)} — ${stringResource(feature.subtitleRes)}",
+                    isProAccent = true,
+                )
             }
         }
     }

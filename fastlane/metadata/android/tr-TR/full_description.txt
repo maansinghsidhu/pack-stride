@@ -1,0 +1,21 @@
+PackStride; doğa yürüyüşçüleri, ultra hafif kampçılar ve minimalist gezginler için geliştirilmiş, hızlı, gizlilik odaklı, çevrimdışı çalışan bir ekipman ağırlığı hesaplayıcı ve kabin bagajı doğrulayıcısıdır.
+
+İster 4 kg altı bir doğa yürüyüşü çantası hazırlayın ister uçuştan önce sıkı kabin bagajı sınırlarını kontrol edin; PackStride reklamsız, hesapsız ve internet izni olmadan tamamen çevrimdışı çalışır.
+
+ÜCRETSİZ ÖZELLİKLER (%100 ÇEVRİMDIŞI):
+- Ana Ekipman Deposu: Tekrar kullanılabilir ekipmanları g, oz, lb veya kg biriminde, marka/not bilgileri, favoriler ve Temel / Üstte / Tüketilen sınıfıyla saklayın.
+- Etkileşimli Kategori Ağırlık Matrisi: Yığılmış çubuk grafikle Temel Ağırlık, Tüketilenler, Üstte Ağırlık, Çanta Toplamı ve Tüm Ağırlığı gerçek zamanlı hesaplayın.
+- Sınırsız Gezi Listesi: İlerleme halkası, adet artırıcı ve kategori/paketlenmemiş filtreleri.
+- Başlangıç Şablonları: 3 Mevsim Geceleme Yürüyüşü, Hafta Sonu Kabin Çantası ve Dijital Göçebe Teknoloji Kiti.
+- Çevrimdışı Dışa Aktarım: Temiz Markdown ve düz metin listelerini tek dokunuşla paylaşın.
+- Yerel Android Özellikleri: Ana ekran Jetpack Glance widget'ı ve Uygulama Kısayolları.
+
+PRO SAHA ARAÇLARI:
+- Havayolu Kabin & Kayıtlı Bagaj Doğrulayıcı: 42+ küresel havayolunda (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas vb.) anında sınır kontrolü ve hafifletme önerileri.
+- Kit A vs. Kit B Simülatörü: Daha hafif ekipman yükseltmelerini yan yana karşılaştırın ve gram/ons tasarrufunu görün.
+- Çok Kişili Grup Paylaşımı: Ortak çadır, ocak ve ilk yardım çantasını yürüyüşçülere paylaştırın ve yükü otomatik dengeleyin.
+- LighterPack CSV & Görsel Manifestolar: LighterPack uyumlu CSV içe/dışa aktarın ve çevrimdışı yazdırılabilir PNG/PDF manifestolar oluşturun.
+
+GİZLİLİK VE AÇIK KAYNAK:
+- %100 çevrimdışı: FOSS sürümünde reklam, izleyici, analitik ve internet izni sıfırdır.
+- Google Play sürümünde isteğe bağlı bulut yedekleme ve tam yerel JSON yedekleme/geri yükleme.

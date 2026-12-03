@@ -1,5 +1,7 @@
 package io.appfactory.packstride.platform
 
+import androidx.annotation.StringRes
+import io.appfactory.packstride.R
 import kotlinx.coroutines.flow.StateFlow
 
 enum class AppTier {
@@ -45,6 +47,43 @@ enum class SubscriptionPlan(
         badge = "Best Value",
         description = "Own PackStride Pro permanently with all future offline tools.",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_title
+                YEARLY -> R.string.plan_yearly_title
+                LIFETIME -> R.string.plan_lifetime_title
+            }
+
+    @get:StringRes
+    val periodLabelRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_period
+                YEARLY -> R.string.plan_yearly_period
+                LIFETIME -> R.string.plan_lifetime_period
+            }
+
+    @get:StringRes
+    val badgeRes: Int?
+        get() =
+            when (this) {
+                MONTHLY -> null
+                YEARLY -> R.string.plan_yearly_badge
+                LIFETIME -> R.string.plan_lifetime_badge
+            }
+
+    @get:StringRes
+    val descriptionRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_desc
+                YEARLY -> R.string.plan_yearly_desc
+                LIFETIME -> R.string.plan_lifetime_desc
+            }
 }
 
 /**

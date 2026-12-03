@@ -1,5 +1,6 @@
 package io.appfactory.packstride
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.packstride.domain.model.ThemeMode
+import io.appfactory.packstride.platform.AppLocaleManager
 import io.appfactory.packstride.ui.AppRoot
 import io.appfactory.packstride.ui.AppRootViewModel
 import io.appfactory.packstride.ui.theme.PackStrideTheme
@@ -22,6 +24,10 @@ import io.appfactory.packstride.ui.theme.PackStrideTheme
 class MainActivity : ComponentActivity() {
     private var launchAction by mutableStateOf<String?>(null)
     private var sharedText by mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

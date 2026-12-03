@@ -1,9 +1,11 @@
 package io.appfactory.packstride.ui.screens.trips
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
 import io.appfactory.packstride.data.catalog.AirlineCatalog
 import io.appfactory.packstride.data.prefs.UserPreferences
@@ -41,6 +43,18 @@ enum class ChecklistFilter(val label: String) {
     BASE("Base"),
     WORN("Worn"),
     CONSUMABLE("Consumable"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                ALL -> R.string.filter_all
+                UNPACKED -> R.string.filter_to_pack
+                BASE -> R.string.class_base
+                WORN -> R.string.class_worn
+                CONSUMABLE -> R.string.class_consumable
+            }
 }
 
 data class TripsUiState(

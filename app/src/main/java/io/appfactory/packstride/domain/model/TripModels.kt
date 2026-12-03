@@ -1,5 +1,7 @@
 package io.appfactory.packstride.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.packstride.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -7,6 +9,16 @@ enum class AirlineBagMode(val label: String) {
     CARRY_ON("Carry-On"),
     PERSONAL_ITEM("Personal Item"),
     CHECKED("Checked Bag"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                CARRY_ON -> R.string.bag_mode_carry_on
+                PERSONAL_ITEM -> R.string.bag_mode_personal_item
+                CHECKED -> R.string.bag_mode_checked
+            }
 }
 
 @Serializable
@@ -84,4 +96,24 @@ data class StarterTemplate(
     val defaultAirlinePresetId: String,
     val defaultBagMode: AirlineBagMode,
     val items: List<StarterTemplateItem>,
-)
+) {
+    @get:StringRes
+    val nameRes: Int?
+        get() =
+            when (key) {
+                "overnight-3season" -> R.string.template_overnight_name
+                "weekend-carryon" -> R.string.template_weekend_name
+                "digital-nomad-tech" -> R.string.template_nomad_name
+                else -> null
+            }
+
+    @get:StringRes
+    val subtitleRes: Int?
+        get() =
+            when (key) {
+                "overnight-3season" -> R.string.template_overnight_subtitle
+                "weekend-carryon" -> R.string.template_weekend_subtitle
+                "digital-nomad-tech" -> R.string.template_nomad_subtitle
+                else -> null
+            }
+}

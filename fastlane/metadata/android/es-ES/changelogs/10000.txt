@@ -1,0 +1,6 @@
+Lanzamiento inicial v1.0.0 de PackStride:
+- Almacén maestro de equipo sin conexión (g/oz/lb/kg, Base/Puesto/Consumible)
+- Matriz interactiva de peso y listas de viaje
+- 3 plantillas iniciales y exportación Markdown / Texto plano
+- Vista previa Pro: validador para +42 aerolíneas, simulador Kit A/B, reparto grupal, CSV LighterPack y manifiestos PNG/PDF
+- Widget Jetpack Glance y accesos directos

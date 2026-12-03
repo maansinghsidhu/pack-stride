@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">팩스트라이드</string>
+    <string name="widget_description">진행 중인 여행 패킹 진행률, 베이스 무게 및 총 배낭 무게.</string>
+    <string name="shortcut_new_trip_short">새 여행</string>
+    <string name="shortcut_new_trip_long">새 패킹 목록 만들기</string>
+    <string name="shortcut_quick_add_short">장비 추가</string>
+    <string name="shortcut_quick_add_long">보관함에 장비 빠르게 추가</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">여행</string>
+    <string name="nav_locker">보관함</string>
+    <string name="nav_toolbox">도구</string>
+    <string name="nav_settings">설정</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">무료</string>
+    <string name="status_signed_in_cloud_backup">클라우드 백업에 로그인되었습니다.</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">시스템 기본값</string>
+    <string name="settings_language_title">앱 언어</string>
+    <string name="settings_language_change">변경</string>
+    <string name="settings_language_dialog_title">앱 언어 선택</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">취소</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_save">저장</string>
+    <string name="action_close">닫기</string>
+    <string name="action_done">완료</string>
+    <string name="action_add">추가</string>
+    <string name="action_continue">계속</string>
+    <string name="action_restore">복원</string>
+    <string name="action_back">뒤로</string>
+    <string name="common_none">없음</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">그램</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">온스</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">파운드</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">킬로그램</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">베이스</string>
+    <string name="class_worn">착용</string>
+    <string name="class_consumable">소모품</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">쉘터 및 타프</string>
+    <string name="cat_shelter_short">쉘터</string>
+    <string name="cat_sleep_name">수면 시스템</string>
+    <string name="cat_sleep_short">수면</string>
+    <string name="cat_packs_name">배낭 및 파우치</string>
+    <string name="cat_packs_short">배낭</string>
+    <string name="cat_cooking_name">취사 및 식수</string>
+    <string name="cat_cooking_short">취사</string>
+    <string name="cat_clothing_name">의류 및 레이어</string>
+    <string name="cat_clothing_short">의류</string>
+    <string name="cat_electronics_name">전자기기 및 전원</string>
+    <string name="cat_electronics_short">전자</string>
+    <string name="cat_hygiene_name">위생 및 구급</string>
+    <string name="cat_hygiene_short">위생</string>
+    <string name="cat_safety_name">내비게이션 및 안전</string>
+    <string name="cat_safety_short">안전</string>
+    <string name="cat_misc_name">기타 및 필수품</string>
+    <string name="cat_misc_short">기타</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">주간 모드</string>
+    <string name="theme_dark">알파인 다크</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">기내 및 위탁 수하물 검사기</string>
+    <string name="pro_airline_subtitle">전 세계 42개 이상 항공사의 kg/lb 무게 제한 즉시 확인</string>
+    <string name="pro_swaps_title">키트 A vs B 경량화 시뮬레이터</string>
+    <string name="pro_swaps_subtitle">초경량 장비 교체를 비교하고 절감된 그램 및 온스를 정확히 계산</string>
+    <string name="pro_group_title">다인 그룹 장비 분배</string>
+    <string name="pro_group_subtitle">공용 텐트, 스토브, 구급 키트를 팀원 간에 균형 배분</string>
+    <string name="pro_csv_title">LighterPack CSV 가져오기 및 내보내기</string>
+    <string name="pro_csv_subtitle">LighterPack 장비 목록과 호환되는 RFC 4180 CSV 지원</string>
+    <string name="pro_manifest_title">시각적 PNG 및 PDF 매니페스트</string>
+    <string name="pro_manifest_subtitle">오프라인에서 인쇄 가능한 패킹 표와 장비 그리드 생성</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">기내 수하물</string>
+    <string name="bag_mode_personal_item">개인 휴대품</string>
+    <string name="bag_mode_checked">위탁 수하물</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">3계절 1박 하이킹</string>
+    <string name="template_overnight_subtitle">4kg 미만 초경량 알파인 키트</string>
+    <string name="template_weekend_name">주말 기내 수하물</string>
+    <string name="template_weekend_subtitle">글로벌 LCC 7kg 기내 기준 충족</string>
+    <string name="template_nomad_name">디지털 노마드 테크 키트</string>
+    <string name="template_nomad_subtitle">원격 근무 + EU 8kg 기내 제한</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">월간 트레일 패스</string>
+    <string name="plan_monthly_period">/ 월</string>
+    <string name="plan_monthly_desc">모든 Pro 필드 도구를 월 단위로 자유롭게 이용합니다.</string>
+    <string name="plan_yearly_title">연간 스루하이커</string>
+    <string name="plan_yearly_period">/ 년</string>
+    <string name="plan_yearly_badge" formatted="false">44% 할인</string>
+    <string name="plan_yearly_desc">항공사 검사기, 장비 비교, 그룹 분배 및 내보내기 1년 이용권.</string>
+    <string name="plan_lifetime_title">평생 베이스캠프</string>
+    <string name="plan_lifetime_period">일회성</string>
+    <string name="plan_lifetime_badge">최고 가치</string>
+    <string name="plan_lifetime_desc">향후 모든 오프라인 도구를 포함한 PackStride Pro 영구 소장.</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">전체</string>
+    <string name="filter_to_pack">미포장</string>
+    <string name="toolbox_tab_airline">항공사</string>
+    <string name="toolbox_tab_swaps">무게 줄이기</string>
+    <string name="toolbox_tab_group">그룹 분배</string>
+    <string name="toolbox_tab_csv">CSV 및 인쇄</string>
+    <string name="legal_privacy_title">개인정보 처리방침</string>
+    <string name="legal_terms_title">이용약관</string>
+    <string name="legal_licenses_title">오픈소스 라이선스</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Pro 기능</string>
+    <string name="pro_field_tool_badge">PRO 필드 도구</string>
+    <string name="action_explore_pro">PackStride Pro 살펴보기</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · 진행 중인 여행</string>
+    <string name="widget_label_base">베이스</string>
+    <string name="widget_label_pack_total">배낭 합계</string>
+    <string name="widget_empty_progress">첫 여행 만들기</string>
+    <string name="widget_error_progress">탭하여 체크리스트 열기</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d 패킹됨 (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">여행에 장비 추가</string>
+    <string name="trips_matrix_title">카테고리별 무게 매트릭스</string>
+    <string name="trips_clear_slice">필터 해제</string>
+    <string name="trips_filtered_empty">필터와 일치하는 항목이 없습니다</string>
+    <string name="trips_show_all_items">모두 보기</string>
+    <string name="trips_delete_title">여행을 삭제할까요?</string>
+    <string name="trips_delete_message">\"%1$s\"을(를) 삭제할까요? 마스터 장비 보관함 항목은 안전하게 유지됩니다.</string>
+    <string name="share_markdown_subject">%1$s 패킹 목록</string>
+    <string name="share_markdown_chooser">Markdown 공유</string>
+    <string name="share_plain_subject">%1$s 체크리스트</string>
+    <string name="share_plain_chooser">체크리스트 공유</string>
+    <string name="error_no_share_app">공유할 수 있는 앱이 없습니다.</string>
+    <string name="share_csv_chooser">LighterPack CSV 공유</string>
+    <string name="error_export_csv">LighterPack CSV를 내보낼 수 없습니다.</string>
+    <string name="share_png_chooser">장비 그리드 PNG 공유</string>
+    <string name="error_export_png">PNG 매니페스트를 생성할 수 없습니다.</string>
+    <string name="share_pdf_chooser">PDF 여행 매니페스트 공유</string>
+    <string name="error_export_pdf">PDF 매니페스트를 생성할 수 없습니다.</string>
+    <string name="cd_export_packing_list">패킹 목록 내보내기</string>
+    <string name="btn_plus_trip">+ 여행</string>
+    <string name="cd_delete_trip">여행 삭제</string>
+    <string name="trips_under_target">목표보다 %1$s 가벼움</string>
+    <string name="trips_over_target">목표보다 %1$s 초과</string>
+    <string name="metric_base_weight">베이스 무게</string>
+    <string name="metric_pack_total">배낭 합계</string>
+    <string name="metric_skin_out">총 무게</string>
+    <string name="cd_packed">패킹 완료</string>
+    <string name="cd_decrease_qty">수량 감소</string>
+    <string name="cd_increase_qty">수량 증가</string>
+    <string name="cd_remove_from_trip">여행에서 제거</string>
+    <string name="trips_empty_title">진행 중인 여행 없음</string>
+    <string name="trips_empty_subtitle">초경량 프리셋으로 시작하거나 맞춤 패킹 목록을 만드세요.</string>
+    <string name="trips_btn_create_custom">맞춤 여행 만들기</string>
+    <string name="trips_template_items_format">%1$s (%2$d개 항목)</string>
+    <string name="dialog_new_trip_title">새 패킹 여행</string>
+    <string name="error_trip_name_required">여행 이름을 입력하거나 위 템플릿을 선택하세요</string>
+    <string name="error_positive_target_weight">양수 목표 무게를 입력하거나 비워 두세요</string>
+    <string name="action_create_trip">여행 만들기</string>
+    <string name="trips_start_from_template">템플릿으로 시작</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d개 항목</string>
+    <string name="trips_or_create_custom">또는 맞춤 여행 만들기</string>
+    <string name="label_trip_name">여행 이름</string>
+    <string name="label_trip_subtitle">경로 / 항공사 메모 (선택)</string>
+    <string name="label_target_base_weight">목표 베이스 무게 (%1$s)</string>
+    <string name="error_valid_item_name_weight">올바른 항목 이름과 0 이상의 무게를 입력하세요</string>
+    <string name="action_add_item">항목 추가</string>
+    <string name="tab_from_locker">보관함에서</string>
+    <string name="tab_quick_new">빠른 추가</string>
+    <string name="label_search_master_gear">마스터 장비 검색</string>
+    <string name="label_item_name">항목 이름</string>
+    <string name="label_weight_with_unit">무게 (%1$s)</string>
+    <string name="label_shared_group_gear">그룹 공용 장비</string>
+    <string name="dialog_export_title">%1$s 내보내기</string>
+    <string name="export_free_offline">무료 오프라인 내보내기</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">일반 텍스트</string>
+    <string name="export_pro_unlocked">Pro 내보내기 (해제됨)</string>
+    <string name="export_pro_locked">Pro 내보내기 (설정에서 활성화)</string>
+    <string name="export_share_csv">LighterPack CSV 공유</string>
+    <string name="export_share_png">장비 그리드 PNG 공유</string>
+    <string name="export_share_pdf">PDF 매니페스트 공유</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">장비 추가</string>
+    <string name="locker_this_item">이 항목</string>
+    <string name="locker_delete_title">장비를 삭제할까요?</string>
+    <string name="locker_delete_message">마스터 보관함에서 \"%1$s\"을(를) 제거할까요?</string>
+    <string name="locker_empty_title">장비를 찾을 수 없음</string>
+    <string name="locker_empty_subtitle">필터를 지우거나 + 버튼으로 새 장비를 추가하세요.</string>
+    <string name="locker_reset_filters">필터 초기화</string>
+    <string name="locker_search_placeholder">%1$d개 장비를 이름 또는 브랜드로 검색</string>
+    <string name="filter_favorites">즐겨찾기</string>
+    <string name="cd_toggle_favorite">즐겨찾기 전환</string>
+    <string name="cd_edit_gear">장비 편집</string>
+    <string name="cd_delete_gear">장비 삭제</string>
+    <string name="dialog_add_master_gear">마스터 장비 추가</string>
+    <string name="dialog_edit_gear">장비 편집</string>
+    <string name="error_valid_gear_name_weight">올바른 장비 이름과 0 이상의 무게를 입력하세요</string>
+    <string name="label_gear_name">장비 이름</string>
+    <string name="label_brand_optional">브랜드 (선택)</string>
+    <string name="label_notes_specs">메모 / 사양</string>
+    <string name="label_pin_favorites">즐겨찾기에 고정</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">선택한 CSV 파일을 읽을 수 없습니다.</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro에서 LighterPack CSV 가져오기가 해제됩니다.</string>
+    <string name="status_select_trip_for_csv">공유 CSV를 가져오려면 먼저 여행을 만들거나 선택하세요.</string>
+    <string name="toolbox_no_active_trip">항공사 검사, 그룹 분배 또는 매니페스트 내보내기를 위해 여행 탭에서 여행을 선택하세요.</string>
+    <string name="error_select_active_trip">먼저 활성 여행을 선택하세요.</string>
+    <string name="error_generate_png">장비 그리드 PNG를 생성할 수 없습니다.</string>
+    <string name="error_generate_pdf">PDF 매니페스트를 생성할 수 없습니다.</string>
+    <string name="toolbox_preview_title">실시간 여행 미리보기 (%1$s)</string>
+    <string name="toolbox_preview_body">현재 배낭 무게: %1$s · PackStride Pro로 업그레이드하여 42개 이상의 항공사 제한, 키트 A/B 시뮬레이터, 그룹 분배 및 CSV/PNG/PDF 내보내기를 이용하세요.</string>
+    <string name="airline_search_label">42개 이상의 글로벌 항공사 검색 (IATA 또는 지역)</string>
+    <string name="airline_unrestricted">제한 없음</string>
+    <string name="airline_no_wt_cap">제한 없음</string>
+    <string name="airline_headroom">%1$s 여유</string>
+    <string name="airline_trim_to_clear">제한 통과를 위해 %1$s 줄이기</string>
+    <string name="airline_pack_cap_format">배낭: %1$s / 제한: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">줄일 수 있는 무거운 항목: %1$s</string>
+    <string name="airline_status_pass">통과 · 안전 여유</string>
+    <string name="airline_status_near">제한 임박</string>
+    <string name="airline_status_overweight">무게 초과 경고</string>
+    <string name="airline_status_no_cap">게시된 무게 제한 없음</string>
+    <string name="swap_btn_add_custom">+ 맞춤 장비 교체 추가</string>
+    <string name="swap_summary_title">키트 A vs B 경량화 시뮬레이터</string>
+    <string name="swap_kit_a_base">키트 A 기준</string>
+    <string name="swap_kit_b_sim">키트 B 예상</string>
+    <string name="swap_net_shaved">순 절감</string>
+    <string name="swap_summary_stats">활성 교체 %1$d개 · 베이스 무게 %2$d%% 감소</string>
+    <string name="swap_saves_format">%1$s 절감</string>
+    <string name="dialog_new_swap_title">새 장비 교체 쌍</string>
+    <string name="label_swap_label">교체 이름</string>
+    <string name="label_kit_a_item">키트 A 항목</string>
+    <string name="label_kit_a_weight">키트 A 무게 (%1$s)</string>
+    <string name="label_kit_b_item">키트 B 항목</string>
+    <string name="label_kit_b_weight">키트 B 무게 (%1$s)</string>
+    <string name="error_fill_swap_fields">모든 항목 이름과 숫자 무게를 입력하세요</string>
+    <string name="action_add_swap">교체 추가</string>
+    <string name="label_add_hiker">하이커 / 동행자 추가</string>
+    <string name="group_tap_to_mark">항목을 탭하여 공용 / 개인 전환</string>
+    <string name="group_default_me">나</string>
+    <string name="group_unassigned">미배정</string>
+    <string name="group_balance_title">그룹 무게 균형</string>
+    <string name="group_avg_unassigned">평균 부담: %1$s · 미배정 공용: %2$s</string>
+    <string name="group_btn_auto_balance">공용 장비 자동 균형 배분</string>
+    <string name="cd_remove_hiker">인원 제거</string>
+    <string name="group_personal_shared">개인: %1$s · 공용: %2$s</string>
+    <string name="group_chip_shared">공용</string>
+    <string name="group_chip_personal">개인</string>
+    <string name="csv_section_title">LighterPack CSV 가져오기 및 내보내기</string>
+    <string name="csv_btn_load_sample">샘플 CSV 불러오기</string>
+    <string name="csv_btn_open_file">.csv 파일 열기</string>
+    <string name="csv_paste_label">여기에 LighterPack CSV 붙여넣기</string>
+    <string name="csv_btn_import">활성 여행에 CSV 가져오기</string>
+    <string name="csv_manifests_title">인쇄용 매니페스트 및 CSV 내보내기</string>
+    <string name="csv_btn_export_csv">LighterPack CSV 내보내기</string>
+    <string name="csv_btn_export_png">장비 그리드 PNG 생성 및 공유</string>
+    <string name="csv_btn_export_pdf">PDF 여행 매니페스트 생성 및 공유</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">계정 및 클라우드 백업</string>
+    <string name="settings_account_signed_out_body" formatted="false">선택적으로 로그인하여 기기 간 보관함, 여행 및 설정을 동기화할 수 있습니다. PackStride는 계정 없이도 100% 오프라인으로 작동합니다.</string>
+    <string name="settings_btn_sign_in_create">로그인 또는 계정 만들기</string>
+    <string name="settings_foss_title">오프라인 우선 FOSS 에디션</string>
+    <string name="settings_foss_body">추적기 없음, 계정 없음, 인터넷 권한 없음. 아래의 JSON 내보내기 및 복원으로 데이터를 백업하세요.</string>
+    <string name="settings_btn_sync_now">지금 동기화</string>
+    <string name="settings_btn_pull_cloud">클라우드 가져오기</string>
+    <string name="settings_btn_log_out">로그아웃</string>
+    <string name="settings_sync_syncing">동기화 중…</string>
+    <string name="settings_sync_paused">동기화 일시 중지됨</string>
+    <string name="settings_sync_last_format">마지막 동기화: %1$s</string>
+    <string name="settings_sync_ready">동기화 준비됨</string>
+    <string name="settings_sub_pro_body">항공사 검사기, 키트 A/B 시뮬레이터, 그룹 분배 및 CSV/PNG/PDF 내보내기가 잠금 해제되었습니다.</string>
+    <string name="settings_sub_free_body">42개 이상의 항공사 제한, 키트 A/B 비교, 그룹 분배 및 인쇄용 매니페스트를 위해 업그레이드하세요.</string>
+    <string name="settings_btn_manage_plan">요금제 및 가격 관리</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride 무료</string>
+    <string name="settings_prefs_title">앱 환경설정</string>
+    <string name="settings_primary_unit_label">기본 무게 단위</string>
+    <string name="settings_secondary_unit_label">보조 비교 단위</string>
+    <string name="settings_target_weight_label">기본 목표 베이스 무게</string>
+    <string name="settings_theme_physics_label">테마 및 햅틱 반응</string>
+    <string name="settings_dynamic_color_title">Material You 동적 색상</string>
+    <string name="settings_dynamic_color_subtitle">알파인 지형도 색상 유지를 위해 기본적으로 꺼짐</string>
+    <string name="settings_haptics_title">체크 시 햅틱 피드백</string>
+    <string name="settings_haptics_subtitle">항목 체크 또는 장비 교체 시 촉각 진동</string>
+    <string name="settings_data_privacy_title">데이터 및 개인정보</string>
+    <string name="settings_btn_export_json">JSON 내보내기</string>
+    <string name="settings_btn_restore_json">JSON 복원</string>
+    <string name="settings_btn_clear_cache">내보내기 캐시 비우기</string>
+    <string name="settings_about_title">PackStride 정보</string>
+    <string name="settings_btn_rate_app">앱 평가</string>
+    <string name="settings_btn_share_app">앱 공유</string>
+    <string name="settings_btn_send_feedback">피드백 보내기</string>
+    <string name="settings_btn_licenses">라이선스</string>
+    <string name="settings_version_format">버전 %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">개발자 및 미리보기 옵션</string>
+    <string name="cd_collapse">접기</string>
+    <string name="cd_expand">펼치기</string>
+    <string name="settings_pro_preview_active">Pro 미리보기 활성</string>
+    <string name="settings_free_tier_active">무료 등급 활성</string>
+    <string name="settings_pro_preview_subtitle">Play 결제 활성화 전에 로컬에서 Pro 도구를 테스트합니다.</string>
+    <string name="settings_channel_entitlement_format">채널: %1$s · 권한: %2$s</string>
+    <string name="dialog_logout_title">클라우드 동기화에서 로그아웃할까요?</string>
+    <string name="dialog_logout_body">여행, 장비 보관함 및 설정은 이 기기에 안전하게 보관됩니다. 다시 로그인할 때까지 동기화가 중지됩니다.</string>
+    <string name="dialog_delete_account_title">클라우드 계정을 삭제할까요?</string>
+    <string name="dialog_delete_account_body">PackStride 클라우드 계정과 동기화된 모든 백업을 영구 삭제합니다. 기기의 로컬 데이터는 유지됩니다.</string>
+    <string name="action_keep_account">계정 유지</string>
+    <string name="dialog_clear_cache_title">내보내기 캐시를 지울까요?</string>
+    <string name="dialog_clear_cache_body">임시 PNG, PDF, CSV, JSON 공유 파일을 삭제합니다. 여행과 장비 보관함은 안전합니다.</string>
+    <string name="action_clear_cache">캐시 지우기</string>
+    <string name="dialog_confirm_delete_title">영구 삭제 확인</string>
+    <string name="dialog_confirm_delete_body">클라우드 계정과 백업을 영구 삭제하려면 아래에 DELETE를 입력하세요.</string>
+    <string name="label_type_delete">DELETE 입력</string>
+    <string name="action_delete_permanently">영구 삭제</string>
+    <string name="dialog_reauth_title">삭제를 위한 본인 확인</string>
+    <string name="dialog_reauth_your_account">계정</string>
+    <string name="dialog_reauth_body">보안을 위해 %1$s 삭제 전 로그인을 다시 확인하세요.</string>
+    <string name="label_current_password">현재 비밀번호</string>
+    <string name="action_verify_google">Google로 확인</string>
+    <string name="action_verify_delete">확인 및 삭제</string>
+    <string name="dialog_restore_json_title">JSON 백업 복원</string>
+    <string name="btn_pick_json_file">.json 백업 파일 선택</string>
+    <string name="label_paste_json">또는 PackStride JSON 붙여넣기</string>
+    <string name="legal_privacy_offline_title">오프라인 우선 보장</string>
+    <string name="legal_privacy_offline_body">PackStride는 장비 보관함, 여행, 체크리스트 및 설정을 기기에만 로컬 저장합니다. 광고, 행동 추적기, 분석 SDK가 전혀 없습니다.</string>
+    <string name="legal_privacy_cloud_title">선택적 클라우드 동기화 (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">FOSS 버전에는 인터넷 권한이나 Google Play Services 코드가 포함되지 않습니다. 백업은 수동 JSON 내보내기 시에만 수행됩니다.</string>
+    <string name="legal_privacy_cloud_play" formatted="false">계정 생성이나 Google 로그인은 100% 선택 사항입니다. 동기화 시 JSON 스냅샷과 단위 설정이 격리된 PackStride 데이터베이스에 저장되며 설정 -&gt; 계정에서 언제든 삭제할 수 있습니다.</string>
+    <string name="legal_terms_using_title">PackStride 사용</string>
+    <string name="legal_terms_using_body">PackStride는 Apache 2.0 라이선스 하에 제공되는 패킹 계획 및 무게 계산 도구입니다. 모든 목록의 소유권은 사용자에게 있습니다.</string>
+    <string name="legal_terms_airline_title">무게 및 항공사 안내</string>
+    <string name="legal_terms_airline_body">기내 및 위탁 수하물 규정은 운임과 노선에 따라 자주 변경됩니다. 출발 전 항공사 공식 허용량을 직접 확인하세요.</string>
+    <string name="legal_terms_pro_title">Pro 기능 및 구독</string>
+    <string name="legal_terms_pro_body">기본 오프라인 도구는 무료로 유지됩니다. PackStride Pro 요금제는 결제 활성화 시 Google Play 구독으로 관리됩니다.</string>
+    <string name="legal_licenses_intro">PackStride는 Apache License Version 2.0에 따라 배포되는 오픈소스 소프트웨어입니다.</string>
+    <string name="legal_licenses_play_list">핵심 라이브러리:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">핵심 라이브러리:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• FOSS 빌드에 독점 또는 텔레메트리 라이브러리 없음</string>
+    <string name="error_read_backup_file">선택한 백업 파일을 읽을 수 없습니다.</string>
+    <string name="share_backup_chooser">PackStride 백업 내보내기</string>
+    <string name="error_export_backup_file">백업 파일을 내보낼 수 없습니다.</string>
+    <string name="status_cleared_export_cache">캐시된 내보내기 파일 %1$d개를 삭제했습니다.</string>
+    <string name="status_rate_app_fallback">Google Play 또는 F-Droid에서 PackStride를 평가해 주세요!</string>
+    <string name="share_app_text">PackStride로 오프라인 백패킹 및 기내 수하물 무게를 최적화하세요: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">PackStride 공유</string>
+    <string name="error_no_share_handler">이 기기에서 공유 앱을 찾을 수 없습니다.</string>
+    <string name="feedback_email_subject">PackStride v%1$s 피드백</string>
+    <string name="status_feedback_fallback">support@appfactory.io로 이메일을 보내거나 GitHub 이슈를 열어주세요.</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">구독 및 요금제</string>
+    <string name="sub_choose_plan">요금제 선택</string>
+    <string name="sub_btn_return_free">무료 요금제로 돌아가기</string>
+    <string name="sub_btn_unlock_plan">%1$s 잠금 해제</string>
+    <string name="sub_btn_restore">구매 복원</string>
+    <string name="sub_btn_manage_play">Play에서 관리</string>
+    <string name="sub_play_manage_fallback">관리하려면 Google Play 스토어 -&gt; 정기 결제를 여세요.</string>
+    <string name="sub_status_switched_free">PackStride 무료 요금제로 전환되었습니다.</string>
+    <string name="sub_status_unlocked_live">%1$s 잠금 해제됨.</string>
+    <string name="sub_status_unlocked_preview">미리보기 모드에서 PackStride Pro가 해제되었습니다 (%1$s).</string>
+    <string name="sub_hero_pro_body">모든 필드 도구 해제: 42개 이상 항공사 제한, 키트 A/B 시뮬레이터, 그룹 분배, LighterPack CSV 및 PNG/PDF 매니페스트.</string>
+    <string name="sub_hero_free_body">체크리스트, 장비 보관함, 무게 매트릭스 및 Markdown 내보내기는 항상 무료입니다. 고급 원정 도구 이용 시 업그레이드하세요.</string>
+    <string name="sub_preview_pricing_note">Play Store 결제 출시 중 미리보기 가격이 표시됩니다 — 언제든 Pro 도구를 체험해 보세요.</string>
+    <string name="sub_badge_active">활성</string>
+    <string name="sub_free_forever_title">영구 무료 포함 사항</string>
+    <string name="sub_free_feature_1">무제한 여행, 체크리스트 및 마스터 장비 보관함</string>
+    <string name="sub_free_feature_2">카테고리 무게 매트릭스 (베이스, 착용, 소모품, 총 무게)</string>
+    <string name="sub_free_feature_3">기본 템플릿 3종 및 Markdown / 텍스트 내보내기</string>
+    <string name="sub_free_feature_4">Glance 홈 위젯, 앱 바로가기 및 JSON 백업</string>
+    <string name="sub_pro_unlocked_title">PackStride Pro 잠금 해제 혜택</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">트레일헤드 동기화</string>
+    <string name="auth_topbar_offline">오프라인 에디션</string>
+    <string name="auth_btn_continue_offline">계정 없이 오프라인으로 계속</string>
+    <string name="auth_preview_mode_pill">로컬 미리보기 모드: 네트워크 동기화 없이 기기에서 안전하게 로그인합니다.</string>
+    <string name="auth_or_with_email">또는 이메일로</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">장비 보관함 및 여행 백업</string>
+    <string name="auth_banner_title_offline" formatted="false">100% 오프라인 필드 에디션</string>
+    <string name="auth_banner_body_cloud" formatted="false">선택적 클라우드 동기화로 기기 간 장비 무게, 목록 및 설정을 안전하게 보호합니다. PackStride는 항상 오프라인 우선입니다.</string>
+    <string name="auth_banner_body_offline">장비 보관함, 체크리스트, JSON 백업은 추적기나 계정 없이 이 기기에만 저장됩니다.</string>
+    <string name="auth_foss_no_account">계정 필요 없음</string>
+    <string name="auth_foss_body">이 오픈소스 빌드는 완전히 오프라인으로 실행됩니다. 기기 간 백업 이동은 설정의 JSON 내보내기 및 복원을 이용하세요.</string>
+    <string name="auth_btn_return_settings">설정으로 돌아가기</string>
+    <string name="auth_mode_sign_in">로그인</string>
+    <string name="auth_mode_create_account">계정 만들기</string>
+    <string name="auth_btn_google">Google로 계속</string>
+    <string name="auth_label_trail_name">트레일 닉네임 (선택)</string>
+    <string name="auth_label_email">이메일 주소</string>
+    <string name="auth_btn_sign_in_email">이메일로 로그인</string>
+    <string name="auth_btn_create_account">PackStride 계정 만들기</string>
+    <string name="auth_label_password">비밀번호</string>
+    <string name="auth_cd_hide_password">비밀번호 숨기기</string>
+    <string name="auth_cd_show_password">비밀번호 보기</string>
+    <string name="auth_label_confirm_password">비밀번호 확인</string>
+    <string name="auth_btn_forgot_password">비밀번호를 잊으셨나요?</string>
+    <string name="auth_reset_dialog_title">비밀번호 재설정</string>
+    <string name="auth_reset_dialog_body">PackStride 계정의 이메일 주소를 입력하면 재설정 링크를 보내드립니다.</string>
+    <string name="auth_btn_send_reset">재설정 링크 보내기</string>
+</resources>

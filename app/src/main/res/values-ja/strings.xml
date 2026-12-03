@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">パックストライド</string>
+    <string name="widget_description">実施中の旅のパッキング進捗、ベースウェイト、総パック重量。</string>
+    <string name="shortcut_new_trip_short">新規トリップ</string>
+    <string name="shortcut_new_trip_long">新しいパッキングリストを作成</string>
+    <string name="shortcut_quick_add_short">ギア追加</string>
+    <string name="shortcut_quick_add_long">ギアロッカーに素早く追加</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">トリップ</string>
+    <string name="nav_locker">ロッカー</string>
+    <string name="nav_toolbox">ツール</string>
+    <string name="nav_settings">設定</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">無料</string>
+    <string name="status_signed_in_cloud_backup">クラウドバックアップにサインインしました。</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">システムのデフォルト</string>
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_change">変更</string>
+    <string name="settings_language_dialog_title">アプリの言語を選択</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_delete">削除</string>
+    <string name="action_save">保存</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_done">完了</string>
+    <string name="action_add">追加</string>
+    <string name="action_continue">続行</string>
+    <string name="action_restore">復元</string>
+    <string name="action_back">戻る</string>
+    <string name="common_none">なし</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">グラム</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">オンス</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">ポンド</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">キログラム</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">ベース</string>
+    <string name="class_worn">着用</string>
+    <string name="class_consumable">消耗品</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">シェルター・タープ</string>
+    <string name="cat_shelter_short">シェルター</string>
+    <string name="cat_sleep_name">スリープシステム</string>
+    <string name="cat_sleep_short">就寝</string>
+    <string name="cat_packs_name">パック・ポーチ</string>
+    <string name="cat_packs_short">パック</string>
+    <string name="cat_cooking_name">クッカー・水</string>
+    <string name="cat_cooking_short">調理</string>
+    <string name="cat_clothing_name">ウェア・レイヤー</string>
+    <string name="cat_clothing_short">ウェア</string>
+    <string name="cat_electronics_name">電子機器・電源</string>
+    <string name="cat_electronics_short">テック</string>
+    <string name="cat_hygiene_name">衛生・救急</string>
+    <string name="cat_hygiene_short">衛生</string>
+    <string name="cat_safety_name">ナビ・安全装備</string>
+    <string name="cat_safety_short">安全</string>
+    <string name="cat_misc_name">その他・必需品</string>
+    <string name="cat_misc_short">その他</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">システム</string>
+    <string name="theme_light">デイライト</string>
+    <string name="theme_dark">アルパインダーク</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">機内持込・預け手荷物チェッカー</string>
+    <string name="pro_airline_subtitle">世界42社以上の航空会社の重量制限(kg/lb)を即座に判定</string>
+    <string name="pro_swaps_title">キットA vs キットB 軽量化シミュレーター</string>
+    <string name="pro_swaps_subtitle">UL装備の交換を比較し、削減グラム数とオンス数を正確に計算</string>
+    <string name="pro_group_title">グループ共同装備の分担</string>
+    <string name="pro_group_subtitle">テント・ストーブ・救急セットをメンバー間で自動均等配分</string>
+    <string name="pro_csv_title">LighterPack CSV 入出力</string>
+    <string name="pro_csv_subtitle">LighterPackリストと互換性のあるRFC 4180 CSVの双方向対応</string>
+    <string name="pro_manifest_title">ビジュアルPNG・PDFマニフェスト</string>
+    <string name="pro_manifest_subtitle">印刷可能な装備リストやギアグリッド画像をオフラインで生成</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">機内持込</string>
+    <string name="bag_mode_personal_item">身の回り品</string>
+    <string name="bag_mode_checked">受託手荷物</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">3シーズン1泊ハイク</string>
+    <string name="template_overnight_subtitle">4kg未満のULアルパイン装備</string>
+    <string name="template_weekend_name">週末機内持込セット</string>
+    <string name="template_weekend_subtitle">世界LCCの7kg機内持込に対応</string>
+    <string name="template_nomad_name">デジタルノマド・テック装備</string>
+    <string name="template_nomad_subtitle">リモートワーク + EU 8kg機内制限</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">月額トレイルパス</string>
+    <string name="plan_monthly_period">/ 月</string>
+    <string name="plan_monthly_desc">すべてのProフィールドツールを月単位で柔軟に利用。</string>
+    <string name="plan_yearly_title">年額スルーハイカー</string>
+    <string name="plan_yearly_period">/ 年</string>
+    <string name="plan_yearly_badge" formatted="false">44%お得</string>
+    <string name="plan_yearly_desc">航空会社チェッカー、装備比較、グループ配分、各種出力を1年間フル活用。</string>
+    <string name="plan_lifetime_title">ライフタイム・ベースキャンプ</string>
+    <string name="plan_lifetime_period">買い切り</string>
+    <string name="plan_lifetime_badge">最もお得</string>
+    <string name="plan_lifetime_desc">将来のオフライン機能も含めてPackStride Proを永久所有。</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">すべて</string>
+    <string name="filter_to_pack">未梱包</string>
+    <string name="toolbox_tab_airline">航空会社</string>
+    <string name="toolbox_tab_swaps">軽量化</string>
+    <string name="toolbox_tab_group">グループ</string>
+    <string name="toolbox_tab_csv">CSV・印刷</string>
+    <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string name="legal_terms_title">利用規約</string>
+    <string name="legal_licenses_title">オープンソースライセンス</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Pro機能</string>
+    <string name="pro_field_tool_badge">PRO ツール</string>
+    <string name="action_explore_pro">PackStride Proを見る</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · 実施中のトリップ</string>
+    <string name="widget_label_base">ベース</string>
+    <string name="widget_label_pack_total">パック合計</string>
+    <string name="widget_empty_progress">最初のトリップを作成</string>
+    <string name="widget_error_progress">タップしてリストを開く</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d 梱包済み (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">トリップにギアを追加</string>
+    <string name="trips_matrix_title">カテゴリ別重量マトリクス</string>
+    <string name="trips_clear_slice">選択解除</string>
+    <string name="trips_filtered_empty">条件に一致する項目がありません</string>
+    <string name="trips_show_all_items">すべて表示</string>
+    <string name="trips_delete_title">トリップを削除しますか？</string>
+    <string name="trips_delete_message">\"%1$s\" を削除しますか？マスターギアロッカーの装備は保持されます。</string>
+    <string name="share_markdown_subject">%1$s パッキングリスト</string>
+    <string name="share_markdown_chooser">Markdownを共有</string>
+    <string name="share_plain_subject">%1$s チェックリスト</string>
+    <string name="share_plain_chooser">リストを共有</string>
+    <string name="error_no_share_app">共有できるアプリが見つかりません。</string>
+    <string name="share_csv_chooser">LighterPack CSVを共有</string>
+    <string name="error_export_csv">LighterPack CSVを出力できませんでした。</string>
+    <string name="share_png_chooser">ギアグリッドPNGを共有</string>
+    <string name="error_export_png">PNGマニフェストを生成できませんでした。</string>
+    <string name="share_pdf_chooser">PDFトリップマニフェストを共有</string>
+    <string name="error_export_pdf">PDFマニフェストを生成できませんでした。</string>
+    <string name="cd_export_packing_list">パッキングリストを出力</string>
+    <string name="btn_plus_trip">+ トリップ</string>
+    <string name="cd_delete_trip">トリップを削除</string>
+    <string name="trips_under_target">目標より %1$s 軽い</string>
+    <string name="trips_over_target">目標より %1$s 超過</string>
+    <string name="metric_base_weight">ベース重量</string>
+    <string name="metric_pack_total">パック合計</string>
+    <string name="metric_skin_out">総重量</string>
+    <string name="cd_packed">梱包済み</string>
+    <string name="cd_decrease_qty">数量を減らす</string>
+    <string name="cd_increase_qty">数量を増やす</string>
+    <string name="cd_remove_from_trip">トリップから削除</string>
+    <string name="trips_empty_title">トリップがありません</string>
+    <string name="trips_empty_subtitle">ULプリセットから始めるか、カスタムリストを作成してください。</string>
+    <string name="trips_btn_create_custom">カスタムトリップを作成</string>
+    <string name="trips_template_items_format">%1$s (%2$d点)</string>
+    <string name="dialog_new_trip_title">新規パッキングトリップ</string>
+    <string name="error_trip_name_required">トリップ名を入力するかテンプレートを選択してください</string>
+    <string name="error_positive_target_weight">正の目標重量を入力するか空欄にしてください</string>
+    <string name="action_create_trip">トリップ作成</string>
+    <string name="trips_start_from_template">テンプレートから始める</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d点</string>
+    <string name="trips_or_create_custom">またはカスタムトリップを作成</string>
+    <string name="label_trip_name">トリップ名</string>
+    <string name="label_trip_subtitle">ルート・航空会社メモ（任意）</string>
+    <string name="label_target_base_weight">目標ベース重量 (%1$s)</string>
+    <string name="error_valid_item_name_weight">有効なアイテム名と0以上の重量を入力してください</string>
+    <string name="action_add_item">追加</string>
+    <string name="tab_from_locker">ロッカーから</string>
+    <string name="tab_quick_new">クイック作成</string>
+    <string name="label_search_master_gear">マスターギアを検索</string>
+    <string name="label_item_name">アイテム名</string>
+    <string name="label_weight_with_unit">重量 (%1$s)</string>
+    <string name="label_shared_group_gear">グループの共同装備</string>
+    <string name="dialog_export_title">%1$s を出力</string>
+    <string name="export_free_offline">無料オフライン出力</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">プレーンテキスト</string>
+    <string name="export_pro_unlocked">Proフィールド出力（解除済み）</string>
+    <string name="export_pro_locked">Pro出力（設定で有効化）</string>
+    <string name="export_share_csv">LighterPack CSVを共有</string>
+    <string name="export_share_png">ギアグリッドPNGを共有</string>
+    <string name="export_share_pdf">PDFマニフェストを共有</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">ギアを追加</string>
+    <string name="locker_this_item">このアイテム</string>
+    <string name="locker_delete_title">ギアを削除しますか？</string>
+    <string name="locker_delete_message">\"%1$s\" をマスターロッカーから削除しますか？</string>
+    <string name="locker_empty_title">ギアが見つかりません</string>
+    <string name="locker_empty_subtitle">フィルターを解除するか + ボタンでギアを追加してください。</string>
+    <string name="locker_reset_filters">フィルターをリセット</string>
+    <string name="locker_search_placeholder">%1$d個のギアを名前またはブランドで検索</string>
+    <string name="filter_favorites">お気に入り</string>
+    <string name="cd_toggle_favorite">お気に入り切替</string>
+    <string name="cd_edit_gear">ギアを編集</string>
+    <string name="cd_delete_gear">ギアを削除</string>
+    <string name="dialog_add_master_gear">マスターギア追加</string>
+    <string name="dialog_edit_gear">ギアを編集</string>
+    <string name="error_valid_gear_name_weight">有効なギア名と0以上の重量を入力してください</string>
+    <string name="label_gear_name">ギア名</string>
+    <string name="label_brand_optional">ブランド（任意）</string>
+    <string name="label_notes_specs">メモ・仕様</string>
+    <string name="label_pin_favorites">お気に入りに固定</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">選択したCSVファイルを読み込めませんでした。</string>
+    <string name="status_pro_unlocks_csv">PackStride ProでLighterPack CSVインポートが利用可能になります。</string>
+    <string name="status_select_trip_for_csv">共有CSVを取り込むには先にトリップを作成または選択してください。</string>
+    <string name="toolbox_no_active_trip">航空会社チェック、グループ配分、マニフェスト出力を使うには「トリップ」タブでトリップを作成・選択してください。</string>
+    <string name="error_select_active_trip">先にアクティブなトリップを選択してください。</string>
+    <string name="error_generate_png">ビジュアルギアグリッドPNGを生成できませんでした。</string>
+    <string name="error_generate_pdf">PDFマニフェストを生成できませんでした。</string>
+    <string name="toolbox_preview_title">トリッププレビュー (%1$s)</string>
+    <string name="toolbox_preview_body">現在のパック重量: %1$s · PackStride Proにアップグレードすると42社以上の航空会社判定、キットA/B比較、グループ分割、CSV/PNG/PDF出力が使えます。</string>
+    <string name="airline_search_label">42社以上の航空会社を検索 (IATAまたは地域)</string>
+    <string name="airline_unrestricted">制限なし</string>
+    <string name="airline_no_wt_cap">上限なし</string>
+    <string name="airline_headroom">余裕 %1$s</string>
+    <string name="airline_trim_to_clear">%1$s 削減が必要</string>
+    <string name="airline_pack_cap_format">現在: %1$s / 上限: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">削減候補の重いアイテム: %1$s</string>
+    <string name="airline_status_pass">合格 · 安全圏</string>
+    <string name="airline_status_near">上限間近</string>
+    <string name="airline_status_overweight">重量超過警告</string>
+    <string name="airline_status_no_cap">重量制限なし</string>
+    <string name="swap_btn_add_custom">+ カスタム交換を追加</string>
+    <string name="swap_summary_title">キットA vs キットB 軽量化シミュレーター</string>
+    <string name="swap_kit_a_base">キットA 基準</string>
+    <string name="swap_kit_b_sim">キットB 試算</string>
+    <string name="swap_net_shaved">削減合計</string>
+    <string name="swap_summary_stats">%1$d件の交換が有効 · ベース重量 %2$d%% 削減</string>
+    <string name="swap_saves_format">%1$s 削減</string>
+    <string name="dialog_new_swap_title">新規ギア交換ペア</string>
+    <string name="label_swap_label">交換ラベル</string>
+    <string name="label_kit_a_item">キットA アイテム</string>
+    <string name="label_kit_a_weight">キットA 重量 (%1$s)</string>
+    <string name="label_kit_b_item">キットB アイテム</string>
+    <string name="label_kit_b_weight">キットB 重量 (%1$s)</string>
+    <string name="error_fill_swap_fields">すべてのアイテム名と数値の重量を入力してください</string>
+    <string name="action_add_swap">交換を追加</string>
+    <string name="label_add_hiker">ハイカー・同行者を追加</string>
+    <string name="group_tap_to_mark">アイテムをタップして共有 / 個人を切替</string>
+    <string name="group_default_me">自分</string>
+    <string name="group_unassigned">未割当</string>
+    <string name="group_balance_title">グループ負荷バランス</string>
+    <string name="group_avg_unassigned">平均負荷: %1$s · 未割当の共有品: %2$s</string>
+    <string name="group_btn_auto_balance">共有装備を自動均等配分</string>
+    <string name="cd_remove_hiker">メンバーを削除</string>
+    <string name="group_personal_shared">個人: %1$s · 共有: %2$s</string>
+    <string name="group_chip_shared">共有</string>
+    <string name="group_chip_personal">個人</string>
+    <string name="csv_section_title">LighterPack CSV 入出力</string>
+    <string name="csv_btn_load_sample">サンプルCSV読込</string>
+    <string name="csv_btn_open_file">.csvファイルを開く</string>
+    <string name="csv_paste_label">LighterPack CSVをここに貼り付け</string>
+    <string name="csv_btn_import">現在のトリップにCSVを取り込む</string>
+    <string name="csv_manifests_title">印刷用ビジュアル出力 &amp; CSV</string>
+    <string name="csv_btn_export_csv">LighterPack CSVを出力</string>
+    <string name="csv_btn_export_png">ギアグリッドPNGを生成・共有</string>
+    <string name="csv_btn_export_pdf">PDFマニフェストを生成・共有</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">アカウント &amp; クラウドバックアップ</string>
+    <string name="settings_account_signed_out_body" formatted="false">任意でサインインすると、ギアロッカー、トリップ、単位設定を端末間で同期できます。アカウントなしでも100%オフラインで動作します。</string>
+    <string name="settings_btn_sign_in_create">サインインまたはアカウント作成</string>
+    <string name="settings_foss_title">完全オフライン FOSS版</string>
+    <string name="settings_foss_body">トラッカーなし、アカウント不要、インターネット権限ゼロ。下のJSON出力と復元でいつでもバックアップできます。</string>
+    <string name="settings_btn_sync_now">今すぐ同期</string>
+    <string name="settings_btn_pull_cloud">クラウドから取得</string>
+    <string name="settings_btn_log_out">ログアウト</string>
+    <string name="settings_sync_syncing">同期中…</string>
+    <string name="settings_sync_paused">同期一時停止</string>
+    <string name="settings_sync_last_format">最終同期: %1$s</string>
+    <string name="settings_sync_ready">同期の準備完了</string>
+    <string name="settings_sub_pro_body">航空会社チェッカー、キットA/B比較、グループ分割、CSV/PNG/PDF出力がすべて解除されています。</string>
+    <string name="settings_sub_free_body">42社以上の手荷物制限、キットA/B比較、グループ分割、印刷用マニフェストを利用するにはアップグレードしてください。</string>
+    <string name="settings_btn_manage_plan">プランと料金を管理</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride 無料版</string>
+    <string name="settings_prefs_title">アプリ設定</string>
+    <string name="settings_primary_unit_label">メインの重量単位</string>
+    <string name="settings_secondary_unit_label">比較用のサブ単位</string>
+    <string name="settings_target_weight_label">デフォルトの目標ベース重量</string>
+    <string name="settings_theme_physics_label">テーマ &amp; 触覚フィードバック</string>
+    <string name="settings_dynamic_color_title">Material You ダイナミックカラー</string>
+    <string name="settings_dynamic_color_subtitle">地形図アルパインカラーを保つため初期設定ではオフ</string>
+    <string name="settings_haptics_title">チェック時の触覚フィードバック</string>
+    <string name="settings_haptics_subtitle">梱包チェックやキット切替時に軽い振動を鳴らします</string>
+    <string name="settings_data_privacy_title">データ &amp; プライバシー</string>
+    <string name="settings_btn_export_json">JSON出力</string>
+    <string name="settings_btn_restore_json">JSON復元</string>
+    <string name="settings_btn_clear_cache">出力キャッシュを削除</string>
+    <string name="settings_about_title">PackStrideについて</string>
+    <string name="settings_btn_rate_app">アプリを評価</string>
+    <string name="settings_btn_share_app">アプリを共有</string>
+    <string name="settings_btn_send_feedback">フィードバック送信</string>
+    <string name="settings_btn_licenses">ライセンス</string>
+    <string name="settings_version_format">バージョン %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">開発者 &amp; プレビューオプション</string>
+    <string name="cd_collapse">折りたたむ</string>
+    <string name="cd_expand">展開</string>
+    <string name="settings_pro_preview_active">Proプレビュー有効</string>
+    <string name="settings_free_tier_active">無料プラン有効</string>
+    <string name="settings_pro_preview_subtitle">Play課金有効化前にローカルでProツールを試せます。</string>
+    <string name="settings_channel_entitlement_format">チャネル: %1$s · 権限: %2$s</string>
+    <string name="dialog_logout_title">クラウド同期からログアウトしますか？</string>
+    <string name="dialog_logout_body">トリップ、ギアロッカー、設定はこの端末に安全に保存されたままです。再度サインインするまでクラウド同期は停止します。</string>
+    <string name="dialog_delete_account_title">クラウドアカウントを削除しますか？</string>
+    <string name="dialog_delete_account_body">PackStrideクラウドアカウントと同期済みバックアップを永久に削除します。端末内のローカルデータはそのまま残ります。</string>
+    <string name="action_keep_account">アカウントを残す</string>
+    <string name="dialog_clear_cache_title">出力キャッシュを削除しますか？</string>
+    <string name="dialog_clear_cache_body">一時的なPNG、PDF、CSV、JSON共有ファイルを削除します。トリップやロッカーのデータには影響しません。</string>
+    <string name="action_clear_cache">キャッシュ削除</string>
+    <string name="dialog_confirm_delete_title">永久削除の確認</string>
+    <string name="dialog_confirm_delete_body">クラウドアカウントと同期バックアップを完全に削除するには、下に DELETE と入力してください。</string>
+    <string name="label_type_delete">DELETE と入力</string>
+    <string name="action_delete_permanently">完全に削除</string>
+    <string name="dialog_reauth_title">削除のための本人確認</string>
+    <string name="dialog_reauth_your_account">あなたのアカウント</string>
+    <string name="dialog_reauth_body">安全のため、%1$s を削除する前にサインインを確認してください。</string>
+    <string name="label_current_password">現在のパスワード</string>
+    <string name="action_verify_google">Googleで確認</string>
+    <string name="action_verify_delete">確認して削除</string>
+    <string name="dialog_restore_json_title">JSONバックアップを復元</string>
+    <string name="btn_pick_json_file">.jsonバックアップを選択</string>
+    <string name="label_paste_json">またはPackStride JSONを貼り付け</string>
+    <string name="legal_privacy_offline_title">オフラインファースト保証</string>
+    <string name="legal_privacy_offline_body">PackStrideはギアロッカー、トリップ、チェックリスト、設定を端末内にのみ保存します。広告、行動追跡、外部解析SDKは一切ありません。</string>
+    <string name="legal_privacy_cloud_title">任意のクラウド同期 (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">FOSS版にはインターネット権限もGoogle Play Servicesコードも含まれません。バックアップは手動のJSON出力時のみ行われます。</string>
+    <string name="legal_privacy_cloud_play" formatted="false">アカウント作成やGoogleサインインは完全に任意です。「今すぐ同期」を押すと、JSONスナップショットと単位設定があなたのID専用に隔離されたデータベースへ保存されます。設定 -&gt; アカウントからいつでも削除できます。</string>
+    <string name="legal_terms_using_title">PackStrideのご利用</string>
+    <string name="legal_terms_using_body">PackStrideはApache 2.0ライセンスに基づく装備計画・重量計算ツールとして提供されます。すべてのリストと出力物の権利はユーザーに帰属します。</string>
+    <string name="legal_terms_airline_title">重量と航空会社に関する注意</string>
+    <string name="legal_terms_airline_body">機内持込・受託手荷物の規定は運賃や路線により頻繁に変わります。出発前に必ず航空会社公式の許容量をご確認ください。</string>
+    <string name="legal_terms_pro_title">Pro機能とサブスクリプション</string>
+    <string name="legal_terms_pro_body">基本的なオフライン計画機能は無料のままです。PackStride Proプランは課金有効時にGoogle Play定期購入で管理されます。</string>
+    <string name="legal_licenses_intro">PackStrideはApache License Version 2.0の下で公開されているオープンソースソフトウェアです。</string>
+    <string name="legal_licenses_play_list">主要ライブラリ:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">主要ライブラリ:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• FOSSビルドにプロプライエタリまたはテレメトリライブラリは一切含まれません</string>
+    <string name="error_read_backup_file">選択したバックアップファイルを読み込めませんでした。</string>
+    <string name="share_backup_chooser">PackStrideバックアップを出力</string>
+    <string name="error_export_backup_file">バックアップファイルを出力できませんでした。</string>
+    <string name="status_cleared_export_cache">%1$d個のキャッシュ済み出力ファイルを削除しました。</string>
+    <string name="status_rate_app_fallback">Google PlayまたはF-DroidでPackStrideを評価してください！</string>
+    <string name="share_app_text">PackStrideで登山装備や機内持込バッグの重量をオフラインで最適化しよう: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">PackStrideを共有</string>
+    <string name="error_no_share_handler">この端末に共有ハンドラが見つかりません。</string>
+    <string name="feedback_email_subject">PackStride v%1$s フィードバック</string>
+    <string name="status_feedback_fallback">support@appfactory.io までメールするかGitHubでIssueを作成してください。</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">サブスクリプション &amp; プラン</string>
+    <string name="sub_choose_plan">プランを選択</string>
+    <string name="sub_btn_return_free">無料プランに戻す</string>
+    <string name="sub_btn_unlock_plan">%1$s を解除</string>
+    <string name="sub_btn_restore">購入を復元</string>
+    <string name="sub_btn_manage_play">Playで管理</string>
+    <string name="sub_play_manage_fallback">管理するには Google Play ストア -&gt; 定期購入を開いてください。</string>
+    <string name="sub_status_switched_free">PackStride無料プランに切り替えました。</string>
+    <string name="sub_status_unlocked_live">%1$s を解除しました。</string>
+    <string name="sub_status_unlocked_preview">プレビューモードでPackStride Proを解除しました（%1$s）。</string>
+    <string name="sub_hero_pro_body">すべてのツールが解除済み：42社以上の航空会社制限、キットA/B軽量化比較、グループ分割、LighterPack CSV、PNG/PDFマニフェスト。</string>
+    <string name="sub_hero_free_body">チェックリスト、ギアロッカー、重量マトリクス、Markdown出力は永久に無料です。高度な遠征・航空会社機能にはProへアップグレードしてください。</string>
+    <string name="sub_preview_pricing_note">Play Store課金展開中のためプレビュー価格を表示しています。Pro機能はいつでも試用可能です。</string>
+    <string name="sub_badge_active">有効</string>
+    <string name="sub_free_forever_title">永久無料で利用可能</string>
+    <string name="sub_free_feature_1">無制限のトリップ、チェックリスト＆マスターギアロッカー</string>
+    <string name="sub_free_feature_2">カテゴリ重量マトリクス（ベース・着用・消耗品・総重量）</string>
+    <string name="sub_free_feature_3">3種のスターターテンプレート＆Markdown／テキスト出力</string>
+    <string name="sub_free_feature_4">Glanceホームウィジェット、アプリショートカット＆JSONバックアップ</string>
+    <string name="sub_pro_unlocked_title">PackStride Proで解除される機能</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">トレイルヘッド同期</string>
+    <string name="auth_topbar_offline">オフライン版</string>
+    <string name="auth_btn_continue_offline">アカウントなしでオフライン続行</string>
+    <string name="auth_preview_mode_pill">ローカルプレビューモード：ネットワーク同期なしで端末上のみで安全にサインインを実行します。</string>
+    <string name="auth_or_with_email">またはメールで</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">ギアロッカーとトリップを保護</string>
+    <string name="auth_banner_title_offline" formatted="false">100%オフライン・フィールド版</string>
+    <string name="auth_banner_body_cloud" formatted="false">任意のクラウド同期により、装備重量・リスト・設定を端末間で安全に保てます。PackStrideは常にオフライン優先です。</string>
+    <string name="auth_banner_body_offline">ギアロッカー、チェックリスト、JSONバックアップはこの端末内のみに保存され、トラッカーやアカウントは不要です。</string>
+    <string name="auth_foss_no_account">アカウント不要</string>
+    <string name="auth_foss_body">このオープンソース版は完全にオフラインで動作します。端末間のデータ移行には設定のJSON出力・復元をご利用ください。</string>
+    <string name="auth_btn_return_settings">設定に戻る</string>
+    <string name="auth_mode_sign_in">サインイン</string>
+    <string name="auth_mode_create_account">アカウント作成</string>
+    <string name="auth_btn_google">Googleで続行</string>
+    <string name="auth_label_trail_name">トレイル名（任意）</string>
+    <string name="auth_label_email">メールアドレス</string>
+    <string name="auth_btn_sign_in_email">メールでサインイン</string>
+    <string name="auth_btn_create_account">PackStrideアカウントを作成</string>
+    <string name="auth_label_password">パスワード</string>
+    <string name="auth_cd_hide_password">パスワードを隠す</string>
+    <string name="auth_cd_show_password">パスワードを表示</string>
+    <string name="auth_label_confirm_password">パスワード確認</string>
+    <string name="auth_btn_forgot_password">パスワードをお忘れですか？</string>
+    <string name="auth_reset_dialog_title">パスワードをリセット</string>
+    <string name="auth_reset_dialog_body">PackStrideアカウントのメールアドレスを入力すると、リセット用リンクを送信します。</string>
+    <string name="auth_btn_send_reset">リセットリンク送信</string>
+</resources>

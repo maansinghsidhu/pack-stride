@@ -60,12 +60,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.packstride.R
 import io.appfactory.packstride.data.catalog.StarterCatalog
 import io.appfactory.packstride.data.export.TripManifestRenderer
 import io.appfactory.packstride.domain.engine.LighterPackCsvCodec
@@ -116,7 +118,7 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.testTag("btn_add_from_locker"),
-                ) { Icon(Icons.Default.Add, contentDescription = "Add gear to trip") }
+                ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_gear_to_trip)) }
             }
         },
     ) { innerPadding ->
@@ -206,7 +208,7 @@ private fun TripsContentList(
                     FilterChip(
                         selected = state.selectedFilter == filter,
                         onClick = { onAction(TripsAction.SelectFilter(filter)) },
-                        label = { Text(filter.label) },
+                        label = { Text(stringResource(filter.labelRes)) },
                         modifier = Modifier.testTag("filter_chip_${filter.name}"),
                     )
                 }
@@ -255,10 +257,10 @@ private fun CategoryChartCard(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Category Weight Matrix", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.trips_matrix_title), style = MaterialTheme.typography.titleSmall)
                 if (state.selectedCategory != null) {
                     Text(
-                        text = "Clear slice",
+                        text = stringResource(R.string.trips_clear_slice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clickable { onSelectCategory(null) },
@@ -283,9 +285,9 @@ private fun FilteredEmptyCard(onReset: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No items match current filter", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.trips_filtered_empty), style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(6.dp))
-            OutlinedButton(onClick = onReset) { Text("Show All Items") }
+            OutlinedButton(onClick = onReset) { Text(stringResource(R.string.trips_show_all_items)) }
         }
     }
 }
@@ -339,14 +341,24 @@ private fun TripsDialogHost(
             onDismiss = onDismissExport,
             onShareMarkdown = {
                 runCatching {
-                    TripManifestRenderer.shareText(context, md, "${trip.name} Pack List", "Share Markdown")
-                }.onFailure { onExportError("No share app found.") }
+                    TripManifestRenderer.shareText(
+                        context,
+                        md,
+                        context.getString(R.string.share_markdown_subject, trip.name),
+                        context.getString(R.string.share_markdown_chooser),
+                    )
+                }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
             },
             onSharePlainText = {
                 val plain = viewModel.buildExportPlainText().orEmpty()
                 runCatching {
-                    TripManifestRenderer.shareText(context, plain, "${trip.name} Checklist", "Share Checklist")
-                }.onFailure { onExportError("No share app found.") }
+                    TripManifestRenderer.shareText(
+                        context,
+                        plain,
+                        context.getString(R.string.share_plain_subject, trip.name),
+                        context.getString(R.string.share_plain_chooser),
+                    )
+                }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
             },
             onExportLighterPackCsv = { shareCsvArtifact(context, scope, state, onExportError) },
             onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state, onExportError) },
@@ -356,15 +368,15 @@ private fun TripsDialogHost(
     if (showDeleteConfirm && state.activeTrip != null) {
         AlertDialog(
             onDismissRequest = onDismissDelete,
-            title = { Text("Delete Trip?") },
-            text = { Text("Delete \"${state.activeTrip.name}\"? Your Master Gear Locker items remain safe.") },
+            title = { Text(stringResource(R.string.trips_delete_title)) },
+            text = { Text(stringResource(R.string.trips_delete_message, state.activeTrip.name)) },
             confirmButton = {
                 Button(onClick = {
                     viewModel.onAction(TripsAction.DeleteActiveTrip)
                     onDismissDelete()
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = onDismissDelete) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = onDismissDelete) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -377,8 +389,8 @@ private fun shareCsvArtifact(context: Context, scope: CoroutineScope, state: Tri
                 withContext(Dispatchers.IO) {
                     TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
                 }
-            TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
-        }.onFailure { onError("Unable to export LighterPack CSV.") }
+            TripManifestRenderer.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_chooser))
+        }.onFailure { onError(context.getString(R.string.error_export_csv)) }
     }
 }
 
@@ -396,8 +408,8 @@ private fun shareVisualPngArtifact(
                 withContext(Dispatchers.IO) {
                     TripManifestRenderer.renderVisualGridPng(context, model, state.summary.categorySlices)
                 }
-            TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
-        }.onFailure { onError("Unable to generate PNG manifest.") }
+            TripManifestRenderer.shareFile(context, file, "image/png", context.getString(R.string.share_png_chooser))
+        }.onFailure { onError(context.getString(R.string.error_export_png)) }
     }
 }
 
@@ -411,8 +423,13 @@ private fun sharePdfArtifact(
     scope.launch {
         runCatching {
             val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
-            TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
-        }.onFailure { onError("Unable to generate PDF manifest.") }
+            TripManifestRenderer.shareFile(
+                context,
+                file,
+                "application/pdf",
+                context.getString(R.string.share_pdf_chooser),
+            )
+        }.onFailure { onError(context.getString(R.string.error_export_pdf)) }
     }
 }
 
@@ -443,10 +460,10 @@ private fun TripSelectorBar(
             }
         }
         IconButton(onClick = onExport, modifier = Modifier.size(48.dp).testTag("btn_export_trip")) {
-            Icon(Icons.Default.IosShare, contentDescription = "Export packing list")
+            Icon(Icons.Default.IosShare, contentDescription = stringResource(R.string.cd_export_packing_list))
         }
         OutlinedButton(onClick = onNewTrip, modifier = Modifier.testTag("btn_new_trip")) {
-            Text("+ Trip", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.btn_plus_trip), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -482,7 +499,7 @@ private fun TripHeroInstrumentation(trip: Trip, state: TripsUiState, unit: Weigh
                     IconButton(onClick = onDeleteTrip, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "Delete trip",
+                            contentDescription = stringResource(R.string.cd_delete_trip),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -497,9 +514,9 @@ private fun TripHeroInstrumentation(trip: Trip, state: TripsUiState, unit: Weigh
 private fun TargetDeltaBadge(delta: Double, unit: WeightUnit) {
     val label =
         if (delta <= 0.0) {
-            "Under target by ${WeightUnitConverter.format(-delta, unit)}"
+            stringResource(R.string.trips_under_target, WeightUnitConverter.format(-delta, unit))
         } else {
-            "Over target by ${WeightUnitConverter.format(delta, unit)}"
+            stringResource(R.string.trips_over_target, WeightUnitConverter.format(delta, unit))
         }
     Spacer(modifier = Modifier.height(6.dp))
     Surface(
@@ -531,19 +548,19 @@ private fun TargetDeltaBadge(delta: Double, unit: WeightUnit) {
 private fun HeroMetricStrip(summary: io.appfactory.packstride.domain.model.PackWeightSummary, unit: WeightUnit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MetricCell(
-            label = "BASE WEIGHT",
+            label = stringResource(R.string.metric_base_weight),
             value = WeightUnitConverter.format(summary.baseWeightGrams, unit),
             accent = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
         MetricCell(
-            label = "PACK TOTAL",
+            label = stringResource(R.string.metric_pack_total),
             value = WeightUnitConverter.format(summary.totalPackWeightGrams, unit),
             accent = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.weight(1f),
         )
         MetricCell(
-            label = "SKIN-OUT",
+            label = stringResource(R.string.metric_skin_out),
             value = WeightUnitConverter.format(summary.skinOutWeightGrams, unit),
             accent = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
@@ -618,7 +635,9 @@ private fun TripChecklistRow(
                 ) {
                     Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(categoryColor(item.category)))
                     Text(
-                        text = "${item.category.shortName} · ${item.classification.label}",
+                        text = "${stringResource(item.category.shortNameRes)} · ${
+                            stringResource(item.classification.labelRes)
+                        }",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -664,7 +683,7 @@ private fun PackCheckButton(itemId: Long, isPacked: Boolean, onClick: () -> Unit
             if (isPacked) {
                 Icon(
                     Icons.Default.Check,
-                    contentDescription = "Packed",
+                    contentDescription = stringResource(R.string.cd_packed),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(16.dp),
                 )
@@ -687,7 +706,11 @@ private fun QuantityStepper(
             enabled = quantity > 1,
             modifier = Modifier.size(48.dp).testTag("qty_minus_$itemId"),
         ) {
-            Icon(Icons.Default.Remove, contentDescription = "Decrease quantity", modifier = Modifier.size(18.dp))
+            Icon(
+                Icons.Default.Remove,
+                contentDescription = stringResource(R.string.cd_decrease_qty),
+                modifier = Modifier.size(18.dp),
+            )
         }
         Text(
             text = "$quantity",
@@ -697,12 +720,16 @@ private fun QuantityStepper(
             modifier = Modifier.widthIn(min = 24.dp),
         )
         IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp).testTag("qty_plus_$itemId")) {
-            Icon(Icons.Default.Add, contentDescription = "Increase quantity", modifier = Modifier.size(18.dp))
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.cd_increase_qty),
+                modifier = Modifier.size(18.dp),
+            )
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
             Icon(
                 Icons.Default.Delete,
-                contentDescription = "Remove from trip",
+                contentDescription = stringResource(R.string.cd_remove_from_trip),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
@@ -721,21 +748,24 @@ private fun EmptyTripsState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("No Active Trips", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.trips_empty_title), style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            "Start with a tuned ultralight preset or create a custom packing list.",
+            stringResource(R.string.trips_empty_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onCreateNew, modifier = Modifier.testTag("btn_new_trip")) { Text("Create Custom Trip") }
+        Button(onClick = onCreateNew, modifier = Modifier.testTag("btn_new_trip")) {
+            Text(stringResource(R.string.trips_btn_create_custom))
+        }
         Spacer(modifier = Modifier.height(12.dp))
         StarterCatalog.TEMPLATES.forEach { template ->
+            val templateTitle = template.nameRes?.let { stringResource(it) } ?: template.name
             OutlinedButton(
                 onClick = { onUseTemplate(template) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            ) { Text("${template.name} (${template.items.size} items)") }
+            ) { Text(stringResource(R.string.trips_template_items_format, templateTitle, template.items.size)) }
         }
     }
 }

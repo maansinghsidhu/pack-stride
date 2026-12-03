@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">باك سترايد</string>
+    <string name="widget_description">تقدّم تجهيز الرحلة النشطة، الوزن الأساسي، وإجمالي وزن الحقيبة.</string>
+    <string name="shortcut_new_trip_short">رحلة جديدة</string>
+    <string name="shortcut_new_trip_long">إنشاء قائمة رحلة جديدة</string>
+    <string name="shortcut_quick_add_short">إضافة عتاد</string>
+    <string name="shortcut_quick_add_long">إضافة سريعة إلى مخزن العتاد</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">الرحلات</string>
+    <string name="nav_locker">المخزن</string>
+    <string name="nav_toolbox">الأدوات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">مجاني</string>
+    <string name="status_signed_in_cloud_backup">تم تسجيل الدخول للنسخ السحابي.</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">لغة النظام الافتراضية</string>
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_change">تغيير</string>
+    <string name="settings_language_dialog_title">اختر لغة التطبيق</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_done">تم</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_restore">استعادة</string>
+    <string name="action_back">رجوع</string>
+    <string name="common_none">لا يوجد</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">غرام</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">أونصة</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">رطل</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">كيلوغرام</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">أساسي</string>
+    <string name="class_worn">مرتدى</string>
+    <string name="class_consumable">مستهلك</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">المأوى والمظلات</string>
+    <string name="cat_shelter_short">مأوى</string>
+    <string name="cat_sleep_name">نظام النوم</string>
+    <string name="cat_sleep_short">نوم</string>
+    <string name="cat_packs_name">الحقائب والجيوب</string>
+    <string name="cat_packs_short">حقائب</string>
+    <string name="cat_cooking_name">الطبخ والماء</string>
+    <string name="cat_cooking_short">طبخ</string>
+    <string name="cat_clothing_name">الملابس والطبقات</string>
+    <string name="cat_clothing_short">ملابس</string>
+    <string name="cat_electronics_name">التقنية والطاقة</string>
+    <string name="cat_electronics_short">تقنية</string>
+    <string name="cat_hygiene_name">النظافة والإسعافات</string>
+    <string name="cat_hygiene_short">نظافة</string>
+    <string name="cat_safety_name">الملاحة والسلامة</string>
+    <string name="cat_safety_short">سلامة</string>
+    <string name="cat_misc_name">متنوعة وأساسية</string>
+    <string name="cat_misc_short">متنوعة</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">نهاري</string>
+    <string name="theme_dark">ليلي جبلي</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">مدقق وزن حقيبة المقصورة والشحن</string>
+    <string name="pro_airline_subtitle">تنبيهات فورية لحدود kg/lb عبر أكثر من 42 شركة طيران عالمية</string>
+    <string name="pro_swaps_title">محاكي تخفيف الوزن (عدة A مقابل B)</string>
+    <string name="pro_swaps_subtitle">قارن ترقيات العتاد الخفيف واحسب الغرامات والأونصات الموفّرة</string>
+    <string name="pro_group_title">توزيع عتاد المجموعة</string>
+    <string name="pro_group_subtitle">وزّع ووازن الخيام والمواقد وحقائب الإسعاف بين الرحّالة</string>
+    <string name="pro_csv_title">استيراد وتصدير CSV لـ LighterPack</string>
+    <string name="pro_csv_subtitle">ملفات CSV وفق معيار RFC 4180 متوافقة مع قوائم LighterPack</string>
+    <string name="pro_manifest_title">بيان رحلة مرئي PNG و PDF</string>
+    <string name="pro_manifest_subtitle">أنشئ قوائم قابلة للطباعة وشبكات عتاد مرئية دون إنترنت</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">حقيبة المقصورة</string>
+    <string name="bag_mode_personal_item">غرض شخصي</string>
+    <string name="bag_mode_checked">حقيبة مشحونة</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">مسير مبيت 3 فصول</string>
+    <string name="template_overnight_subtitle">عدة جبلية فائقة الخفة دون 4 كغ</string>
+    <string name="template_weekend_name">حقيبة مقصورة لعطلة نهاية الأسبوع</string>
+    <string name="template_weekend_subtitle">متوافقة مع حد المقصورة العالمي 7 كغ</string>
+    <string name="template_nomad_name">عدة التقنية للرحّال الرقمي</string>
+    <string name="template_nomad_subtitle">العمل عن بُعد + حد مقصورة أوروبا 8 كغ</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">بطاقة المسار الشهرية</string>
+    <string name="plan_monthly_period">/ شهر</string>
+    <string name="plan_monthly_desc">وصول شهري مرن لجميع أدوات Pro الميدانية.</string>
+    <string name="plan_yearly_title">الاشتراك السنوي للمسير</string>
+    <string name="plan_yearly_period">/ سنة</string>
+    <string name="plan_yearly_badge" formatted="false">وفّر 44%</string>
+    <string name="plan_yearly_desc">سنة كاملة من مدقق الطيران ومحاكي التبديل وتوزيع المجموعة والتصدير.</string>
+    <string name="plan_lifetime_title">المعسكر الأساسي مدى الحياة</string>
+    <string name="plan_lifetime_period">دفعة واحدة</string>
+    <string name="plan_lifetime_badge">أفضل قيمة</string>
+    <string name="plan_lifetime_desc">امتلك PackStride Pro للأبد مع كل الأدوات المستقبلية دون إنترنت.</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">الكل</string>
+    <string name="filter_to_pack">للتجهيز</string>
+    <string name="toolbox_tab_airline">الطيران</string>
+    <string name="toolbox_tab_swaps">تخفيف الوزن</string>
+    <string name="toolbox_tab_group">توزيع المجموعة</string>
+    <string name="toolbox_tab_csv">CSV وطباعة</string>
+    <string name="legal_privacy_title">سياسة الخصوصية</string>
+    <string name="legal_terms_title">شروط الخدمة</string>
+    <string name="legal_licenses_title">تراخيص المصادر المفتوحة</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">ميزة Pro</string>
+    <string name="pro_field_tool_badge">أداة PRO ميدانية</string>
+    <string name="action_explore_pro">استكشف PackStride Pro</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · الرحلة النشطة</string>
+    <string name="widget_label_base">الأساسي</string>
+    <string name="widget_label_pack_total">إجمالي الحقيبة</string>
+    <string name="widget_empty_progress">أنشئ رحلتك الأولى</string>
+    <string name="widget_error_progress">انقر لفتح القائمة</string>
+    <string name="widget_packed_progress_format">تم تجهيز %1$d/%2$d (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">إضافة عتاد للرحلة</string>
+    <string name="trips_matrix_title">مصفوفة الأوزان حسب الفئة</string>
+    <string name="trips_clear_slice">مسح التصفية</string>
+    <string name="trips_filtered_empty">لا توجد عناصر تطابق التصفية</string>
+    <string name="trips_show_all_items">عرض الكل</string>
+    <string name="trips_delete_title">حذف الرحلة؟</string>
+    <string name="trips_delete_message">هل تريد حذف \"%1$s\"؟ ستبقى عناصر مخزن العتاد الرئيسي آمنة.</string>
+    <string name="share_markdown_subject">قائمة عتاد %1$s</string>
+    <string name="share_markdown_chooser">مشاركة Markdown</string>
+    <string name="share_plain_subject">قائمة تحقق %1$s</string>
+    <string name="share_plain_chooser">مشاركة القائمة</string>
+    <string name="error_no_share_app">لم يتم العثور على تطبيق للمشاركة.</string>
+    <string name="share_csv_chooser">مشاركة ملف CSV LighterPack</string>
+    <string name="error_export_csv">تعذر تصدير ملف CSV لـ LighterPack.</string>
+    <string name="share_png_chooser">مشاركة شبكة العتاد PNG</string>
+    <string name="error_export_png">تعذر إنشاء بيان PNG.</string>
+    <string name="share_pdf_chooser">مشاركة بيان الرحلة PDF</string>
+    <string name="error_export_pdf">تعذر إنشاء بيان PDF.</string>
+    <string name="cd_export_packing_list">تصدير قائمة التعبئة</string>
+    <string name="btn_plus_trip">+ رحلة</string>
+    <string name="cd_delete_trip">حذف الرحلة</string>
+    <string name="trips_under_target">أقل من الهدف بـ %1$s</string>
+    <string name="trips_over_target">أعلى من الهدف بـ %1$s</string>
+    <string name="metric_base_weight">الوزن الأساسي</string>
+    <string name="metric_pack_total">إجمالي الحقيبة</string>
+    <string name="metric_skin_out">الوزن الكلي</string>
+    <string name="cd_packed">مُجهّز</string>
+    <string name="cd_decrease_qty">إنقاص الكمية</string>
+    <string name="cd_increase_qty">زيادة الكمية</string>
+    <string name="cd_remove_from_trip">إزالة من الرحلة</string>
+    <string name="trips_empty_title">لا توجد رحلات نشطة</string>
+    <string name="trips_empty_subtitle">ابدأ بقالب خفيف مضبوط أو أنشئ قائمة تعبئة مخصصة.</string>
+    <string name="trips_btn_create_custom">إنشاء رحلة مخصصة</string>
+    <string name="trips_template_items_format">%1$s (%2$d عنصر)</string>
+    <string name="dialog_new_trip_title">رحلة تعبئة جديدة</string>
+    <string name="error_trip_name_required">أدخل اسم الرحلة أو اختر قالباً أعلاه</string>
+    <string name="error_positive_target_weight">أدخل وزناً مستهدفاً موجباً أو اتركه فارغاً</string>
+    <string name="action_create_trip">إنشاء رحلة</string>
+    <string name="trips_start_from_template">ابدأ من قالب جاهز</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d عنصر</string>
+    <string name="trips_or_create_custom">أو أنشئ رحلة مخصصة</string>
+    <string name="label_trip_name">اسم الرحلة</string>
+    <string name="label_trip_subtitle">ملاحظة المسار / الطيران (اختياري)</string>
+    <string name="label_target_base_weight">الوزن الأساسي المستهدف (%1$s)</string>
+    <string name="error_valid_item_name_weight">أدخل اسماً صالحاً ووزناً غير سالب</string>
+    <string name="action_add_item">إضافة عنصر</string>
+    <string name="tab_from_locker">من المخزن</string>
+    <string name="tab_quick_new">إضافة سريعة</string>
+    <string name="label_search_master_gear">ابحث في المخزن الرئيسي</string>
+    <string name="label_item_name">اسم العنصر</string>
+    <string name="label_weight_with_unit">الوزن (%1$s)</string>
+    <string name="label_shared_group_gear">عتاد جماعي مشترك</string>
+    <string name="dialog_export_title">تصدير %1$s</string>
+    <string name="export_free_offline">تصدير مجاني دون إنترنت</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">نص عادي</string>
+    <string name="export_pro_unlocked">تصدير Pro (مفتوح)</string>
+    <string name="export_pro_locked">تصدير Pro (فعّله من الإعدادات)</string>
+    <string name="export_share_csv">مشاركة LighterPack CSV</string>
+    <string name="export_share_png">مشاركة شبكة العتاد PNG</string>
+    <string name="export_share_pdf">مشاركة بيان الرحلة PDF</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">إضافة قطعة عتاد</string>
+    <string name="locker_this_item">هذا العنصر</string>
+    <string name="locker_delete_title">حذف قطعة العتاد؟</string>
+    <string name="locker_delete_message">هل تريد إزالة \"%1$s\" من مخزن العتاد الرئيسي؟</string>
+    <string name="locker_empty_title">لم يتم العثور على عتاد</string>
+    <string name="locker_empty_subtitle">جرّب مسح المرشحات أو أضف عتاداً جديداً بزر +.</string>
+    <string name="locker_reset_filters">إعادة تعيين المرشحات</string>
+    <string name="locker_search_placeholder">ابحث في %1$d عنصر بالاسم أو العلامة التجارية</string>
+    <string name="filter_favorites">المفضلة</string>
+    <string name="cd_toggle_favorite">تبديل المفضلة</string>
+    <string name="cd_edit_gear">تعديل العتاد</string>
+    <string name="cd_delete_gear">حذف العتاد</string>
+    <string name="dialog_add_master_gear">إضافة للمخزن الرئيسي</string>
+    <string name="dialog_edit_gear">تعديل العتاد</string>
+    <string name="error_valid_gear_name_weight">أدخل اسم عتاد صالحاً ووزناً غير سالب</string>
+    <string name="label_gear_name">اسم العتاد</string>
+    <string name="label_brand_optional">العلامة التجارية (اختياري)</string>
+    <string name="label_notes_specs">ملاحظات / مواصفات</string>
+    <string name="label_pin_favorites">تثبيت في المفضلة</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">تعذرت قراءة ملف CSV المحدد.</string>
+    <string name="status_pro_unlocks_csv">يفتح PackStride Pro استيراد CSV من LighterPack.</string>
+    <string name="status_select_trip_for_csv">أنشئ رحلة أو اخترها أولاً لاستيراد CSV.</string>
+    <string name="toolbox_no_active_trip">أنشئ رحلة أو اخترها في تبويب الرحلات للتحقق من شركات الطيران أو موازنة المجموعة أو تصدير البيانات.</string>
+    <string name="error_select_active_trip">اختر رحلة نشطة أولاً.</string>
+    <string name="error_generate_png">تعذر إنشاء صورة شبكة العتاد PNG.</string>
+    <string name="error_generate_pdf">تعذر إنشاء بيان الرحلة PDF.</string>
+    <string name="toolbox_preview_title">معاينة الرحلة (%1$s)</string>
+    <string name="toolbox_preview_body">الوزن الحالي للحقيبة: %1$s · قم بالترقية إلى PackStride Pro لفتح 42+ شركة طيران، محاكي تخفيف الوزن، توزيع المجموعة وتصدير CSV/PNG/PDF.</string>
+    <string name="airline_search_label">ابحث في 42+ شركة طيران (IATA أو المنطقة)</string>
+    <string name="airline_unrestricted">غير مقيد</string>
+    <string name="airline_no_wt_cap">بلا حد وزن</string>
+    <string name="airline_headroom">هامش %1$s</string>
+    <string name="airline_trim_to_clear">خفّف %1$s لتجاوز الحد</string>
+    <string name="airline_pack_cap_format">الحقيبة: %1$s / الحد: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">أثقل العناصر للتخفيف: %1$s</string>
+    <string name="airline_status_pass">مقبول · هامش آمن</string>
+    <string name="airline_status_near">قريب من الحد</string>
+    <string name="airline_status_overweight">تجاوز الوزن</string>
+    <string name="airline_status_no_cap">لا يوجد حد وزن معلن</string>
+    <string name="swap_btn_add_custom">+ إضافة تبديل عتاد مخصص</string>
+    <string name="swap_summary_title">محاكي تخفيف الوزن (عدة A مقابل B)</string>
+    <string name="swap_kit_a_base">أساس عدة A</string>
+    <string name="swap_kit_b_sim">تقدير عدة B</string>
+    <string name="swap_net_shaved">صافي التوفير</string>
+    <string name="swap_summary_stats">%1$d تبديل نشط · تقليل %2$d%% من الوزن الأساسي</string>
+    <string name="swap_saves_format">يوفّر %1$s</string>
+    <string name="dialog_new_swap_title">زوج تبديل عتاد جديد</string>
+    <string name="label_swap_label">تسمية التبديل</string>
+    <string name="label_kit_a_item">عنصر العدة A</string>
+    <string name="label_kit_a_weight">وزن العدة A (%1$s)</string>
+    <string name="label_kit_b_item">عنصر العدة B</string>
+    <string name="label_kit_b_weight">وزن العدة B (%1$s)</string>
+    <string name="error_fill_swap_fields">املأ جميع أسماء العناصر والأوزان الرقمية</string>
+    <string name="action_add_swap">إضافة تبديل</string>
+    <string name="label_add_hiker">إضافة رحّال / مسافر</string>
+    <string name="group_tap_to_mark">انقر على العناصر للتبديل بين مشترك / شخصي</string>
+    <string name="group_default_me">أنا</string>
+    <string name="group_unassigned">غير معيّن</string>
+    <string name="group_balance_title">توازن حمل المجموعة</string>
+    <string name="group_avg_unassigned">متوسط الحمل: %1$s · مشترك غير معيّن: %2$s</string>
+    <string name="group_btn_auto_balance">موازنة العتاد المشترك تلقائياً</string>
+    <string name="cd_remove_hiker">إزالة العضو</string>
+    <string name="group_personal_shared">شخصي: %1$s · مشترك: %2$s</string>
+    <string name="group_chip_shared">مشترك</string>
+    <string name="group_chip_personal">شخصي</string>
+    <string name="csv_section_title">استيراد وتصدير CSV لـ LighterPack</string>
+    <string name="csv_btn_load_sample">تحميل مثال CSV</string>
+    <string name="csv_btn_open_file">فتح ملف .csv</string>
+    <string name="csv_paste_label">الصق نص LighterPack CSV هنا</string>
+    <string name="csv_btn_import">استيراد CSV للرحلة النشطة</string>
+    <string name="csv_manifests_title">بيانات مرئية للطباعة وتصدير CSV</string>
+    <string name="csv_btn_export_csv">تصدير LighterPack CSV</string>
+    <string name="csv_btn_export_png">إنشاء ومشاركة شبكة العتاد PNG</string>
+    <string name="csv_btn_export_pdf">إنشاء ومشاركة بيان الرحلة PDF</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">الحساب والنسخ السحابي</string>
+    <string name="settings_account_signed_out_body" formatted="false">سجّل الدخول اختيارياً لمزامنة مخزن العتاد والرحلات والتفضيلات بين أجهزتك. يعمل PackStride بالكامل دون إنترنت ودون حساب.</string>
+    <string name="settings_btn_sign_in_create">تسجيل الدخول أو إنشاء حساب</string>
+    <string name="settings_foss_title">إصدار FOSS للعمل دون إنترنت</string>
+    <string name="settings_foss_body">دون أي متتبعات أو حسابات أو إذن إنترنت. استخدم تصدير واستعادة JSON أدناه لحفظ نسخ احتياطية في أي مكان.</string>
+    <string name="settings_btn_sync_now">مزامنة الآن</string>
+    <string name="settings_btn_pull_cloud">جلب من السحابة</string>
+    <string name="settings_btn_log_out">تسجيل الخروج</string>
+    <string name="settings_sync_syncing">جارٍ المزامنة…</string>
+    <string name="settings_sync_paused">المزامنة متوقفة</string>
+    <string name="settings_sync_last_format">آخر مزامنة: %1$s</string>
+    <string name="settings_sync_ready">جاهز للمزامنة</string>
+    <string name="settings_sub_pro_body">مدقق الطيران ومحاكي عدة A/B وتوزيع المجموعة وتصدير CSV/PNG/PDF مفتوحة.</string>
+    <string name="settings_sub_free_body">قم بالترقية للحصول على حدود 42+ شركة طيران ومحاكي عدة A/B وتوزيع المجموعة والبيانات القابلة للطباعة.</string>
+    <string name="settings_btn_manage_plan">إدارة الخطة والأسعار</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride المجاني</string>
+    <string name="settings_prefs_title">تفضيلات التطبيق</string>
+    <string name="settings_primary_unit_label">وحدة الوزن الأساسية</string>
+    <string name="settings_secondary_unit_label">وحدة المقارنة الثانوية</string>
+    <string name="settings_target_weight_label">الوزن الأساسي المستهدف الافتراضي</string>
+    <string name="settings_theme_physics_label">المظهر والاستجابة اللمسية</string>
+    <string name="settings_dynamic_color_title">ألوان Material You الديناميكية</string>
+    <string name="settings_dynamic_color_subtitle">معطّل افتراضياً للحفاظ على ألوان الدليل الجبلي الطبوغرافي</string>
+    <string name="settings_haptics_title">اهتزاز لمسي عند التأشير</string>
+    <string name="settings_haptics_subtitle">نقرة لمسية عند تجهيز العناصر أو تبديل العدة</string>
+    <string name="settings_data_privacy_title">البيانات والخصوصية</string>
+    <string name="settings_btn_export_json">تصدير JSON</string>
+    <string name="settings_btn_restore_json">استعادة JSON</string>
+    <string name="settings_btn_clear_cache">مسح ذاكرة التصدير المؤقتة</string>
+    <string name="settings_about_title">حول PackStride</string>
+    <string name="settings_btn_rate_app">تقييم التطبيق</string>
+    <string name="settings_btn_share_app">مشاركة التطبيق</string>
+    <string name="settings_btn_send_feedback">إرسال ملاحظات</string>
+    <string name="settings_btn_licenses">التراخيص</string>
+    <string name="settings_version_format">الإصدار %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">خيارات المطور والمعاينة</string>
+    <string name="cd_collapse">طي</string>
+    <string name="cd_expand">توسيع</string>
+    <string name="settings_pro_preview_active">معاينة Pro نشطة</string>
+    <string name="settings_free_tier_active">الخطة المجانية نشطة</string>
+    <string name="settings_pro_preview_subtitle">بدّل المستوى محلياً لتجربة أدوات Pro قبل تفعيل فوترة Play.</string>
+    <string name="settings_channel_entitlement_format">القناة: %1$s · الصلاحية: %2$s</string>
+    <string name="dialog_logout_title">تسجيل الخروج من المزامنة السحابية؟</string>
+    <string name="dialog_logout_body">تبقى رحلاتك ومخزن العتاد والتفضيلات محفوظة بأمان على هذا الجهاز. ستتوقف المزامنة السحابية حتى تسجل الدخول مجدداً.</string>
+    <string name="dialog_delete_account_title">حذف الحساب السحابي؟</string>
+    <string name="dialog_delete_account_body">يحذف هذا حسابك السحابي في PackStride وجميع النسخ الاحتياطية المتزامنة نهائياً. تبقى البيانات المحلية على الجهاز سليمة.</string>
+    <string name="action_keep_account">إبقاء الحساب</string>
+    <string name="dialog_clear_cache_title">مسح ذاكرة التصدير المؤقتة؟</string>
+    <string name="dialog_clear_cache_body">يزيل ملفات مشاركة PNG و PDF و CSV و JSON المؤقتة. لن تتأثر رحلاتك أو مخزن العتاد.</string>
+    <string name="action_clear_cache">مسح الذاكرة المؤقتة</string>
+    <string name="dialog_confirm_delete_title">تأكيد الحذف النهائي</string>
+    <string name="dialog_confirm_delete_body">اكتب DELETE أدناه لإزالة حسابك السحابي ونسخك الاحتياطية نهائياً.</string>
+    <string name="label_type_delete">اكتب DELETE</string>
+    <string name="action_delete_permanently">حذف نهائي</string>
+    <string name="dialog_reauth_title">التحقق من الهوية للحذف</string>
+    <string name="dialog_reauth_your_account">حسابك</string>
+    <string name="dialog_reauth_body">لأمانك، تحقّق من تسجيل الدخول قبل حذف %1$s.</string>
+    <string name="label_current_password">كلمة المرور الحالية</string>
+    <string name="action_verify_google">التحقق عبر Google</string>
+    <string name="action_verify_delete">تحقّق واحذف</string>
+    <string name="dialog_restore_json_title">استعادة نسخة JSON</string>
+    <string name="btn_pick_json_file">اختر ملف نسخ احتياطي .json</string>
+    <string name="label_paste_json">أو الصق نص JSON لـ PackStride</string>
+    <string name="legal_privacy_offline_title">ضمان العمل دون إنترنت أولاً</string>
+    <string name="legal_privacy_offline_body">يخزّن PackStride مخزن العتاد والرحلات وقوائم التحقق والتفضيلات محلياً على جهازك. لا إعلانات، لا متتبعات سلوك، ولا حزم تحليلات خارجية.</string>
+    <string name="legal_privacy_cloud_title">المزامنة السحابية الاختيارية (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">لا يحتوي إصدار FOSS على إذن الإنترنت ولا على أي شيفرة سحابية أو خدمات Google Play. تتم النسخ الاحتياطية فقط عند تصدير ملف JSON يدوياً.</string>
+    <string name="legal_privacy_cloud_play" formatted="false">إنشاء حساب أو تسجيل الدخول عبر Google اختياري بنسبة 100%. عند النقر على مزامنة الآن، تُحفظ لقطة JSON وتفضيلاتك تحت معرفك في قاعدة بيانات PackStride المعزولة. يمكنك الحذف في أي وقت من الإعدادات -&gt; الحساب.</string>
+    <string name="legal_terms_using_title">استخدام PackStride</string>
+    <string name="legal_terms_using_body">يُقدّم PackStride كأداة تخطيط وحساب أوزان بموجب رخصة Apache 2.0. وتحتفظ بالملكية الكاملة لجميع قوائمك وملفاتك المصدّرة.</string>
+    <string name="legal_terms_airline_title">تنبيهات الأوزان وشركات الطيران</string>
+    <string name="legal_terms_airline_body">تتغير قواعد حقائب المقصورة والشحن باستمرار حسب درجة التذكرة والمسار. تأكد دائماً من الأوزان الرسمية مع شركة الطيران قبل السفر.</string>
+    <string name="legal_terms_pro_title">ميزات Pro والاشتراكات</string>
+    <string name="legal_terms_pro_body">تبقى أدوات التخطيط الأساسية دون إنترنت مجانية. وتُدار خطط PackStride Pro عبر اشتراكات Google Play عند تفعيل الفوترة.</string>
+    <string name="legal_licenses_intro">PackStride برنامج مفتوح المصدر مرخّص بموجب رخصة Apache الإصدار 2.0.</string>
+    <string name="legal_licenses_play_list">المكتبات الأساسية:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">المكتبات الأساسية:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• خالٍ تماماً من المكتبات الاحتكارية أو القياس عن بُعد في إصدار FOSS</string>
+    <string name="error_read_backup_file">تعذرت قراءة ملف النسخ الاحتياطي المحدد.</string>
+    <string name="share_backup_chooser">تصدير نسخة PackStride الاحتياطية</string>
+    <string name="error_export_backup_file">تعذر تصدير ملف النسخ الاحتياطي.</string>
+    <string name="status_cleared_export_cache">تم مسح %1$d ملف تصدير مؤقت.</string>
+    <string name="status_rate_app_fallback">قيّم PackStride على Google Play أو F-Droid!</string>
+    <string name="share_app_text">اضبط أوزان حقيبة الظهر وحقيبة المقصورة دون إنترنت مع PackStride: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">مشاركة PackStride</string>
+    <string name="error_no_share_handler">لم يتم العثور على تطبيق مشاركة على هذا الجهاز.</string>
+    <string name="feedback_email_subject">ملاحظات PackStride v%1$s</string>
+    <string name="status_feedback_fallback">راسل support@appfactory.io أو افتح بلاغاً على GitHub.</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">الاشتراك والخطة</string>
+    <string name="sub_choose_plan">اختر خطتك</string>
+    <string name="sub_btn_return_free">العودة للخطة المجانية</string>
+    <string name="sub_btn_unlock_plan">فتح %1$s</string>
+    <string name="sub_btn_restore">استعادة المشتريات</string>
+    <string name="sub_btn_manage_play">الإدارة في Play</string>
+    <string name="sub_play_manage_fallback">افتح متجر Google Play -&gt; الاشتراكات للإدارة.</string>
+    <string name="sub_status_switched_free">تم التحويل إلى خطة PackStride المجانية.</string>
+    <string name="sub_status_unlocked_live">تم فتح %1$s.</string>
+    <string name="sub_status_unlocked_preview">تم فتح PackStride Pro في وضع المعاينة (%1$s).</string>
+    <string name="sub_hero_pro_body">جميع الأدوات الميدانية مفتوحة: حدود 42+ شركة طيران، محاكي عدة A/B، توزيع المجموعة، LighterPack CSV وبيانات PNG/PDF.</string>
+    <string name="sub_hero_free_body">قوائم الرحلات، مخزن العتاد الرئيسي، مصفوفة الوزن وتصدير Markdown مجانية دائماً. قم بالترقية للأدوات المتقدمة.</string>
+    <string name="sub_preview_pricing_note">تظهر أسعار المعاينة أثناء إطلاق فوترة Play Store — جرّب أدوات Pro في أي وقت.</string>
+    <string name="sub_badge_active">نشط</string>
+    <string name="sub_free_forever_title">متضمن مجاناً للأبد</string>
+    <string name="sub_free_feature_1">رحلات وقوائم تحقق ومخزن عتاد رئيسي غير محدود</string>
+    <string name="sub_free_feature_2">مصفوفة أوزان الفئات (الأساسي، المرتدى، المستهلك، الكلي)</string>
+    <string name="sub_free_feature_3">3 قوالب رحلات مبدئية وتصدير Markdown / نص عادي</string>
+    <string name="sub_free_feature_4">ودجت Glance للشاشة الرئيسية واختصارات ونسخ JSON</string>
+    <string name="sub_pro_unlocked_title">مفتوح مع PackStride Pro</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">مزامنة المعسكر</string>
+    <string name="auth_topbar_offline">الإصدار دون إنترنت</string>
+    <string name="auth_btn_continue_offline">المتابعة دون إنترنت وبلا حساب</string>
+    <string name="auth_preview_mode_pill">وضع المعاينة المحلي: يعمل تسجيل الدخول بأمان على الجهاز دون مزامنة شبكية.</string>
+    <string name="auth_or_with_email">أو عبر البريد الإلكتروني</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">نسخ احتياطي للمخزن والرحلات</string>
+    <string name="auth_banner_title_offline" formatted="false">إصدار ميداني 100% دون إنترنت</string>
+    <string name="auth_banner_body_cloud" formatted="false">تحفظ المزامنة السحابية الاختيارية أوزان العتاد والقوائم والتفضيلات عبر أجهزتك. يعمل PackStride دائماً دون إنترنت أولاً.</string>
+    <string name="auth_banner_body_offline">يبقى مخزن العتاد وقوائم التحقق ونسخ JSON على هذا الجهاز فقط دون أي متتبعات أو حسابات.</string>
+    <string name="auth_foss_no_account">لا حاجة لحساب</string>
+    <string name="auth_foss_body">يعمل هذا الإصدار مفتوح المصدر دون إنترنت بالكامل. استخدم تصدير واستعادة JSON في الإعدادات لنقل النسخ الاحتياطية.</string>
+    <string name="auth_btn_return_settings">العودة إلى الإعدادات</string>
+    <string name="auth_mode_sign_in">تسجيل الدخول</string>
+    <string name="auth_mode_create_account">إنشاء حساب</string>
+    <string name="auth_btn_google">المتابعة عبر Google</string>
+    <string name="auth_label_trail_name">الاسم في المسار (اختياري)</string>
+    <string name="auth_label_email">البريد الإلكتروني</string>
+    <string name="auth_btn_sign_in_email">الدخول بالبريد الإلكتروني</string>
+    <string name="auth_btn_create_account">إنشاء حساب PackStride</string>
+    <string name="auth_label_password">كلمة المرور</string>
+    <string name="auth_cd_hide_password">إخفاء كلمة المرور</string>
+    <string name="auth_cd_show_password">إظهار كلمة المرور</string>
+    <string name="auth_label_confirm_password">تأكيد كلمة المرور</string>
+    <string name="auth_btn_forgot_password">هل نسيت كلمة المرور؟</string>
+    <string name="auth_reset_dialog_title">إعادة تعيين كلمة المرور</string>
+    <string name="auth_reset_dialog_body">أدخل البريد الإلكتروني لحسابك في PackStride وسنرسل رابط إعادة التعيين.</string>
+    <string name="auth_btn_send_reset">إرسال رابط التعيين</string>
+</resources>

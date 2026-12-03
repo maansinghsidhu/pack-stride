@@ -1,9 +1,11 @@
 package io.appfactory.packstride.ui.screens.toolbox
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
 import io.appfactory.packstride.data.catalog.AirlineCatalog
 import io.appfactory.packstride.data.prefs.UserPreferences
@@ -45,6 +47,17 @@ enum class ToolboxTab(val label: String) {
     SWAPS("Shave Grams"),
     GROUP("Group Split"),
     CSV_MANIFEST("CSV & Print"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                AIRLINE -> R.string.toolbox_tab_airline
+                SWAPS -> R.string.toolbox_tab_swaps
+                GROUP -> R.string.toolbox_tab_group
+                CSV_MANIFEST -> R.string.toolbox_tab_csv
+            }
 }
 
 data class ToolboxUiState(

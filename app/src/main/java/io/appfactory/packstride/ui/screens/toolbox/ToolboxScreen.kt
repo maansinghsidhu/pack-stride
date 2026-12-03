@@ -31,9 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.packstride.R
 import io.appfactory.packstride.data.export.TripManifestRenderer
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.EntitlementGate
@@ -71,14 +73,14 @@ fun ToolboxScreen(
                     if (!content.isNullOrBlank()) {
                         viewModel.dispatch(ToolboxAction.ImportCsv(content))
                     } else {
-                        viewModel.dispatch(ToolboxAction.ShowStatus("Could not read selected CSV file."))
+                        viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_read_csv_file)))
                     }
                 }
             }
         }
 
     LaunchedEffect(incomingSharedText, state.isLoaded, state.tier, state.activeTrip?.id) {
-        handleIncomingSharedCsv(incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
+        handleIncomingSharedCsv(context, incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
     }
 
     LaunchedEffect(state.statusMessage) {
@@ -127,6 +129,7 @@ private val CSV_MIME_TYPES =
     )
 
 private fun handleIncomingSharedCsv(
+    context: Context,
     incomingSharedText: String?,
     state: ToolboxUiState,
     dispatch: (ToolboxAction) -> Unit,
@@ -135,10 +138,10 @@ private fun handleIncomingSharedCsv(
     if (incomingSharedText.isNullOrBlank() || !state.isLoaded) return
     when {
         state.tier != AppTier.PRO -> {
-            dispatch(ToolboxAction.ShowStatus("PackStride Pro unlocks LighterPack CSV import."))
+            dispatch(ToolboxAction.ShowStatus(context.getString(R.string.status_pro_unlocks_csv)))
         }
         state.activeTrip == null -> {
-            dispatch(ToolboxAction.ShowStatus("Create or select a trip first to import shared CSV."))
+            dispatch(ToolboxAction.ShowStatus(context.getString(R.string.status_select_trip_for_csv)))
         }
         else -> {
             dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
@@ -165,7 +168,7 @@ private fun ToolboxTabStrip(selectedTab: ToolboxTab, onSelect: (ToolboxTab) -> U
             FilterChip(
                 selected = selectedTab == tab,
                 onClick = { onSelect(tab) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(tags[tab].orEmpty()),
             )
         }
@@ -202,8 +205,7 @@ private fun ToolboxFeatureBody(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "Create or select a trip on the Trips tab to validate airlines, balance group gear, " +
-                    "or export manifests.",
+                text = stringResource(R.string.toolbox_no_active_trip),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(14.dp),
             )
@@ -254,9 +256,9 @@ private fun shareCsvExport(context: Context, scope: CoroutineScope, viewModel: T
                 withContext(Dispatchers.IO) {
                     TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
                 }
-            TripManifestRenderer.shareFile(context, file, "text/csv", "Share LighterPack CSV")
+            TripManifestRenderer.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_chooser))
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to export LighterPack CSV."))
+            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_export_csv)))
         }
     }
 }
@@ -269,7 +271,7 @@ private fun sharePngExport(
 ) {
     val model =
         viewModel.buildManifestModel() ?: run {
-            viewModel.dispatch(ToolboxAction.ShowStatus("Select an active trip first."))
+            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
             return
         }
     scope.launch {
@@ -278,9 +280,9 @@ private fun sharePngExport(
                 withContext(Dispatchers.IO) {
                     TripManifestRenderer.renderVisualGridPng(context, model, state.weightSummary.categorySlices)
                 }
-            TripManifestRenderer.shareFile(context, file, "image/png", "Share Visual Gear-Grid PNG")
+            TripManifestRenderer.shareFile(context, file, "image/png", context.getString(R.string.share_png_chooser))
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to generate visual gear-grid PNG."))
+            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_generate_png)))
         }
     }
 }
@@ -288,15 +290,20 @@ private fun sharePngExport(
 private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: ToolboxViewModel) {
     val model =
         viewModel.buildManifestModel() ?: run {
-            viewModel.dispatch(ToolboxAction.ShowStatus("Select an active trip first."))
+            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
             return
         }
     scope.launch {
         runCatching {
             val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
-            TripManifestRenderer.shareFile(context, file, "application/pdf", "Share PDF Trip Manifest")
+            TripManifestRenderer.shareFile(
+                context,
+                file,
+                "application/pdf",
+                context.getString(R.string.share_pdf_chooser),
+            )
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus("Unable to generate PDF trip manifest."))
+            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_generate_pdf)))
         }
     }
 }
@@ -305,6 +312,7 @@ private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: T
 private fun FreeTeaserCard(state: ToolboxUiState) {
     val unit = state.preferences.preferredWeightUnit
     val packStr = WeightUnitConverter.format(state.weightSummary.totalPackWeightGrams, unit)
+    val tripLabel = state.activeTrip?.name ?: stringResource(R.string.common_none)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -312,14 +320,13 @@ private fun FreeTeaserCard(state: ToolboxUiState) {
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Live Trip Preview (${state.activeTrip?.name ?: "None"})",
+                text = stringResource(R.string.toolbox_preview_title, tripLabel),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Current Pack Weight: $packStr · Upgrade to PackStride Pro to unlock 42+ global airlines, " +
-                    "Kit A/B gram-shave simulator, Group Gear Split, and CSV/PNG/PDF exports.",
+                text = stringResource(R.string.toolbox_preview_body, packStr),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

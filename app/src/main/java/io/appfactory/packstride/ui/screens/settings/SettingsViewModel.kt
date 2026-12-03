@@ -1,10 +1,12 @@
 package io.appfactory.packstride.ui.screens.settings
 
 import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
 import io.appfactory.packstride.data.prefs.UserPreferences
 import io.appfactory.packstride.data.prefs.UserPreferencesRepository
@@ -31,6 +33,16 @@ enum class LegalDocType(val title: String) {
     PRIVACY("Privacy Policy"),
     TERMS("Terms of Service"),
     LICENSES("Open-Source Licenses"),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                PRIVACY -> R.string.legal_privacy_title
+                TERMS -> R.string.legal_terms_title
+                LICENSES -> R.string.legal_licenses_title
+            }
 }
 
 data class ReauthPromptState(val providerType: AuthProviderType, val email: String)

@@ -1,0 +1,6 @@
+Version initiale v1.0.0 de PackStride :
+- Casier matériel hors ligne (g/oz/lb/kg, Base/Porté/Consommable)
+- Matrice de poids interactive et listes de voyage
+- 3 modèles de départ et export Markdown / Texte brut
+- Aperçu Pro : validateur +42 compagnies, simulateur Kit A/B, partage groupe, CSV LighterPack et manifestes PNG/PDF
+- Widget Jetpack Glance et raccourcis

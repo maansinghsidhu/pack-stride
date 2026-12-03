@@ -1,0 +1,22 @@
+PackStride è un calcolatore di peso per attrezzatura da trekking e validatore per bagaglio a mano rapido, rispettoso della privacy e offline, pensato per escursionisti ultraleggeri e viaggiatori essenziali.
+
+Che tu voglia scendere sotto i 4 kg nello zaino o verificare i limiti rigorosi del bagaglio a mano prima del volo, PackStride funziona offline senza pubblicità, senza registrazione obbligatoria e senza permessi internet.
+
+FUNZIONI GRATUITE (100% OFFLINE):
+- Deposito attrezzatura principale: salva equipaggiamento riutilizzabile in g, oz, lb o kg con marca, preferiti e classificazione Base / Indossato / Consumabile.
+- Matrice pesi interattiva: grafico a barre impilate che calcola in tempo reale Peso Base, Consumabili, Indossato, Totale Zaino e Peso Totale.
+- Checklist illimitate: anello di avanzamento, selettori di quantità e filtri per categoria o stato.
+- Modelli pronti: Weekend in cabina, Escursione 1 notte (3 stagioni) e Kit tech nomade digitale.
+- Esportazioni offline: condividi liste pulite in Markdown e testo semplice con un tocco.
+- Funzioni native Android: widget Jetpack Glance per la schermata Home e scorciatoie per Nuovo viaggio e Aggiungi attrezzatura.
+
+STRUMENTI PRO DA CAMPO:
+- Validatore bagaglio a mano e stiva: controllo immediato per oltre 42 compagnie aeree globali (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas e altre) con suggerimenti di riduzione.
+- Simulatore Kit A vs Kit B: confronta alternative più leggere e calcola grammi e once risparmiate.
+- Divisione attrezzatura di gruppo: assegna tende, fornelli e kit medici condivisi e bilancia automaticamente il carico tra escursionisti.
+- CSV LighterPack e manifesti visivi: importa ed esporta CSV compatibili con LighterPack e genera griglie PNG e manifesti PDF offline.
+
+PRIVACY E OPEN SOURCE:
+- 100% offline: zero pubblicità, zero tracciamento e zero permessi internet nella build FOSS.
+- Backup cloud opzionale nella versione Google Play o esportazione/ripristino JSON locale completo.
+- Sviluppata in Kotlin e Jetpack Compose con Material 3 e temi Alpino Scuro / Luce Diurna.

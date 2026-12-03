@@ -29,28 +29,38 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.MainActivity
+import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.engine.WeightMatrixEngine
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
+import io.appfactory.packstride.platform.AppLocaleManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 private data class WidgetSnapshot(
+    val headerLabel: String,
     val tripName: String,
+    val baseLabel: String,
     val baseWeight: String,
+    val packTotalLabel: String,
     val packWeight: String,
     val progressLabel: String,
 )
 
 class PackStrideWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = loadSnapshot(context)
+        val localized = AppLocaleManager.wrapContext(context)
+        val snapshot = loadSnapshot(localized)
         provideContent {
             PackStrideWidgetContent(snapshot)
         }
     }
 
     private suspend fun loadSnapshot(context: Context): WidgetSnapshot = withContext(Dispatchers.IO) {
+        val header = context.getString(R.string.widget_header_active_trip)
+        val baseLabel = context.getString(R.string.widget_label_base)
+        val packTotalLabel = context.getString(R.string.widget_label_pack_total)
+        val appName = context.getString(R.string.app_name)
         runCatching {
             val container = AppContainer.from(context)
             container.backupService.ensureStarterDataSeeded()
@@ -59,10 +69,13 @@ class PackStrideWidget : GlanceAppWidget() {
             val activeTrip = trips.firstOrNull { it.id == prefs.activeTripId } ?: trips.firstOrNull()
             if (activeTrip == null) {
                 WidgetSnapshot(
-                    tripName = "PackStride",
+                    headerLabel = header,
+                    tripName = appName,
+                    baseLabel = baseLabel,
                     baseWeight = "0 g",
+                    packTotalLabel = packTotalLabel,
                     packWeight = "0 g",
-                    progressLabel = "Create your first trip",
+                    progressLabel = context.getString(R.string.widget_empty_progress),
                 )
             } else {
                 val items = container.tripChecklistRepository.observeTripItems(activeTrip.id).first()
@@ -70,18 +83,30 @@ class PackStrideWidget : GlanceAppWidget() {
                 val unit = prefs.preferredWeightUnit
                 val pct = (summary.packProgressFraction * 100).toInt()
                 WidgetSnapshot(
+                    headerLabel = header,
                     tripName = activeTrip.name,
+                    baseLabel = baseLabel,
                     baseWeight = WeightUnitConverter.format(summary.baseWeightGrams, unit),
+                    packTotalLabel = packTotalLabel,
                     packWeight = WeightUnitConverter.format(summary.totalPackWeightGrams, unit),
-                    progressLabel = "${summary.packedItemUnits}/${summary.totalItemUnits} packed ($pct%)",
+                    progressLabel =
+                    context.getString(
+                        R.string.widget_packed_progress_format,
+                        summary.packedItemUnits,
+                        summary.totalItemUnits,
+                        pct,
+                    ),
                 )
             }
         }.getOrElse {
             WidgetSnapshot(
-                tripName = "PackStride",
+                headerLabel = header,
+                tripName = appName,
+                baseLabel = baseLabel,
                 baseWeight = "--",
+                packTotalLabel = packTotalLabel,
                 packWeight = "--",
-                progressLabel = "Tap to open checklist",
+                progressLabel = context.getString(R.string.widget_error_progress),
             )
         }
     }
@@ -106,7 +131,7 @@ private fun PackStrideWidgetContent(snapshot: WidgetSnapshot) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "PACKSTRIDE · ACTIVE TRIP",
+            text = snapshot.headerLabel,
             style = TextStyle(color = primary, fontSize = 10.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
         )
@@ -120,7 +145,7 @@ private fun PackStrideWidgetContent(snapshot: WidgetSnapshot) {
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "BASE",
+                    text = snapshot.baseLabel,
                     style = TextStyle(color = textSub, fontSize = 10.sp),
                     maxLines = 1,
                 )
@@ -132,7 +157,7 @@ private fun PackStrideWidgetContent(snapshot: WidgetSnapshot) {
             }
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "PACK TOTAL",
+                    text = snapshot.packTotalLabel,
                     style = TextStyle(color = textSub, fontSize = 10.sp),
                     maxLines = 1,
                 )

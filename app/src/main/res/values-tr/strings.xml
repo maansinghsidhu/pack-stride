@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PackStride</string>
+    <string name="widget_description">Etkin gezi paketleme ilerlemesi, temel ağırlık ve toplam çanta ağırlığı.</string>
+    <string name="shortcut_new_trip_short">Yeni Gezi</string>
+    <string name="shortcut_new_trip_long">Yeni bir paketleme listesi oluştur</string>
+    <string name="shortcut_quick_add_short">Ekipman Ekle</string>
+    <string name="shortcut_quick_add_long">Depoya hızlıca ekipman ekle</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">Geziler</string>
+    <string name="nav_locker">Depo</string>
+    <string name="nav_toolbox">Araçlar</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">ÜCRETSİZ</string>
+    <string name="status_signed_in_cloud_backup">Bulut yedeklemesine giriş yapıldı.</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Sistem Varsayılanı</string>
+    <string name="settings_language_title">Uygulama Dili</string>
+    <string name="settings_language_change">Değiştir</string>
+    <string name="settings_language_dialog_title">Uygulama Dilini Seçin</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">İptal</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_add">Ekle</string>
+    <string name="action_continue">Devam</string>
+    <string name="action_restore">Geri Yükle</string>
+    <string name="action_back">Geri</string>
+    <string name="common_none">Yok</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">Gram</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">Ons</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">Pound</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">Kilogram</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">Temel</string>
+    <string name="class_worn">Giysi/Üstte</string>
+    <string name="class_consumable">Tüketilen</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">Barınak &amp; Tente</string>
+    <string name="cat_shelter_short">Barınak</string>
+    <string name="cat_sleep_name">Uyku Sistemi</string>
+    <string name="cat_sleep_short">Uyku</string>
+    <string name="cat_packs_name">Çanta &amp; Keseler</string>
+    <string name="cat_packs_short">Çanta</string>
+    <string name="cat_cooking_name">Mutfak &amp; Su</string>
+    <string name="cat_cooking_short">Mutfak</string>
+    <string name="cat_clothing_name">Giyim &amp; Katmanlar</string>
+    <string name="cat_clothing_short">Giyim</string>
+    <string name="cat_electronics_name">Teknoloji &amp; Güç</string>
+    <string name="cat_electronics_short">Teknoloji</string>
+    <string name="cat_hygiene_name">Hijyen &amp; İlk Yardım</string>
+    <string name="cat_hygiene_short">Hijyen</string>
+    <string name="cat_safety_name">Navigasyon &amp; Güvenlik</string>
+    <string name="cat_safety_short">Güvenlik</string>
+    <string name="cat_misc_name">Diğer &amp; Temel</string>
+    <string name="cat_misc_short">Diğer</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Gün Işığı</string>
+    <string name="theme_dark">Alpin Koyu</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">Kabin &amp; Kayıtlı Bagaj Doğrulayıcı</string>
+    <string name="pro_airline_subtitle">42+ küresel havayolu kg/lb sınırı için anında uyarı</string>
+    <string name="pro_swaps_title">Kit A vs. Kit B Ağırlık Simülatörü</string>
+    <string name="pro_swaps_subtitle">Ultra hafif ekipman değişimlerini karşılaştırıp tasarrufu hesaplayın</string>
+    <string name="pro_group_title">Çok Kişili Grup Ekipman Paylaşımı</string>
+    <string name="pro_group_subtitle">Ortak çadır, ocak ve ilk yardım çantasını yürüyüşçülere dengeleyin</string>
+    <string name="pro_csv_title">LighterPack CSV İçe &amp; Dışa Aktarma</string>
+    <string name="pro_csv_subtitle">LighterPack listeleriyle uyumlu çift yönlü RFC 4180 CSV</string>
+    <string name="pro_manifest_title">Görsel PNG &amp; PDF Manifestosu</string>
+    <string name="pro_manifest_subtitle">Çevrimdışı yazdırılabilir listeler ve görsel ekipman kartları oluşturun</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">Kabin Bagajı</string>
+    <string name="bag_mode_personal_item">Kişisel Eşya</string>
+    <string name="bag_mode_checked">Kayıtlı Bagaj</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">3 Mevsim Geceleme Yürüyüşü</string>
+    <string name="template_overnight_subtitle">4 kg altı ultra hafif alpin kit</string>
+    <string name="template_weekend_name">Hafta Sonu Kabin Çantası</string>
+    <string name="template_weekend_subtitle">7 kg küresel kabin sınırına uygun</string>
+    <string name="template_nomad_name">Dijital Göçebe Teknoloji Kiti</string>
+    <string name="template_nomad_subtitle">Uzaktan çalışma + AB 8 kg kabin sınırı</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">Aylık Patika Geçişi</string>
+    <string name="plan_monthly_period">/ ay</string>
+    <string name="plan_monthly_desc">Tüm Pro saha araçlarına esnek aylık erişim.</string>
+    <string name="plan_yearly_title">Yıllık Thru-Hiker</string>
+    <string name="plan_yearly_period">/ yıl</string>
+    <string name="plan_yearly_badge" formatted="false">%44 Tasarruf</string>
+    <string name="plan_yearly_desc">Bir yıl boyunca Havayolu Doğrulayıcı, Kit Değişimi, Grup ve Dışa Aktarım.</string>
+    <string name="plan_lifetime_title">Ömür Boyu Ana Kamp</string>
+    <string name="plan_lifetime_period">tek seferlik</string>
+    <string name="plan_lifetime_badge">En İyi Değer</string>
+    <string name="plan_lifetime_desc">Gelecek tüm çevrimdışı araçlarla kalıcı PackStride Pro sahipliği.</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">Tümü</string>
+    <string name="filter_to_pack">Paketlenmemiş</string>
+    <string name="toolbox_tab_airline">Havayolu</string>
+    <string name="toolbox_tab_swaps">Gram Azalt</string>
+    <string name="toolbox_tab_group">Grup Paylaşımı</string>
+    <string name="toolbox_tab_csv">CSV &amp; Yazdır</string>
+    <string name="legal_privacy_title">Gizlilik Politikası</string>
+    <string name="legal_terms_title">Hizmet Şartları</string>
+    <string name="legal_licenses_title">Açık Kaynak Lisansları</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%%%3$d)</string>
+    <string name="cd_pro_feature">Pro özelliği</string>
+    <string name="pro_field_tool_badge">PRO SAHA ARACI</string>
+    <string name="action_explore_pro">PackStride Pro\'yu Keşfet</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · ETKİN GEZİ</string>
+    <string name="widget_label_base">TEMEL</string>
+    <string name="widget_label_pack_total">ÇANTA TOPLAM</string>
+    <string name="widget_empty_progress">İlk gezini oluştur</string>
+    <string name="widget_error_progress">Listeyi açmak için dokun</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d paketlendi (%%%3$d)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">Geziye ekipman ekle</string>
+    <string name="trips_matrix_title">Kategori Ağırlık Matrisi</string>
+    <string name="trips_clear_slice">Filtreyi temizle</string>
+    <string name="trips_filtered_empty">Mevcut filtreyle eşleşen öğe yok</string>
+    <string name="trips_show_all_items">Tümünü Göster</string>
+    <string name="trips_delete_title">Gezi Silinsin mi?</string>
+    <string name="trips_delete_message">\"%1$s\" silinsin mi? Ana Ekipman Deponuzdaki öğeler güvende kalır.</string>
+    <string name="share_markdown_subject">%1$s Çanta Listesi</string>
+    <string name="share_markdown_chooser">Markdown Paylaş</string>
+    <string name="share_plain_subject">%1$s Kontrol Listesi</string>
+    <string name="share_plain_chooser">Listeyi Paylaş</string>
+    <string name="error_no_share_app">Paylaşım uygulaması bulunamadı.</string>
+    <string name="share_csv_chooser">LighterPack CSV Paylaş</string>
+    <string name="error_export_csv">LighterPack CSV dışa aktarılamadı.</string>
+    <string name="share_png_chooser">Görsel Ekipman PNG Paylaş</string>
+    <string name="error_export_png">PNG manifestosu oluşturulamadı.</string>
+    <string name="share_pdf_chooser">PDF Gezi Manifestosu Paylaş</string>
+    <string name="error_export_pdf">PDF manifestosu oluşturulamadı.</string>
+    <string name="cd_export_packing_list">Listeyi dışa aktar</string>
+    <string name="btn_plus_trip">+ Gezi</string>
+    <string name="cd_delete_trip">Geziyi sil</string>
+    <string name="trips_under_target">Hedefin %1$s altında</string>
+    <string name="trips_over_target">Hedefin %1$s üzerinde</string>
+    <string name="metric_base_weight">TEMEL AĞIRLIK</string>
+    <string name="metric_pack_total">ÇANTA TOPLAMI</string>
+    <string name="metric_skin_out">TÜM AĞIRLIK</string>
+    <string name="cd_packed">Paketlendi</string>
+    <string name="cd_decrease_qty">Adedi azalt</string>
+    <string name="cd_increase_qty">Adedi artır</string>
+    <string name="cd_remove_from_trip">Geziden çıkar</string>
+    <string name="trips_empty_title">Etkin Gezi Yok</string>
+    <string name="trips_empty_subtitle">Ultra hafif bir şablonla başlayın veya özel bir liste oluşturun.</string>
+    <string name="trips_btn_create_custom">Özel Gezi Oluştur</string>
+    <string name="trips_template_items_format">%1$s (%2$d öğe)</string>
+    <string name="dialog_new_trip_title">Yeni Paketleme Gezisi</string>
+    <string name="error_trip_name_required">Bir gezi adı girin veya yukarıdan şablon seçin</string>
+    <string name="error_positive_target_weight">Pozitif bir hedef ağırlık girin veya boş bırakın</string>
+    <string name="action_create_trip">Gezi Oluştur</string>
+    <string name="trips_start_from_template">Başlangıç Şablonu Seç</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d öğe</string>
+    <string name="trips_or_create_custom">Veya Özel Gezi Oluştur</string>
+    <string name="label_trip_name">Gezi Adı</string>
+    <string name="label_trip_subtitle">Rota / Havayolu Notu (isteğe bağlı)</string>
+    <string name="label_target_base_weight">Hedef Temel Ağırlık (%1$s)</string>
+    <string name="error_valid_item_name_weight">Geçerli bir öğe adı ve negatif olmayan ağırlık girin</string>
+    <string name="action_add_item">Öğe Ekle</string>
+    <string name="tab_from_locker">Depodan</string>
+    <string name="tab_quick_new">Hızlı Yeni</string>
+    <string name="label_search_master_gear">Ana Depoda Ara</string>
+    <string name="label_item_name">Öğe Adı</string>
+    <string name="label_weight_with_unit">Ağırlık (%1$s)</string>
+    <string name="label_shared_group_gear">Ortak grup ekipmanı</string>
+    <string name="dialog_export_title">%1$s Dışa Aktar</string>
+    <string name="export_free_offline">Ücretsiz Çevrimdışı Dışa Aktarım</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">Düz Metin</string>
+    <string name="export_pro_unlocked">Pro Dışa Aktarım (Açık)</string>
+    <string name="export_pro_locked">Pro Dışa Aktarım (Ayarlardan Açın)</string>
+    <string name="export_share_csv">LighterPack CSV Paylaş</string>
+    <string name="export_share_png">Görsel Ekipman PNG Paylaş</string>
+    <string name="export_share_pdf">PDF Gezi Manifestosu Paylaş</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">Ekipman ekle</string>
+    <string name="locker_this_item">bu öğe</string>
+    <string name="locker_delete_title">Ekipman Silinsin mi?</string>
+    <string name="locker_delete_message">\"%1$s\" Ana Ekipman Deponuzdan kaldırılsın mı?</string>
+    <string name="locker_empty_title">Ekipman Bulunamadı</string>
+    <string name="locker_empty_subtitle">Filtreleri temizleyin veya + düğmesiyle yeni ekipman ekleyin.</string>
+    <string name="locker_reset_filters">Filtreleri Sıfırla</string>
+    <string name="locker_search_placeholder">%1$d ekipmanı ad veya markaya göre ara</string>
+    <string name="filter_favorites">Favoriler</string>
+    <string name="cd_toggle_favorite">Favoriyi değiştir</string>
+    <string name="cd_edit_gear">Ekipmanı düzenle</string>
+    <string name="cd_delete_gear">Ekipmanı sil</string>
+    <string name="dialog_add_master_gear">Ana Depoya Ekle</string>
+    <string name="dialog_edit_gear">Ekipmanı Düzenle</string>
+    <string name="error_valid_gear_name_weight">Geçerli bir ad ve negatif olmayan ağırlık girin</string>
+    <string name="label_gear_name">Ekipman Adı</string>
+    <string name="label_brand_optional">Marka (isteğe bağlı)</string>
+    <string name="label_notes_specs">Notlar / Özellikler</string>
+    <string name="label_pin_favorites">Favorilere Sabitle</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">Seçilen CSV dosyası okunamadı.</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro, LighterPack CSV içe aktarımını açar.</string>
+    <string name="status_select_trip_for_csv">Paylaşılan CSV\'yi aktarmak için önce bir gezi oluşturun veya seçin.</string>
+    <string name="toolbox_no_active_trip">Havayolu doğrulaması, grup dengeleme veya çıktı için Geziler sekmesinden bir gezi seçin.</string>
+    <string name="error_select_active_trip">Önce etkin bir gezi seçin.</string>
+    <string name="error_generate_png">Görsel ekipman PNG\'si oluşturulamadı.</string>
+    <string name="error_generate_pdf">PDF gezi manifestosu oluşturulamadı.</string>
+    <string name="toolbox_preview_title">Canlı Gezi Önizlemesi (%1$s)</string>
+    <string name="toolbox_preview_body">Mevcut Çanta Ağırlığı: %1$s · 42+ küresel havayolu, Kit A/B simülatörü, Grup Paylaşımı ve CSV/PNG/PDF çıktıları için PackStride Pro\'ya yükseltin.</string>
+    <string name="airline_search_label">42+ Küresel Havayolu Ara (IATA veya bölge)</string>
+    <string name="airline_unrestricted">Sınırsız</string>
+    <string name="airline_no_wt_cap">Sınır yok</string>
+    <string name="airline_headroom">%1$s boşluk</string>
+    <string name="airline_trim_to_clear">Sınır için %1$s azaltın</string>
+    <string name="airline_pack_cap_format">Çanta: %1$s / Sınır: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">Azaltılacak en ağır öğeler: %1$s</string>
+    <string name="airline_status_pass">GEÇER · GÜVENLİ PAY</string>
+    <string name="airline_status_near">SINIRA YAKIN</string>
+    <string name="airline_status_overweight">AĞIRLIK AŞIMI</string>
+    <string name="airline_status_no_cap">YAYINLANMIŞ SINIR YOK</string>
+    <string name="swap_btn_add_custom">+ Özel Ekipman Değişimi Ekle</string>
+    <string name="swap_summary_title">Kit A vs. Kit B Ağırlık Simülatörü</string>
+    <string name="swap_kit_a_base">KİT A TEMEL</string>
+    <string name="swap_kit_b_sim">KİT B TAHMİNİ</string>
+    <string name="swap_net_shaved">NET TASARRUF</string>
+    <string name="swap_summary_stats">%1$d etkin değişim · %%%2$d temel ağırlık azalması</string>
+    <string name="swap_saves_format">%1$s tasarruf</string>
+    <string name="dialog_new_swap_title">Yeni Ekipman Değişim Çifti</string>
+    <string name="label_swap_label">Değişim Etiketi</string>
+    <string name="label_kit_a_item">Kit A Öğesi</string>
+    <string name="label_kit_a_weight">Kit A Ağırlığı (%1$s)</string>
+    <string name="label_kit_b_item">Kit B Öğesi</string>
+    <string name="label_kit_b_weight">Kit B Ağırlığı (%1$s)</string>
+    <string name="error_fill_swap_fields">Tüm öğe adlarını ve sayısal ağırlıkları doldurun</string>
+    <string name="action_add_swap">Değişim Ekle</string>
+    <string name="label_add_hiker">Yürüyüşçü / Yolcu Ekle</string>
+    <string name="group_tap_to_mark">Ortak / Kişisel değiştirmek için öğelere dokunun</string>
+    <string name="group_default_me">Ben</string>
+    <string name="group_unassigned">Atanmamış</string>
+    <string name="group_balance_title">Grup Yük Dengesi</string>
+    <string name="group_avg_unassigned">Ort. yük: %1$s · Atanmamış ortak: %2$s</string>
+    <string name="group_btn_auto_balance">Ortak Ekipmanı Otomatik Dengele</string>
+    <string name="cd_remove_hiker">Kişiyi çıkar</string>
+    <string name="group_personal_shared">Kişisel: %1$s · Ortak: %2$s</string>
+    <string name="group_chip_shared">Ortak</string>
+    <string name="group_chip_personal">Kişisel</string>
+    <string name="csv_section_title">LighterPack CSV İçe &amp; Dışa Aktarma</string>
+    <string name="csv_btn_load_sample">Örnek CSV Yükle</string>
+    <string name="csv_btn_open_file">.csv Dosyası Aç</string>
+    <string name="csv_paste_label">LighterPack CSV\'yi buraya yapıştırın</string>
+    <string name="csv_btn_import">CSV\'yi Etkin Geziye Aktar</string>
+    <string name="csv_manifests_title">Yazdırılabilir Görsel Manifestolar &amp; CSV</string>
+    <string name="csv_btn_export_csv">LighterPack CSV Dışa Aktar</string>
+    <string name="csv_btn_export_png">Görsel Ekipman PNG Oluştur &amp; Paylaş</string>
+    <string name="csv_btn_export_pdf">PDF Gezi Manifestosu Oluştur &amp; Paylaş</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">Hesap &amp; Bulut Yedekleme</string>
+    <string name="settings_account_signed_out_body" formatted="false">Ekipman deponuzu, gezilerinizi ve tercihlerinizi cihazlar arasında eşitlemek için isteğe bağlı giriş yapın. PackStride hesap olmadan da %100 çevrimdışı çalışır.</string>
+    <string name="settings_btn_sign_in_create">Giriş Yap veya Hesap Oluştur</string>
+    <string name="settings_foss_title">Çevrimdışı Öncelikli FOSS Sürümü</string>
+    <string name="settings_foss_body">Sıfır izleyici, sıfır hesap ve sıfır internet izni. Yedeklemek için aşağıdaki JSON dışa aktarma ve geri yüklemeyi kullanın.</string>
+    <string name="settings_btn_sync_now">Şimdi Eşitle</string>
+    <string name="settings_btn_pull_cloud">Buluttan Çek</string>
+    <string name="settings_btn_log_out">Çıkış Yap</string>
+    <string name="settings_sync_syncing">Eşitleniyor…</string>
+    <string name="settings_sync_paused">Eşitleme duraklatıldı</string>
+    <string name="settings_sync_last_format">Son eşitleme: %1$s</string>
+    <string name="settings_sync_ready">Eşitlemeye hazır</string>
+    <string name="settings_sub_pro_body">Havayolu Doğrulayıcı, Kit A/B Simülatörü, Grup Paylaşımı ve CSV/PNG/PDF dışa aktarım açık.</string>
+    <string name="settings_sub_free_body">42+ Havayolu Sınırı, Kit A/B Simülatörü, Grup Paylaşımı ve Yazdırılabilir Manifestolar için yükseltin.</string>
+    <string name="settings_btn_manage_plan">Plan &amp; Fiyatlandırmayı Yönet</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride Ücretsiz</string>
+    <string name="settings_prefs_title">Uygulama Tercihleri</string>
+    <string name="settings_primary_unit_label">Birincil Ağırlık Birimi</string>
+    <string name="settings_secondary_unit_label">İkincil Karşılaştırma Birimi</string>
+    <string name="settings_target_weight_label">Varsayılan Hedef Temel Ağırlık</string>
+    <string name="settings_theme_physics_label">Tema &amp; Dokunsal Geri Bildirim</string>
+    <string name="settings_dynamic_color_title">Material You Dinamik Renk</string>
+    <string name="settings_dynamic_color_subtitle">Topografik Alpin renklerini korumak için varsayılan olarak kapalı</string>
+    <string name="settings_haptics_title">İşaretleme Dokunsal Titreşimi</string>
+    <string name="settings_haptics_subtitle">Öğeleri paketlerken veya kit değiştirirken dokunsal tık</string>
+    <string name="settings_data_privacy_title">Veri &amp; Gizlilik</string>
+    <string name="settings_btn_export_json">JSON Dışa Aktar</string>
+    <string name="settings_btn_restore_json">JSON Geri Yükle</string>
+    <string name="settings_btn_clear_cache">Dışa Aktarım Önbelleğini Temizle</string>
+    <string name="settings_about_title">PackStride Hakkında</string>
+    <string name="settings_btn_rate_app">Uygulamayı Oyla</string>
+    <string name="settings_btn_share_app">Uygulamayı Paylaş</string>
+    <string name="settings_btn_send_feedback">Geri Bildirim</string>
+    <string name="settings_btn_licenses">Lisanslar</string>
+    <string name="settings_version_format">Sürüm %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">Geliştirici &amp; Önizleme Seçenekleri</string>
+    <string name="cd_collapse">Daralt</string>
+    <string name="cd_expand">Genişlet</string>
+    <string name="settings_pro_preview_active">Pro Önizleme Etkin</string>
+    <string name="settings_free_tier_active">Ücretsiz Katman Etkin</string>
+    <string name="settings_pro_preview_subtitle">Play Billing açılmadan Pro araçlarını test etmek için yerel katmanı değiştirin.</string>
+    <string name="settings_channel_entitlement_format">Kanal: %1$s · Hak: %2$s</string>
+    <string name="dialog_logout_title">Bulut Eşitlemeden Çıkılsın mı?</string>
+    <string name="dialog_logout_body">Gezileriniz, deponuz ve tercihleriniz bu cihazda güvende kalır. Tekrar giriş yapana kadar bulut eşitlemesi duraklar.</string>
+    <string name="dialog_delete_account_title">Bulut Hesabı Silinsin mi?</string>
+    <string name="dialog_delete_account_body">PackStride bulut hesabınızı ve tüm eşitlenmiş yedekleri kalıcı olarak siler. Bu cihazdaki yerel veriler korunur.</string>
+    <string name="action_keep_account">Hesabı Tut</string>
+    <string name="dialog_clear_cache_title">Dışa Aktarım Önbelleği Temizlensin mi?</string>
+    <string name="dialog_clear_cache_body">Geçici PNG, PDF, CSV ve JSON paylaşım dosyalarını kaldırır. Gezileriniz ve Ekipman Deponuz etkilenmez.</string>
+    <string name="action_clear_cache">Önbelleği Temizle</string>
+    <string name="dialog_confirm_delete_title">Kalıcı Silmeyi Onayla</string>
+    <string name="dialog_confirm_delete_body">Bulut hesabınızı ve yedeklerinizi kalıcı olarak silmek için aşağıya DELETE yazın.</string>
+    <string name="label_type_delete">DELETE yazın</string>
+    <string name="action_delete_permanently">Kalıcı Olarak Sil</string>
+    <string name="dialog_reauth_title">Silmek İçin Kimliği Doğrula</string>
+    <string name="dialog_reauth_your_account">hesabınız</string>
+    <string name="dialog_reauth_body">Güvenliğiniz için %1$s silinmeden önce oturumunuzu doğrulayın.</string>
+    <string name="label_current_password">Mevcut parola</string>
+    <string name="action_verify_google">Google ile Doğrula</string>
+    <string name="action_verify_delete">Doğrula &amp; Sil</string>
+    <string name="dialog_restore_json_title">JSON Yedeğini Geri Yükle</string>
+    <string name="btn_pick_json_file">.json Yedek Dosyası Seç</string>
+    <string name="label_paste_json">Veya PackStride JSON yapıştırın</string>
+    <string name="legal_privacy_offline_title">Çevrimdışı Öncelik Garantisi</string>
+    <string name="legal_privacy_offline_body">PackStride ekipman deponuzu, gezilerinizi, kontrol listelerinizi ve tercihlerinizi yerel olarak cihazınızda saklar. Reklam, izleyici ve analiz SDK\'sı yoktur.</string>
+    <string name="legal_privacy_cloud_title">İsteğe Bağlı Bulut Eşitleme (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">FOSS sürümünde internet izni ve Google Play Services kodu bulunmaz. Yedeklemeler yalnızca siz manuel olarak JSON dosyası dışa aktardığınızda yapılır.</string>
+    <string name="legal_privacy_cloud_play" formatted="false">Hesap oluşturmak veya Google ile giriş yapmak %100 isteğe bağlıdır. Şimdi Eşitle dediğinizde JSON anlık görüntünüz ve tercihleriniz PackStride\'ın yalıtılmış veritabanında saklanır. Ayarlar -&gt; Hesap üzerinden istediğiniz zaman silebilirsiniz.</string>
+    <string name="legal_terms_using_title">PackStride Kullanımı</string>
+    <string name="legal_terms_using_body">PackStride, Apache 2.0 Lisansı altında bir planlama ve ağırlık hesaplama aracı olarak sunulur. Tüm listelerin mülkiyeti size aittir.</string>
+    <string name="legal_terms_airline_title">Ağırlık &amp; Havayolu Uyarıları</string>
+    <string name="legal_terms_airline_body">Kabin ve kayıtlı bagaj kuralları ücret sınıfına ve rotaya göre sık değişir. Uçuş öncesi resmi hakları mutlaka havayolunuzla doğrulayın.</string>
+    <string name="legal_terms_pro_title">Pro Özellikler &amp; Abonelikler</string>
+    <string name="legal_terms_pro_body">Temel çevrimdışı planlama araçları ücretsiz kalır. Faturalandırma etkinleştirildiğinde PackStride Pro planları Google Play Abonelikleri ile yönetilir.</string>
+    <string name="legal_licenses_intro">PackStride, Apache Lisansı Sürüm 2.0 altında lisanslanmış açık kaynaklı bir yazılımdır.</string>
+    <string name="legal_licenses_play_list">Temel Kütüphaneler:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">Temel Kütüphaneler:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• FOSS derlemelerinde sıfır özel mülk veya telemetri kütüphanesi</string>
+    <string name="error_read_backup_file">Seçilen yedek dosyası okunamadı.</string>
+    <string name="share_backup_chooser">PackStride Yedeğini Dışa Aktar</string>
+    <string name="error_export_backup_file">Yedek dosyası dışa aktarılamadı.</string>
+    <string name="status_cleared_export_cache">%1$d önbelleğe alınmış dışa aktarım dosyası temizlendi.</string>
+    <string name="status_rate_app_fallback">PackStride\'ı Google Play veya F-Droid\'de oylayın!</string>
+    <string name="share_app_text">PackStride ile doğa yürüyüşü ve kabin çantası ağırlığınızı çevrimdışı optimize edin: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">PackStride\'ı Paylaş</string>
+    <string name="error_no_share_handler">Bu cihazda paylaşım uygulaması bulunamadı.</string>
+    <string name="feedback_email_subject">PackStride v%1$s Geri Bildirim</string>
+    <string name="status_feedback_fallback">support@appfactory.io adresine e-posta gönderin veya GitHub\'da konu açın.</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">Abonelik &amp; Plan</string>
+    <string name="sub_choose_plan">Planınızı Seçin</string>
+    <string name="sub_btn_return_free">Ücretsiz Plana Dön</string>
+    <string name="sub_btn_unlock_plan">%1$s Kilidini Aç</string>
+    <string name="sub_btn_restore">Satın Alımları Geri Yükle</string>
+    <string name="sub_btn_manage_play">Play\'de Yönet</string>
+    <string name="sub_play_manage_fallback">Yönetmek için Google Play Store -&gt; Abonelikler bölümünü açın.</string>
+    <string name="sub_status_switched_free">PackStride Ücretsiz planına geçildi.</string>
+    <string name="sub_status_unlocked_live">%1$s kilidi açıldı.</string>
+    <string name="sub_status_unlocked_preview">PackStride Pro önizleme modunda açıldı (%1$s).</string>
+    <string name="sub_hero_pro_body">Tüm saha araçları açık: 42+ havayolu sınırı, Kit A/B gram azaltma simülatörü, grup paylaşımı, LighterPack CSV ve PNG/PDF manifestolar.</string>
+    <string name="sub_hero_free_body">Temel gezi listeleri, Ana Ekipman Deposu, Ağırlık Matrisi ve Markdown dışa aktarımı her zaman ücretsizdir. Gelişmiş araçlar için yükseltin.</string>
+    <string name="sub_preview_pricing_note">Play Store faturalandırması açılırken önizleme fiyatları gösterilir — Pro araçları istediğiniz zaman deneyin.</string>
+    <string name="sub_badge_active">ETKİN</string>
+    <string name="sub_free_forever_title">Sonsuza Dek Ücretsiz Dahil</string>
+    <string name="sub_free_feature_1">Sınırsız gezi, kontrol listesi ve Ana Ekipman Deposu</string>
+    <string name="sub_free_feature_2">Kategori Ağırlık Matrisi (Temel, Üstte, Tüketilen, Toplam)</string>
+    <string name="sub_free_feature_3">3 başlangıç şablonu &amp; Markdown / Metin dışa aktarımı</string>
+    <string name="sub_free_feature_4">Glance ana ekran aracı, Uygulama Kısayolları &amp; JSON yedekleme</string>
+    <string name="sub_pro_unlocked_title">PackStride Pro ile Açılanlar</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">Başlangıç Noktası Eşitleme</string>
+    <string name="auth_topbar_offline">Çevrimdışı Sürüm</string>
+    <string name="auth_btn_continue_offline">Hesap Olmadan Çevrimdışı Devam Et</string>
+    <string name="auth_preview_mode_pill">Yerel Önizleme Modu: bulut girişi ağ eşitlemesi olmadan cihazda güvenle çalışır.</string>
+    <string name="auth_or_with_email">veya e-posta ile</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">Deponuzu &amp; Gezilerinizi Yedekleyin</string>
+    <string name="auth_banner_title_offline" formatted="false">%100 Çevrimdışı Saha Sürümü</string>
+    <string name="auth_banner_body_cloud" formatted="false">İsteğe bağlı bulut eşitleme ekipman ağırlıklarınızı, listelerinizi ve tercihlerinizi cihazlar arasında korur. PackStride her zaman önce çevrimdışıdır.</string>
+    <string name="auth_banner_body_offline">Ekipman deponuz, listeleriniz ve JSON yedekleriniz izleyici veya ağ hesabı olmadan yalnızca bu cihazda kalır.</string>
+    <string name="auth_foss_no_account">Hesap Gerekmez</string>
+    <string name="auth_foss_body">Bu açık kaynaklı derleme tamamen çevrimdışı çalışır. Yedekleri cihazlar arasında taşımak için Ayarlar\'da JSON Dışa Aktar ve Geri Yükle\'yi kullanın.</string>
+    <string name="auth_btn_return_settings">Ayarlara Dön</string>
+    <string name="auth_mode_sign_in">Giriş Yap</string>
+    <string name="auth_mode_create_account">Hesap Oluştur</string>
+    <string name="auth_btn_google">Google ile Devam Et</string>
+    <string name="auth_label_trail_name">Patika Adı (isteğe bağlı)</string>
+    <string name="auth_label_email">E-posta adresi</string>
+    <string name="auth_btn_sign_in_email">E-posta ile Giriş Yap</string>
+    <string name="auth_btn_create_account">PackStride Hesabı Oluştur</string>
+    <string name="auth_label_password">Parola</string>
+    <string name="auth_cd_hide_password">Parolayı gizle</string>
+    <string name="auth_cd_show_password">Parolayı göster</string>
+    <string name="auth_label_confirm_password">Parolayı onayla</string>
+    <string name="auth_btn_forgot_password">Parolanızı mı unuttunuz?</string>
+    <string name="auth_reset_dialog_title">Parolayı Sıfırla</string>
+    <string name="auth_reset_dialog_body">PackStride hesabınızın e-posta adresini girin; sıfırlama bağlantısı gönderelim.</string>
+    <string name="auth_btn_send_reset">Sıfırlama Bağlantısı Gönder</string>
+</resources>

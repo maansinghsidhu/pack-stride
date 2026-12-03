@@ -1,0 +1,22 @@
+PackStride es una calculadora de peso de equipo de senderismo y validador de equipaje de mano rápida, privada y sin conexión, pensada para senderistas ultraligeros, campistas y viajeros minimalistas.
+
+Tanto si buscas bajar de 4 kg en tu equipo de montaña como si compruebas los límites estrictos de cabina antes de volar, PackStride funciona como tu lista de equipaje sin conexión y sin anuncios, sin cuentas obligatorias ni permiso de internet.
+
+FUNCIONES GRATUITAS (100 % SIN CONEXIÓN):
+- Almacén maestro de equipo: guarda tu equipamiento reutilizable con pesos exactos en gramos, onzas, libras o kilogramos (g / oz / lb / kg), marca, favoritos y clasificación Base / Puesto / Consumible.
+- Matriz interactiva por categorías: gráfico de barras apiladas que calcula en tiempo real Peso Base, Consumibles, Peso Puesto, Peso de Mochila y Peso Total.
+- Listas de viaje ilimitadas: anillos de progreso al tacto, selectores de cantidad y filtros por categoría o pendientes.
+- Plantillas iniciales: Fin de semana en cabina, Ruta de 1 noche (3 estaciones) y Kit técnico nómada digital.
+- Exportaciones sin conexión: comparte listas limpias en Markdown y texto plano con un toque.
+- Extras nativos de Android: widget Jetpack Glance en la pantalla de inicio y accesos directos para Nuevo viaje y Añadir equipo.
+
+HERRAMIENTAS PRO DE CAMPO:
+- Validador de equipaje de mano y facturado: comprobación instantánea en más de 42 aerolíneas globales (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas y más) con sugerencias para aligerar peso.
+- Simulador Kit A vs. Kit B: compara mejoras más ligeras lado a lado y calcula exactamente los gramos y onzas ahorrados.
+- Reparto de equipo en grupo: asigna tiendas, hornillos y botiquines compartidos y equilibra automáticamente la carga entre senderistas.
+- CSV LighterPack y manifiestos visuales: importa y exporta CSV compatibles con LighterPack y genera cuadrículas PNG y manifiestos PDF imprimibles sin conexión.
+
+PRIVACIDAD Y CÓDIGO ABIERTO:
+- Funciona 100 % sin conexión: cero anuncios, cero analítica, cero telemetría y cero permiso de internet en la versión FOSS.
+- Copia en la nube opcional en Google Play o exportación/restauración JSON local completa.
+- Desarrollado en Kotlin y Jetpack Compose con Material 3 y temas Oscuro Alpino / Luz Diurna.

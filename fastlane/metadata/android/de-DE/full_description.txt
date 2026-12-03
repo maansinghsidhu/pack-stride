@@ -1,0 +1,22 @@
+PackStride ist ein schneller, datenschutzfreundlicher Offline-Gewichtsrechner für Trekking-Ausrüstung und Handgepäck-Prüfer für Thru-Hiker, Ultraleicht-Camper und Minimalismus-Reisende.
+
+Ob du dein Basisgewicht unter 4 kg optimierst oder vor dem Abflug strenge Kabinenlimits prüfst: PackStride arbeitet komplett offline, ohne Werbung, ohne Konto-Zwang und ohne Internetberechtigung.
+
+KOSTENLOSE FUNKTIONEN (100 % OFFLINE):
+- Haupt-Ausrüstungslager: Speichere wiederverwendbare Ausrüstung in g, oz, lb oder kg samt Marke, Favoriten und Klassifizierung (Basis / Am Körper / Verbrauch).
+- Interaktive Kategorie-Gewichtsmatrix: Gestapeltes Balkendiagramm berechnet Basisgewicht, Verbrauch, Am-Körper-Gewicht, Rucksack- und Gesamtgewicht in Echtzeit.
+- Unbegrenzte Packlisten: Fortschrittsring, Mengenregler sowie Kategorie- und Offen-Filter.
+- Starter-Vorlagen: Wochenend-Handgepäck, 3-Jahreszeiten-Übernachtung und Digital-Nomad-Tech-Kit.
+- Offline-Exporte: Packlisten mit einem Tipp als Markdown oder Klartext teilen.
+- Native Android-Extras: Jetpack-Glance-Homescreen-Widget und App-Shortcuts für Neue Tour & Ausrüstung hinzufügen.
+
+PRO-WERKZEUGE:
+- Handgepäck- & Aufgabegepäck-Prüfer: Sofort-Check für 42+ internationale Airlines (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas u. a.) inklusive Einspartipps.
+- Kit A vs. Kit B Gewichts-Simulator: Vergleiche leichtere Upgrades direkt und berechne exakte Gramm- und Unzen-Ersparnisse.
+- Gruppen-Ausrüstungsaufteilung: Teile Zelte, Kocher und Erste-Hilfe-Sets auf Wanderer auf und balanciere Lasten automatisch aus.
+- LighterPack CSV & Visuelle Manifeste: RFC-4180-CSV-Import/-Export sowie druckbare PNG-Raster und PDF-Tourmanifeste offline erstellen.
+
+DATENSCHUTZ & OPEN SOURCE:
+- 100 % offline: keine Werbung, keine Tracker, keine Telemetrie und keine Internetberechtigung im FOSS-Build.
+- Optionales Cloud-Backup in der Play-Version oder vollständiger lokaler JSON-Export/-Import.
+- Gebaut mit Kotlin & Jetpack Compose, Material 3 und den Themen Alpin Dunkel / Tageslicht.

@@ -1,0 +1,21 @@
+PackStride adalah kalkulator berat perlengkapan backpacking dan pemeriksa berat bagasi kabin yang cepat, mengutamakan privasi, dan bekerja 100% offline untuk pendaki ultralight maupun pelancong minimalis.
+
+Baik saat menyusun perlengkapan mendaki di bawah 4 kg atau memeriksa batas ketat bagasi kabin sebelum terbang, PackStride bekerja tanpa iklan, tanpa wajib login, dan tanpa izin internet.
+
+FITUR GRATIS (100% OFFLINE):
+- Loker Perlengkapan Utama: Simpan item dengan berat akurat dalam g, oz, lb, atau kg, merek, catatan, favorit, serta klasifikasi Dasar / Dipakai / Habis Pakai.
+- Matriks Berat Kategori Interaktif: Grafik batang bertumpuk untuk menghitung Berat Dasar, Habis Pakai, Dipakai, Total Tas, dan Berat Keseluruhan secara real time.
+- Daftar Perjalanan Tanpa Batas: Cincin progres pengemasan, tombol jumlah, dan filter kategori atau belum dikemas.
+- Templat Awal: Pendakian 1 Malam (3 Musim), Kabin Akhir Pekan, dan Kit Teknologi Digital Nomad.
+- Ekspor Offline: Bagikan daftar rapi dalam format Markdown dan teks biasa dengan satu ketukan.
+- Fitur Asli Android: Widget layar utama Jetpack Glance dan Pintasan Aplikasi.
+
+ALAT PRO LAPANGAN:
+- Validator Bagasi Maskapai: Cek instan di lebih dari 42 maskapai global (Lufthansa, Ryanair, Emirates, Singapore Airlines, Delta, United, ANA, Qantas, dll.) beserta saran pengurangan berat.
+- Simulator Penghematan Kit A vs. Kit B: Bandingkan perlengkapan yang lebih ringan dan hitung penghematan gram serta ons secara tepat.
+- Pembagian Perlengkapan Grup: Bagi tenda, kompor, dan P3K bersama antar pendaki dan seimbangkan beban otomatis.
+- CSV LighterPack & Manifes Visual: Impor/ekspor CSV kompatibel LighterPack serta buat gambar PNG grid dan manifes PDF cetak secara offline.
+
+PRIVASI & SUMBER TERBUKA:
+- 100% offline: tanpa iklan, tanpa pelacak, dan tanpa izin internet di versi FOSS.
+- Cadangan cloud opsional di edisi Google Play, plus ekspor/pulihkan JSON lokal lengkap.

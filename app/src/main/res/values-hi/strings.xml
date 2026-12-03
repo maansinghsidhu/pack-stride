@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">पैकस्ट्राइड</string>
+    <string name="widget_description">सक्रिय यात्रा की पैकिंग प्रगति, बेस वज़न और कुल पैक वज़न।</string>
+    <string name="shortcut_new_trip_short">नई यात्रा</string>
+    <string name="shortcut_new_trip_long">नई पैकिंग यात्रा बनाएं</string>
+    <string name="shortcut_quick_add_short">गियर जोड़ें</string>
+    <string name="shortcut_quick_add_long">लॉकर में तुरंत गियर जोड़ें</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">यात्राएं</string>
+    <string name="nav_locker">लॉकर</string>
+    <string name="nav_toolbox">टूल्स</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">मुफ़्त</string>
+    <string name="status_signed_in_cloud_backup">क्लाउड बैकअप में साइन इन हो गया।</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_language_title">ऐप की भाषा</string>
+    <string name="settings_language_change">बदलें</string>
+    <string name="settings_language_dialog_title">ऐप की भाषा चुनें</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_done">हो गया</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_continue">जारी रखें</string>
+    <string name="action_restore">पुनर्स्थापित करें</string>
+    <string name="action_back">वापस</string>
+    <string name="common_none">कोई नहीं</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">ग्राम</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">औंस</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">पाउंड</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">किलोग्राम</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">बेस</string>
+    <string name="class_worn">पहना हुआ</string>
+    <string name="class_consumable">उपभोग्य</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">शेल्टर और टार्प</string>
+    <string name="cat_shelter_short">शेल्टर</string>
+    <string name="cat_sleep_name">स्लीप सिस्टम</string>
+    <string name="cat_sleep_short">स्लीप</string>
+    <string name="cat_packs_name">पैक और पाउच</string>
+    <string name="cat_packs_short">पैक</string>
+    <string name="cat_cooking_name">किचन और पानी</string>
+    <string name="cat_cooking_short">किचन</string>
+    <string name="cat_clothing_name">कपड़े और लेयर्स</string>
+    <string name="cat_clothing_short">कपड़े</string>
+    <string name="cat_electronics_name">टेक और पावर</string>
+    <string name="cat_electronics_short">टेक</string>
+    <string name="cat_hygiene_name">स्वच्छता और प्राथमिक चिकित्सा</string>
+    <string name="cat_hygiene_short">स्वच्छता</string>
+    <string name="cat_safety_name">नेविगेशन और सुरक्षा</string>
+    <string name="cat_safety_short">सुरक्षा</string>
+    <string name="cat_misc_name">अन्य और आवश्यक</string>
+    <string name="cat_misc_short">अन्य</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_light">दिन का प्रकाश</string>
+    <string name="theme_dark">अल्पाइन डार्क</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">एयरलाइन कैरी-ऑन और चेक-इन वैलिडेटर</string>
+    <string name="pro_airline_subtitle">42+ वैश्विक एयरलाइनों की kg/lb सीमा पर तुरंत अलर्ट</string>
+    <string name="pro_swaps_title">किट A बनाम किट B वज़न सिम्युलेटर</string>
+    <string name="pro_swaps_subtitle">हल्के गियर बदलावों की तुलना करें और बचाए गए ग्राम व औंस देखें</string>
+    <string name="pro_group_title">मल्टी-पर्सन ग्रुप गियर स्प्लिट</string>
+    <string name="pro_group_subtitle">यात्रियों के बीच साझा टेंट, स्टोव और मेडिकल किट संतुलित करें</string>
+    <string name="pro_csv_title">LighterPack CSV आयात और निर्यात</string>
+    <string name="pro_csv_subtitle">LighterPack सूचियों के साथ संगत RFC 4180 CSV</string>
+    <string name="pro_manifest_title">विज़ुअल PNG और PDF मेनिफ़ेस्ट</string>
+    <string name="pro_manifest_subtitle">ऑफ़लाइन प्रिंट करने योग्य पैक मेनिफ़ेस्ट और ग्रिड कार्ड बनाएं</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">कैरी-ऑन</string>
+    <string name="bag_mode_personal_item">पर्सनल आइटम</string>
+    <string name="bag_mode_checked">चेक्ड बैग</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">3-सीज़न ओवरनाइट हाइक</string>
+    <string name="template_overnight_subtitle">4 kg से कम अल्ट्रालाइट अल्पाइन किट</string>
+    <string name="template_weekend_name">वीकेंड कैरी-ऑन</string>
+    <string name="template_weekend_subtitle">7 kg वैश्विक LCC केबिन मानक के अनुरूप</string>
+    <string name="template_nomad_name">डिजिटल नोमैड टेक किट</string>
+    <string name="template_nomad_subtitle">रिमोट वर्क + EU 8 kg केबिन सीमा</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">मासिक ट्रेल पास</string>
+    <string name="plan_monthly_period">/ माह</string>
+    <string name="plan_monthly_desc">सभी Pro फ़ील्ड टूल्स तक मासिक लचीला एक्सेस।</string>
+    <string name="plan_yearly_title">वार्षिक थ्रू-हाइकर</string>
+    <string name="plan_yearly_period">/ वर्ष</string>
+    <string name="plan_yearly_badge" formatted="false">44% बचत</string>
+    <string name="plan_yearly_desc">एयरलाइन वैलिडेटर, किट स्वैप, ग्रुप स्प्लिट और एक्सपोर्ट का पूरा वर्ष।</string>
+    <string name="plan_lifetime_title">लाइफ़टाइम बेसकैंप</string>
+    <string name="plan_lifetime_period">एक बार</string>
+    <string name="plan_lifetime_badge">सर्वोत्तम मूल्य</string>
+    <string name="plan_lifetime_desc">भविष्य के सभी ऑफ़लाइन टूल्स सहित स्थायी PackStride Pro।</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">सभी</string>
+    <string name="filter_to_pack">पैक करना बाकी</string>
+    <string name="toolbox_tab_airline">एयरलाइन</string>
+    <string name="toolbox_tab_swaps">वज़न घटाएं</string>
+    <string name="toolbox_tab_group">ग्रुप स्प्लिट</string>
+    <string name="toolbox_tab_csv">CSV और प्रिंट</string>
+    <string name="legal_privacy_title">गोपनीयता नीति</string>
+    <string name="legal_terms_title">सेवा की शर्तें</string>
+    <string name="legal_licenses_title">ओपन-सोर्स लाइसेंस</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Pro सुविधा</string>
+    <string name="pro_field_tool_badge">PRO फ़ील्ड टूल</string>
+    <string name="action_explore_pro">PackStride Pro देखें</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · सक्रिय यात्रा</string>
+    <string name="widget_label_base">बेस</string>
+    <string name="widget_label_pack_total">कुल पैक</string>
+    <string name="widget_empty_progress">अपनी पहली यात्रा बनाएं</string>
+    <string name="widget_error_progress">चेकलिस्ट खोलने के लिए टैप करें</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d पैक (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">यात्रा में गियर जोड़ें</string>
+    <string name="trips_matrix_title">श्रेणी वज़न मैट्रिक्स</string>
+    <string name="trips_clear_slice">फ़िल्टर हटाएं</string>
+    <string name="trips_filtered_empty">मौजूदा फ़िल्टर से कोई आइटम मेल नहीं खाता</string>
+    <string name="trips_show_all_items">सभी आइटम दिखाएं</string>
+    <string name="trips_delete_title">यात्रा हटाएं?</string>
+    <string name="trips_delete_message">\"%1$s\" हटाएं? आपके मास्टर गियर लॉकर के आइटम सुरक्षित रहेंगे।</string>
+    <string name="share_markdown_subject">%1$s पैक सूची</string>
+    <string name="share_markdown_chooser">Markdown साझा करें</string>
+    <string name="share_plain_subject">%1$s चेकलिस्ट</string>
+    <string name="share_plain_chooser">चेकलिस्ट साझा करें</string>
+    <string name="error_no_share_app">कोई शेयर ऐप नहीं मिला।</string>
+    <string name="share_csv_chooser">LighterPack CSV साझा करें</string>
+    <string name="error_export_csv">LighterPack CSV निर्यात करने में असमर्थ।</string>
+    <string name="share_png_chooser">विज़ुअल गियर-ग्रिड PNG साझा करें</string>
+    <string name="error_export_png">PNG मेनिफ़ेस्ट बनाने में असमर्थ।</string>
+    <string name="share_pdf_chooser">PDF यात्रा मेनिफ़ेस्ट साझा करें</string>
+    <string name="error_export_pdf">PDF मेनिफ़ेस्ट बनाने में असमर्थ।</string>
+    <string name="cd_export_packing_list">पैकिंग सूची निर्यात करें</string>
+    <string name="btn_plus_trip">+ यात्रा</string>
+    <string name="cd_delete_trip">यात्रा हटाएं</string>
+    <string name="trips_under_target">लक्ष्य से %1$s कम</string>
+    <string name="trips_over_target">लक्ष्य से %1$s अधिक</string>
+    <string name="metric_base_weight">बेस वज़न</string>
+    <string name="metric_pack_total">कुल पैक</string>
+    <string name="metric_skin_out">कुल वज़न</string>
+    <string name="cd_packed">पैक हो गया</string>
+    <string name="cd_decrease_qty">मात्रा घटाएं</string>
+    <string name="cd_increase_qty">मात्रा बढ़ाएं</string>
+    <string name="cd_remove_from_trip">यात्रा से हटाएं</string>
+    <string name="trips_empty_title">कोई सक्रिय यात्रा नहीं</string>
+    <string name="trips_empty_subtitle">अल्ट्रालाइट प्रीसेट से शुरू करें या कस्टम पैकिंग सूची बनाएं।</string>
+    <string name="trips_btn_create_custom">कस्टम यात्रा बनाएं</string>
+    <string name="trips_template_items_format">%1$s (%2$d आइटम)</string>
+    <string name="dialog_new_trip_title">नई पैकिंग यात्रा</string>
+    <string name="error_trip_name_required">यात्रा का नाम दर्ज करें या ऊपर टेम्पलेट चुनें</string>
+    <string name="error_positive_target_weight">सकारात्मक लक्ष्य वज़न दर्ज करें या खाली छोड़ें</string>
+    <string name="action_create_trip">यात्रा बनाएं</string>
+    <string name="trips_start_from_template">स्टार्टर टेम्पलेट से शुरू करें</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d आइटम</string>
+    <string name="trips_or_create_custom">या कस्टम यात्रा बनाएं</string>
+    <string name="label_trip_name">यात्रा का नाम</string>
+    <string name="label_trip_subtitle">रूट / एयरलाइन नोट (वैकल्पिक)</string>
+    <string name="label_target_base_weight">लक्ष्य बेस वज़न (%1$s)</string>
+    <string name="error_valid_item_name_weight">मान्य नाम और गैर-नकारात्मक वज़न दर्ज करें</string>
+    <string name="action_add_item">आइटम जोड़ें</string>
+    <string name="tab_from_locker">लॉकर से</string>
+    <string name="tab_quick_new">त्वरित नया</string>
+    <string name="label_search_master_gear">मास्टर गियर खोजें</string>
+    <string name="label_item_name">आइटम का नाम</string>
+    <string name="label_weight_with_unit">वज़न (%1$s)</string>
+    <string name="label_shared_group_gear">साझा ग्रुप गियर आइटम</string>
+    <string name="dialog_export_title">%1$s निर्यात करें</string>
+    <string name="export_free_offline">मुफ़्त ऑफ़लाइन निर्यात</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">सादा टेक्स्ट</string>
+    <string name="export_pro_unlocked">Pro फ़ील्ड निर्यात (अनलॉक)</string>
+    <string name="export_pro_locked">Pro निर्यात (सेटिंग्स में सक्षम करें)</string>
+    <string name="export_share_csv">LighterPack CSV साझा करें</string>
+    <string name="export_share_png">विज़ुअल गियर-ग्रिड PNG साझा करें</string>
+    <string name="export_share_pdf">PDF यात्रा मेनिफ़ेस्ट साझा करें</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">गियर आइटम जोड़ें</string>
+    <string name="locker_this_item">यह आइटम</string>
+    <string name="locker_delete_title">गियर आइटम हटाएं?</string>
+    <string name="locker_delete_message">अपने मास्टर गियर लॉकर से \"%1$s\" हटाएं?</string>
+    <string name="locker_empty_title">कोई गियर नहीं मिला</string>
+    <string name="locker_empty_subtitle">फ़िल्टर साफ़ करें या + बटन से नया गियर जोड़ें।</string>
+    <string name="locker_reset_filters">फ़िल्टर रीसेट करें</string>
+    <string name="locker_search_placeholder">नाम या ब्रांड से %1$d गियर आइटम खोजें</string>
+    <string name="filter_favorites">पसंदीदा</string>
+    <string name="cd_toggle_favorite">पसंदीदा बदलें</string>
+    <string name="cd_edit_gear">गियर संपादित करें</string>
+    <string name="cd_delete_gear">गियर हटाएं</string>
+    <string name="dialog_add_master_gear">मास्टर गियर जोड़ें</string>
+    <string name="dialog_edit_gear">गियर संपादित करें</string>
+    <string name="error_valid_gear_name_weight">मान्य गियर नाम और गैर-नकारात्मक वज़न दर्ज करें</string>
+    <string name="label_gear_name">गियर का नाम</string>
+    <string name="label_brand_optional">ब्रांड (वैकल्पिक)</string>
+    <string name="label_notes_specs">नोट्स / विवरण</string>
+    <string name="label_pin_favorites">पसंदीदा में पिन करें</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">चयनित CSV फ़ाइल नहीं पढ़ी जा सकी।</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro से LighterPack CSV आयात अनलॉक होता है।</string>
+    <string name="status_select_trip_for_csv">साझा CSV आयात करने के लिए पहले यात्रा बनाएं या चुनें।</string>
+    <string name="toolbox_no_active_trip">एयरलाइन जांच, ग्रुप संतुलन या मेनिफ़ेस्ट निर्यात के लिए यात्रा टैब पर एक यात्रा चुनें।</string>
+    <string name="error_select_active_trip">पहले एक सक्रिय यात्रा चुनें।</string>
+    <string name="error_generate_png">विज़ुअल गियर-ग्रिड PNG बनाने में असमर्थ।</string>
+    <string name="error_generate_pdf">PDF यात्रा मेनिफ़ेस्ट बनाने में असमर्थ।</string>
+    <string name="toolbox_preview_title">लाइव यात्रा पूर्वावलोकन (%1$s)</string>
+    <string name="toolbox_preview_body">मौजूदा पैक वज़न: %1$s · 42+ एयरलाइनों, किट A/B सिम्युलेटर, ग्रुप स्प्लिट और CSV/PNG/PDF निर्यात के लिए PackStride Pro में अपग्रेड करें।</string>
+    <string name="airline_search_label">42+ वैश्विक एयरलाइंस खोजें (IATA या क्षेत्र)</string>
+    <string name="airline_unrestricted">असीमित</string>
+    <string name="airline_no_wt_cap">कोई सीमा नहीं</string>
+    <string name="airline_headroom">%1$s शेष गुंजाइश</string>
+    <string name="airline_trim_to_clear">सीमा के लिए %1$s कम करें</string>
+    <string name="airline_pack_cap_format">पैक: %1$s / सीमा: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">कम करने के लिए भारी आइटम: %1$s</string>
+    <string name="airline_status_pass">पास · सुरक्षित मार्जिन</string>
+    <string name="airline_status_near">सीमा के करीब</string>
+    <string name="airline_status_overweight">अधिक वज़न अलर्ट</string>
+    <string name="airline_status_no_cap">कोई वज़न सीमा प्रकाशित नहीं</string>
+    <string name="swap_btn_add_custom">+ कस्टम गियर बदलाव जोड़ें</string>
+    <string name="swap_summary_title">किट A बनाम किट B वज़न सिम्युलेटर</string>
+    <string name="swap_kit_a_base">किट A बेस</string>
+    <string name="swap_kit_b_sim">किट B अनुमान</string>
+    <string name="swap_net_shaved">कुल बचत</string>
+    <string name="swap_summary_stats">%1$d सक्रिय बदलाव · %2$d%% बेस वज़न कमी</string>
+    <string name="swap_saves_format">%1$s की बचत</string>
+    <string name="dialog_new_swap_title">नया गियर बदलाव जोड़ा</string>
+    <string name="label_swap_label">बदलाव लेबल</string>
+    <string name="label_kit_a_item">किट A आइटम</string>
+    <string name="label_kit_a_weight">किट A वज़न (%1$s)</string>
+    <string name="label_kit_b_item">किट B आइटम</string>
+    <string name="label_kit_b_weight">किट B वज़न (%1$s)</string>
+    <string name="error_fill_swap_fields">सभी आइटम नाम और संख्यात्मक वज़न भरें</string>
+    <string name="action_add_swap">बदलाव जोड़ें</string>
+    <string name="label_add_hiker">हाइकर / यात्री जोड़ें</string>
+    <string name="group_tap_to_mark">साझा / व्यक्तिगत बदलने के लिए आइटम टैप करें</string>
+    <string name="group_default_me">मैं</string>
+    <string name="group_unassigned">अनावंटित</string>
+    <string name="group_balance_title">ग्रुप लोड संतुलन</string>
+    <string name="group_avg_unassigned">औसत भार: %1$s · अनावंटित साझा: %2$s</string>
+    <string name="group_btn_auto_balance">साझा गियर स्वतः संतुलित करें</string>
+    <string name="cd_remove_hiker">सदस्य हटाएं</string>
+    <string name="group_personal_shared">व्यक्तिगत: %1$s · साझा: %2$s</string>
+    <string name="group_chip_shared">साझा</string>
+    <string name="group_chip_personal">व्यक्तिगत</string>
+    <string name="csv_section_title">LighterPack CSV आयात और निर्यात</string>
+    <string name="csv_btn_load_sample">नमूना CSV लोड करें</string>
+    <string name="csv_btn_open_file">.csv फ़ाइल खोलें</string>
+    <string name="csv_paste_label">यहां LighterPack CSV पेस्ट करें</string>
+    <string name="csv_btn_import">सक्रिय यात्रा में CSV आयात करें</string>
+    <string name="csv_manifests_title">प्रिंट योग्य विज़ुअल मेनिफ़ेस्ट और CSV</string>
+    <string name="csv_btn_export_csv">LighterPack CSV निर्यात करें</string>
+    <string name="csv_btn_export_png">विज़ुअल गियर-ग्रिड PNG साझा करें</string>
+    <string name="csv_btn_export_pdf">PDF यात्रा मेनिफ़ेस्ट साझा करें</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">खाता और क्लाउड बैकअप</string>
+    <string name="settings_account_signed_out_body" formatted="false">सभी डिवाइस पर गियर लॉकर, यात्राएं और प्राथमिकताएं सिंक करने के लिए वैकल्पिक साइन-इन करें। PackStride बिना खाते के 100% ऑफ़लाइन काम करता है।</string>
+    <string name="settings_btn_sign_in_create">साइन इन करें या खाता बनाएं</string>
+    <string name="settings_foss_title">ऑफ़लाइन-प्रथम FOSS संस्करण</string>
+    <string name="settings_foss_body">शून्य ट्रैकर, शून्य खाता और शून्य इंटरनेट अनुमति। बैकअप के लिए नीचे JSON निर्यात और पुनर्स्थापना का उपयोग करें।</string>
+    <string name="settings_btn_sync_now">अभी सिंक करें</string>
+    <string name="settings_btn_pull_cloud">क्लाउड से लाएं</string>
+    <string name="settings_btn_log_out">लॉग आउट</string>
+    <string name="settings_sync_syncing">सिंक हो रहा है…</string>
+    <string name="settings_sync_paused">सिंक रुका हुआ</string>
+    <string name="settings_sync_last_format">अंतिम सिंक: %1$s</string>
+    <string name="settings_sync_ready">सिंक के लिए तैयार</string>
+    <string name="settings_sub_pro_body">एयरलाइन वैलिडेटर, किट A/B सिम्युलेटर, ग्रुप स्प्लिट और CSV/PNG/PDF निर्यात अनलॉक हैं।</string>
+    <string name="settings_sub_free_body">42+ एयरलाइन सीमा, किट A/B सिम्युलेटर, ग्रुप स्प्लिट और प्रिंट योग्य मेनिफ़ेस्ट के लिए अपग्रेड करें।</string>
+    <string name="settings_btn_manage_plan">प्लान और मूल्य प्रबंधित करें</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride मुफ़्त</string>
+    <string name="settings_prefs_title">ऐप प्राथमिकताएं</string>
+    <string name="settings_primary_unit_label">प्राथमिक वज़न इकाई</string>
+    <string name="settings_secondary_unit_label">द्वितीयक तुलना इकाई</string>
+    <string name="settings_target_weight_label">डिफ़ॉल्ट लक्ष्य बेस वज़न</string>
+    <string name="settings_theme_physics_label">थीम और स्पर्श प्रतिक्रिया</string>
+    <string name="settings_dynamic_color_title">Material You डायनामिक रंग</string>
+    <string name="settings_dynamic_color_subtitle">टोपोग्राफिक अल्पाइन रंग बनाए रखने के लिए डिफ़ॉल्ट रूप से बंद</string>
+    <string name="settings_haptics_title">चेक-ऑफ़ हैप्टिक फ़ीडबैक</string>
+    <string name="settings_haptics_subtitle">आइटम पैक करते या किट बदलते समय हल्का कंपन</string>
+    <string name="settings_data_privacy_title">डेटा और गोपनीयता</string>
+    <string name="settings_btn_export_json">JSON निर्यात</string>
+    <string name="settings_btn_restore_json">JSON पुनर्स्थापना</string>
+    <string name="settings_btn_clear_cache">निर्यात कैश साफ़ करें</string>
+    <string name="settings_about_title">PackStride के बारे में</string>
+    <string name="settings_btn_rate_app">ऐप रेट करें</string>
+    <string name="settings_btn_share_app">ऐप साझा करें</string>
+    <string name="settings_btn_send_feedback">फ़ीडबैक भेजें</string>
+    <string name="settings_btn_licenses">लाइसेंस</string>
+    <string name="settings_version_format">संस्करण %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">डेवलपर और पूर्वावलोकन विकल्प</string>
+    <string name="cd_collapse">संकुचित करें</string>
+    <string name="cd_expand">विस्तृत करें</string>
+    <string name="settings_pro_preview_active">Pro पूर्वावलोकन सक्रिय</string>
+    <string name="settings_free_tier_active">मुफ़्त स्तर सक्रिय</string>
+    <string name="settings_pro_preview_subtitle">Play बिलिंग सक्षम होने से पहले Pro टूल्स जांचने के लिए स्थानीय स्तर बदलें।</string>
+    <string name="settings_channel_entitlement_format">चैनल: %1$s · अधिकार: %2$s</string>
+    <string name="dialog_logout_title">क्लाउड सिंक से लॉग आउट करें?</string>
+    <string name="dialog_logout_body">आपकी यात्राएं, लॉकर और प्राथमिकताएं इस डिवाइस पर सुरक्षित रहेंगी। दोबारा साइन इन करने तक क्लाउड सिंक रुका रहेगा।</string>
+    <string name="dialog_delete_account_title">क्लाउड खाता हटाएं?</string>
+    <string name="dialog_delete_account_body">यह आपका PackStride क्लाउड खाता और सभी सिंक बैकअप स्थायी रूप से हटा देता है। डिवाइस का स्थानीय डेटा सुरक्षित रहेगा।</string>
+    <string name="action_keep_account">खाता रखें</string>
+    <string name="dialog_clear_cache_title">निर्यात कैश साफ़ करें?</string>
+    <string name="dialog_clear_cache_body">अस्थायी PNG, PDF, CSV और JSON शेयर फ़ाइलें हटाता है। आपकी यात्राएं और गियर लॉकर सुरक्षित रहते हैं।</string>
+    <string name="action_clear_cache">कैश साफ़ करें</string>
+    <string name="dialog_confirm_delete_title">स्थायी विलोपन की पुष्टि करें</string>
+    <string name="dialog_confirm_delete_body">अपना क्लाउड खाता और सिंक बैकअप स्थायी रूप से हटाने के लिए नीचे DELETE टाइप करें।</string>
+    <string name="label_type_delete">DELETE टाइप करें</string>
+    <string name="action_delete_permanently">स्थायी रूप से हटाएं</string>
+    <string name="dialog_reauth_title">हटाने के लिए पहचान सत्यापित करें</string>
+    <string name="dialog_reauth_your_account">आपका खाता</string>
+    <string name="dialog_reauth_body">सुरक्षा के लिए, %1$s हटाने से पहले अपना साइन-इन सत्यापित करें।</string>
+    <string name="label_current_password">वर्तमान पासवर्ड</string>
+    <string name="action_verify_google">Google से सत्यापित करें</string>
+    <string name="action_verify_delete">सत्यापित करें और हटाएं</string>
+    <string name="dialog_restore_json_title">JSON बैकअप पुनर्स्थापित करें</string>
+    <string name="btn_pick_json_file">.json बैकअप फ़ाइल चुनें</string>
+    <string name="label_paste_json">या PackStride JSON पेस्ट करें</string>
+    <string name="legal_privacy_offline_title">ऑफ़लाइन-प्रथम गारंटी</string>
+    <string name="legal_privacy_offline_body">PackStride आपका गियर लॉकर, यात्राएं, चेकलिस्ट और प्राथमिकताएं आपके डिवाइस पर स्थानीय रूप से सहेजता है। शून्य विज्ञापन, शून्य ट्रैकर और शून्य विश्लेषण SDK।</string>
+    <string name="legal_privacy_cloud_title">वैकल्पिक क्लाउड सिंक (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">FOSS संस्करण में कोई इंटरनेट अनुमति और कोई Google Play Services कोड नहीं है। बैकअप केवल तभी होता है जब आप मैन्युअल रूप से JSON फ़ाइल निर्यात करते हैं।</string>
+    <string name="legal_privacy_cloud_play" formatted="false">खाता बनाना या Google से साइन इन करना 100% वैकल्पिक है। सिंक करने पर आपका JSON स्नैपशॉट और प्राथमिकताएं अलग डेटाबेस में आपकी ID के तहत सहेजी जाती हैं। आप सेटिंग्स -&gt; खाता से कभी भी हटा सकते हैं।</string>
+    <string name="legal_terms_using_title">PackStride का उपयोग</string>
+    <string name="legal_terms_using_body">PackStride Apache 2.0 लाइसेंस के तहत योजना और वज़न गणना उपकरण के रूप में प्रदान किया गया है। सभी सूचियों का पूर्ण स्वामित्व आपके पास है।</string>
+    <string name="legal_terms_airline_title">वज़न और एयरलाइन सलाह</string>
+    <string name="legal_terms_airline_body">किराया वर्ग और मार्ग के अनुसार बैगेज नियम बदलते रहते हैं। प्रस्थान से पहले हमेशा अपनी एयरलाइन से आधिकारिक सीमा की पुष्टि करें।</string>
+    <string name="legal_terms_pro_title">Pro सुविधाएं और सदस्यताएं</string>
+    <string name="legal_terms_pro_body">मुख्य ऑफ़लाइन टूल मुफ़्त रहते हैं। बिलिंग सक्षम होने पर PackStride Pro प्लान Google Play Subscriptions से प्रबंधित होते हैं।</string>
+    <string name="legal_licenses_intro">PackStride Apache License Version 2.0 के अंतर्गत एक ओपन-सोर्स सॉफ़्टवेयर है।</string>
+    <string name="legal_licenses_play_list">मुख्य लाइब्रेरी:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">मुख्य लाइब्रेरी:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• FOSS बिल्ड में शून्य स्वामित्व या टेलीमेट्री लाइब्रेरी</string>
+    <string name="error_read_backup_file">चयनित बैकअप फ़ाइल पढ़ी नहीं जा सकी।</string>
+    <string name="share_backup_chooser">PackStride बैकअप निर्यात करें</string>
+    <string name="error_export_backup_file">बैकअप फ़ाइल निर्यात करने में असमर्थ।</string>
+    <string name="status_cleared_export_cache">%1$d कैश की गई निर्यात फ़ाइलें साफ़ की गईं।</string>
+    <string name="status_rate_app_fallback">Google Play या F-Droid पर PackStride को रेट करें!</string>
+    <string name="share_app_text">PackStride के साथ ऑफ़लाइन अपने बैकपैकिंग और कैरी-ऑन बैग का वज़न सटीक रखें: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">PackStride साझा करें</string>
+    <string name="error_no_share_handler">इस डिवाइस पर कोई शेयर हैंडलर नहीं मिला।</string>
+    <string name="feedback_email_subject">PackStride v%1$s फ़ीडबैक</string>
+    <string name="status_feedback_fallback">support@appfactory.io पर ईमेल करें या GitHub पर इश्यू खोलें।</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">सदस्यता और प्लान</string>
+    <string name="sub_choose_plan">अपना प्लान चुनें</string>
+    <string name="sub_btn_return_free">मुफ़्त प्लान पर लौटें</string>
+    <string name="sub_btn_unlock_plan">%1$s अनलॉक करें</string>
+    <string name="sub_btn_restore">खरीदारी पुनर्स्थापित करें</string>
+    <string name="sub_btn_manage_play">Play में प्रबंधित करें</string>
+    <string name="sub_play_manage_fallback">प्रबंधन के लिए Google Play Store -&gt; सदस्यताएं खोलें।</string>
+    <string name="sub_status_switched_free">PackStride मुफ़्त प्लान पर स्विच हो गया।</string>
+    <string name="sub_status_unlocked_live">अनलॉक हो गया: %1$s।</string>
+    <string name="sub_status_unlocked_preview">पूर्वावलोकन मोड में PackStride Pro अनलॉक हो गया (%1$s)।</string>
+    <string name="sub_hero_pro_body">सभी फ़ील्ड टूल अनलॉक: 42+ एयरलाइंस, किट A/B सिम्युलेटर, ग्रुप गियर स्प्लिट, LighterPack CSV और PNG/PDF मेनिफ़ेस्ट।</string>
+    <string name="sub_hero_free_body">मुख्य यात्रा चेकलिस्ट, गियर लॉकर, वज़न मैट्रिक्स और Markdown निर्यात हमेशा मुफ़्त हैं। उन्नत टूल्स के लिए अपग्रेड करें।</string>
+    <string name="sub_preview_pricing_note">Play Store बिलिंग शुरू होने तक पूर्वावलोकन मूल्य दिखाया गया है — Pro टूल्स कभी भी आज़माएं।</string>
+    <string name="sub_badge_active">सक्रिय</string>
+    <string name="sub_free_forever_title">हमेशा के लिए मुफ़्त शामिल</string>
+    <string name="sub_free_feature_1">असीमित यात्राएं, चेकलिस्ट और मास्टर गियर लॉकर</string>
+    <string name="sub_free_feature_2">श्रेणी वज़न मैट्रिक्स (बेस, पहना हुआ, उपभोग्य, कुल)</string>
+    <string name="sub_free_feature_3">3 स्टार्टर टेम्पलेट और Markdown / टेक्स्ट निर्यात</string>
+    <string name="sub_free_feature_4">Glance होम विजेट, ऐप शॉर्टकट और JSON बैकअप</string>
+    <string name="sub_pro_unlocked_title">PackStride Pro के साथ अनलॉक</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">ट्रेलहेड सिंक</string>
+    <string name="auth_topbar_offline">ऑफ़लाइन संस्करण</string>
+    <string name="auth_btn_continue_offline">बिना खाते के ऑफ़लाइन जारी रखें</string>
+    <string name="auth_preview_mode_pill">स्थानीय पूर्वावलोकन मोड: नेटवर्क सिंक के बिना डिवाइस पर सुरक्षित साइन-इन चलता है।</string>
+    <string name="auth_or_with_email">या ईमेल से</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">अपना गियर लॉकर और यात्राएं बैकअप करें</string>
+    <string name="auth_banner_title_offline" formatted="false">100% ऑफ़लाइन फ़ील्ड संस्करण</string>
+    <string name="auth_banner_body_cloud" formatted="false">वैकल्पिक क्लाउड सिंक आपके गियर वज़न, सूचियों और प्राथमिकताओं को सभी डिवाइस पर सुरक्षित रखता है। PackStride हमेशा ऑफ़लाइन-प्रथम है।</string>
+    <string name="auth_banner_body_offline">आपका गियर लॉकर, चेकलिस्ट और JSON बैकअप बिना ट्रैकर या नेटवर्क खाते के केवल इस डिवाइस पर रहते हैं।</string>
+    <string name="auth_foss_no_account">खाते की आवश्यकता नहीं</string>
+    <string name="auth_foss_body">यह ओपन-सोर्स बिल्ड पूरी तरह ऑफ़लाइन चलता है। डिवाइस के बीच बैकअप ले जाने के लिए सेटिंग्स में JSON निर्यात और पुनर्स्थापना का उपयोग करें।</string>
+    <string name="auth_btn_return_settings">सेटिंग्स पर लौटें</string>
+    <string name="auth_mode_sign_in">साइन इन</string>
+    <string name="auth_mode_create_account">खाता बनाएं</string>
+    <string name="auth_btn_google">Google के साथ जारी रखें</string>
+    <string name="auth_label_trail_name">ट्रेल नाम (वैकल्पिक)</string>
+    <string name="auth_label_email">ईमेल पता</string>
+    <string name="auth_btn_sign_in_email">ईमेल से साइन इन करें</string>
+    <string name="auth_btn_create_account">PackStride खाता बनाएं</string>
+    <string name="auth_label_password">पासवर्ड</string>
+    <string name="auth_cd_hide_password">पासवर्ड छिपाएं</string>
+    <string name="auth_cd_show_password">पासवर्ड दिखाएं</string>
+    <string name="auth_label_confirm_password">पासवर्ड की पुष्टि करें</string>
+    <string name="auth_btn_forgot_password">पासवर्ड भूल गए?</string>
+    <string name="auth_reset_dialog_title">पासवर्ड रीसेट करें</string>
+    <string name="auth_reset_dialog_body">अपने PackStride खाते का ईमेल पता दर्ज करें और हम रीसेट लिंक भेजेंगे।</string>
+    <string name="auth_btn_send_reset">रीसेट लिंक भेजें</string>
+</resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import io.appfactory.packstride.BuildConfig
+import io.appfactory.packstride.R
 import io.appfactory.packstride.data.export.TripManifestRenderer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,7 @@ internal fun importBackupUri(context: Context, uri: Uri, scope: CoroutineScope, 
         if (!content.isNullOrBlank()) {
             viewModel.onAction(SettingsAction.RestoreBackup(content))
         } else {
-            viewModel.onAction(SettingsAction.ShowStatus("Could not read selected backup file."))
+            viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.error_read_backup_file)))
         }
     }
 }
@@ -35,9 +36,14 @@ internal fun exportJsonBackup(context: Context, scope: CoroutineScope, viewModel
                 withContext(Dispatchers.IO) {
                     TripManifestRenderer.writeTextArtifact(context, "packstride-backup.json", json)
                 }
-            TripManifestRenderer.shareFile(context, file, "application/json", "Export PackStride Backup")
+            TripManifestRenderer.shareFile(
+                context,
+                file,
+                "application/json",
+                context.getString(R.string.share_backup_chooser),
+            )
         }.onFailure {
-            viewModel.onAction(SettingsAction.ShowStatus("Unable to export backup file."))
+            viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.error_export_backup_file)))
         }
     }
 }
@@ -56,7 +62,7 @@ internal fun clearExportCache(context: Context, scope: CoroutineScope, viewModel
                 }
                 count
             }
-        viewModel.onAction(SettingsAction.ShowStatus("Cleared $removed cached export files."))
+        viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.status_cleared_export_cache, removed)))
     }
 }
 
@@ -70,22 +76,20 @@ internal fun openRateApp(context: Context, onStatus: (String) -> Unit) {
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg")),
             )
         }.isSuccess
-    if (!opened) onStatus("Rate PackStride on Google Play or F-Droid!")
+    if (!opened) onStatus(context.getString(R.string.status_rate_app_fallback))
 }
 
 internal fun sharePackStrideApp(context: Context, onStatus: (String) -> Unit) {
-    val shareText =
-        "Dial in your ultralight backpacking & carry-on pack weights offline with PackStride: " +
-            "https://github.com/maansinghsidhu/pack-stride"
+    val shareText = context.getString(R.string.share_app_text)
     val intent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
     runCatching {
-        context.startActivity(Intent.createChooser(intent, "Share PackStride"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_app_chooser)))
     }.onFailure {
-        onStatus("No share handler found on this device.")
+        onStatus(context.getString(R.string.error_no_share_handler))
     }
 }
 
@@ -93,10 +97,10 @@ internal fun sendFeedback(context: Context, onStatus: (String) -> Unit) {
     val intent =
         Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:support@appfactory.io")
-            putExtra(Intent.EXTRA_SUBJECT, "PackStride v${BuildConfig.VERSION_NAME} Feedback")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject, BuildConfig.VERSION_NAME))
         }
     val launched = runCatching { context.startActivity(intent) }.isSuccess
     if (!launched) {
-        onStatus("Email support@appfactory.io or open an issue on GitHub.")
+        onStatus(context.getString(R.string.status_feedback_fallback))
     }
 }

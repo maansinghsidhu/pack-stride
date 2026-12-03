@@ -1,0 +1,6 @@
+Erste Veröffentlichung v1.0.0 von PackStride:
+- Offline-Ausrüstungslager (g/oz/lb/kg, Basis/Am Körper/Verbrauch)
+- Interaktive Kategorie-Gewichtsmatrix & Packlisten
+- 3 Starter-Vorlagen & Markdown-/Klartext-Export
+- Pro-Vorschau: 42+ Airline-Prüfer, Kit A/B Simulator, Gruppenteilung, LighterPack CSV & PNG/PDF-Manifeste
+- Jetpack-Glance-Widget & App-Shortcuts

@@ -38,11 +38,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.AirlineBagMode
 import io.appfactory.packstride.domain.model.AirlinePreset
@@ -77,7 +80,7 @@ fun AirlineValidatorSection(
                 FilterChip(
                     selected = state.bagMode == mode,
                     onClick = { onSelectMode(mode) },
-                    label = { Text(mode.label) },
+                    label = { Text(stringResource(mode.labelRes)) },
                     modifier = Modifier.testTag("bag_mode_${mode.name}"),
                 )
             }
@@ -85,7 +88,7 @@ fun AirlineValidatorSection(
         OutlinedTextField(
             value = state.airlineSearch,
             onValueChange = onSearchChange,
-            label = { Text("Search 42+ Global Airlines (IATA or region)") },
+            label = { Text(stringResource(R.string.airline_search_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_airline_search"),
         )
@@ -119,18 +122,34 @@ private fun ActiveAirlineCard(validation: AirlineValidationResult, unit: WeightU
                 AirlineStatusBadge(status = validation.status)
             }
             AirlineScaleGauge(utilizationFraction = validation.utilizationFraction, status = validation.status)
-            val capStr = validation.limitGrams?.let { WeightUnitConverter.format(it, unit) } ?: "Unrestricted"
+            val capStr =
+                validation.limitGrams?.let { WeightUnitConverter.format(it, unit) }
+                    ?: stringResource(R.string.airline_unrestricted)
             val bagStr = WeightUnitConverter.format(validation.actualBagGrams, unit)
             val deltaText =
                 when {
                     validation.limitGrams == null -> validation.airline.dimensionsSummary
-                    validation.deltaGrams >= 0 -> "${WeightUnitConverter.format(validation.deltaGrams, unit)} headroom"
-                    else -> "Trim ${WeightUnitConverter.format(-validation.deltaGrams, unit)} to clear limit"
+                    validation.deltaGrams >= 0 ->
+                        stringResource(
+                            R.string.airline_headroom,
+                            WeightUnitConverter.format(validation.deltaGrams, unit),
+                        )
+                    else ->
+                        stringResource(
+                            R.string.airline_trim_to_clear,
+                            WeightUnitConverter.format(-validation.deltaGrams, unit),
+                        )
                 }
-            Text("Pack: $bagStr / Cap: $capStr ($deltaText)", style = MonoMetrics.Small)
+            Text(
+                stringResource(R.string.airline_pack_cap_format, bagStr, capStr, deltaText),
+                style = MonoMetrics.Small,
+            )
             if (validation.trimCandidates.isNotEmpty()) {
                 Text(
-                    "Heaviest items to trim: ${validation.trimCandidates.take(3).joinToString { it.name }}",
+                    stringResource(
+                        R.string.airline_heaviest_trim,
+                        validation.trimCandidates.take(3).joinToString { it.name },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,10 +162,10 @@ private fun ActiveAirlineCard(validation: AirlineValidationResult, unit: WeightU
 private fun AirlineStatusBadge(status: AirlineValidationStatus) {
     val label =
         when (status) {
-            AirlineValidationStatus.PASS_SAFE -> "PASS · SAFE MARGIN"
-            AirlineValidationStatus.NEAR_LIMIT -> "NEAR LIMIT"
-            AirlineValidationStatus.OVERWEIGHT -> "OVERWEIGHT ALERT"
-            AirlineValidationStatus.NO_LIMIT_PUBLISHED -> "NO WEIGHT CAP PUBLISHED"
+            AirlineValidationStatus.PASS_SAFE -> stringResource(R.string.airline_status_pass)
+            AirlineValidationStatus.NEAR_LIMIT -> stringResource(R.string.airline_status_near)
+            AirlineValidationStatus.OVERWEIGHT -> stringResource(R.string.airline_status_overweight)
+            AirlineValidationStatus.NO_LIMIT_PUBLISHED -> stringResource(R.string.airline_status_no_cap)
         }
     val containerColor =
         when (status) {
@@ -166,7 +185,9 @@ private fun AirlinePresetRow(
     unit: WeightUnit,
     onClick: () -> Unit,
 ) {
-    val capText = res.limitGrams?.let { WeightUnitConverter.format(it, unit) } ?: "No wt cap"
+    val capText =
+        res.limitGrams?.let { WeightUnitConverter.format(it, unit) }
+            ?: stringResource(R.string.airline_no_wt_cap)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color =
@@ -221,7 +242,7 @@ fun KitSwapSimulatorSection(
         Button(
             onClick = { showAddDialog = true },
             modifier = Modifier.fillMaxWidth().testTag("btn_add_swap"),
-        ) { Text("+ Add Custom Gear Swap") }
+        ) { Text(stringResource(R.string.swap_btn_add_custom)) }
         state.kitSwapSummary.pairDeltas.forEach { delta ->
             KitSwapPairCard(delta = delta, unit = unit, onToggle = { onToggleSwap(delta.pair.id, it) })
         }
@@ -242,10 +263,14 @@ fun KitSwapSimulatorSection(
 private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
     TopographicContourCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Kit A vs. Kit B Shave Simulator", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.swap_summary_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("KIT A BASE", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(
+                        stringResource(R.string.swap_kit_a_base),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
                     Text(
                         WeightUnitConverter.format(sim.kitABaseWeightGrams, unit),
                         style = MonoMetrics.Medium,
@@ -254,7 +279,11 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("KIT B SIMULATED", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(
+                        stringResource(R.string.swap_kit_b_sim),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
                     Text(
                         WeightUnitConverter.format(sim.kitBBaseWeightGrams, unit),
                         style = MonoMetrics.Medium,
@@ -264,7 +293,11 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                     )
                 }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text("NET SHAVED", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(
+                        stringResource(R.string.swap_net_shaved),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
                     Text(
                         WeightUnitConverter.formatDelta(-sim.netSavingsGrams, unit),
                         style = MonoMetrics.Medium,
@@ -275,7 +308,7 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                 }
             }
             Text(
-                "${sim.enabledSwapCount} active swaps · ${sim.savingsPercent.toInt()}% base weight reduction",
+                stringResource(R.string.swap_summary_stats, sim.enabledSwapCount, sim.savingsPercent.toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -302,7 +335,7 @@ private fun KitSwapPairCard(delta: KitSwapPairDelta, unit: WeightUnit, onToggle:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Saves ${WeightUnitConverter.format(delta.deltaGrams, unit)}",
+                    stringResource(R.string.swap_saves_format, WeightUnitConverter.format(delta.deltaGrams, unit)),
                     style = MonoMetrics.Small,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -318,16 +351,18 @@ private fun KitSwapPairCard(delta: KitSwapPairDelta, unit: WeightUnit, onToggle:
 
 @Composable
 private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (KitSwapPair) -> Unit) {
+    val context = LocalContext.current
     var title by rememberSaveable { mutableStateOf("") }
     var itemA by rememberSaveable { mutableStateOf("") }
     var weightA by rememberSaveable { mutableStateOf("") }
     var itemB by rememberSaveable { mutableStateOf("") }
     var weightB by rememberSaveable { mutableStateOf("") }
     var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
+    val unitShort = stringResource(unit.shortLabelRes)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Gear Swap Pair") },
+        title = { Text(stringResource(R.string.dialog_new_swap_title)) },
         text = {
             Column(
                 modifier = Modifier.imePadding().verticalScroll(rememberScrollState()),
@@ -339,26 +374,26 @@ private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (Ki
                         title = it
                         errorMsg = null
                     },
-                    label = { Text("Swap Label") },
+                    label = { Text(stringResource(R.string.label_swap_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(value = itemA, onValueChange = {
                     itemA = it
-                }, label = { Text("Kit A Item") }, singleLine = true)
+                }, label = { Text(stringResource(R.string.label_kit_a_item)) }, singleLine = true)
                 OutlinedTextField(
                     value = weightA,
                     onValueChange = { weightA = it },
-                    label = { Text("Kit A Weight (${unit.shortLabel})") },
+                    label = { Text(stringResource(R.string.label_kit_a_weight, unitShort)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
                 OutlinedTextField(value = itemB, onValueChange = {
                     itemB = it
-                }, label = { Text("Kit B Item") }, singleLine = true)
+                }, label = { Text(stringResource(R.string.label_kit_b_item)) }, singleLine = true)
                 OutlinedTextField(
                     value = weightB,
                     onValueChange = { weightB = it },
-                    label = { Text("Kit B Weight (${unit.shortLabel})") },
+                    label = { Text(stringResource(R.string.label_kit_b_weight, unitShort)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
@@ -371,13 +406,13 @@ private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (Ki
             Button(onClick = {
                 val pair = buildValidatedPair(SwapDraft(title, itemA, weightA, itemB, weightB), unit)
                 if (pair == null) {
-                    errorMsg = "Fill in all item names and numeric weights"
+                    errorMsg = context.getString(R.string.error_fill_swap_fields)
                     return@Button
                 }
                 onAdd(pair)
-            }) { Text("Add Swap") }
+            }) { Text(stringResource(R.string.action_add_swap)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -429,7 +464,7 @@ fun GroupSplitSection(
             OutlinedTextField(
                 value = newHiker,
                 onValueChange = { newHiker = it },
-                label = { Text("Add Hiker / Traveler") },
+                label = { Text(stringResource(R.string.label_add_hiker)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("input_hiker_name"),
             )
@@ -441,7 +476,7 @@ fun GroupSplitSection(
                     }
                 },
                 modifier = Modifier.testTag("btn_add_hiker"),
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.action_add)) }
         }
         val maxMemberGrams = split.memberLoads.maxOfOrNull { it.totalLoadGrams }?.coerceAtLeast(1.0) ?: 1.0
         split.memberLoads.forEach { load ->
@@ -453,13 +488,16 @@ fun GroupSplitSection(
                 onRemove = { onRemoveMember(load.member.id) },
             )
         }
-        Text("Tap items to mark Shared / Personal", style = MaterialTheme.typography.titleSmall)
-        val defaultOwner = state.activeTrip?.groupMembers?.firstOrNull()?.name ?: "Me"
+        Text(stringResource(R.string.group_tap_to_mark), style = MaterialTheme.typography.titleSmall)
+        val defaultOwner =
+            state.activeTrip?.groupMembers?.firstOrNull()?.name
+                ?: stringResource(R.string.group_default_me)
+        val unassignedLabel = stringResource(R.string.group_unassigned)
         state.tripItems.forEach { item ->
             val ownerName =
                 if (item.isShared) {
                     state.activeTrip?.groupMembers?.firstOrNull { it.id == item.assignedMemberId }?.name
-                        ?: "Unassigned"
+                        ?: unassignedLabel
                 } else {
                     defaultOwner
                 }
@@ -481,18 +519,21 @@ private fun GroupBalanceCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Group Load Balance", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.group_balance_title), style = MaterialTheme.typography.titleMedium)
                 Text("${split.balanceScorePercent}%", style = MonoMetrics.Large)
             }
             Text(
-                "Avg load: ${WeightUnitConverter.format(split.averageMemberLoadGrams, unit)} · " +
-                    "Unassigned shared: ${WeightUnitConverter.format(split.unassignedSharedGrams, unit)}",
+                stringResource(
+                    R.string.group_avg_unassigned,
+                    WeightUnitConverter.format(split.averageMemberLoadGrams, unit),
+                    WeightUnitConverter.format(split.unassignedSharedGrams, unit),
+                ),
                 style = MonoMetrics.Small,
             )
             Button(
                 onClick = onAutoBalance,
                 modifier = Modifier.fillMaxWidth().testTag("btn_auto_balance"),
-            ) { Text("Auto-Balance Shared Gear") }
+            ) { Text(stringResource(R.string.group_btn_auto_balance)) }
         }
     }
 }
@@ -533,7 +574,7 @@ private fun HikerLoadCard(
                     )
                     if (canRemove) {
                         IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Remove hiker")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_remove_hiker))
                         }
                     }
                 }
@@ -543,8 +584,11 @@ private fun HikerLoadCard(
                 modifier = Modifier.fillMaxWidth().height(8.dp),
             )
             Text(
-                "Personal: ${WeightUnitConverter.format(load.personalGrams, unit)} · " +
-                    "Shared: ${WeightUnitConverter.format(load.assignedSharedGrams, unit)}",
+                stringResource(
+                    R.string.group_personal_shared,
+                    WeightUnitConverter.format(load.personalGrams, unit),
+                    WeightUnitConverter.format(load.assignedSharedGrams, unit),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -582,7 +626,12 @@ private fun GroupItemAssignRow(item: TripItem, ownerName: String, unit: WeightUn
             FilterChip(
                 selected = item.isShared,
                 onClick = onToggle,
-                label = { Text(if (item.isShared) "Shared" else "Personal", maxLines = 1) },
+                label = {
+                    Text(
+                        stringResource(if (item.isShared) R.string.group_chip_shared else R.string.group_chip_personal),
+                        maxLines = 1,
+                    )
+                },
             )
         }
     }
@@ -598,7 +647,7 @@ fun CsvAndManifestSection(
 ) {
     var csvText by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("LighterPack CSV Import & Export", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.csv_section_title), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {
@@ -608,15 +657,15 @@ fun CsvAndManifestSection(
                         "Titanium Spork,Kitchen,Long handle,1,16,gram,,,,"
                 },
                 modifier = Modifier.weight(1f).testTag("btn_load_sample_csv"),
-            ) { Text("Load Sample CSV", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            ) { Text(stringResource(R.string.csv_btn_load_sample), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             OutlinedButton(onClick = onPickCsvFile, modifier = Modifier.weight(1f)) {
-                Text("Open .csv File", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.csv_btn_open_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         OutlinedTextField(
             value = csvText,
             onValueChange = { csvText = it },
-            label = { Text("Paste LighterPack CSV here") },
+            label = { Text(stringResource(R.string.csv_paste_label)) },
             minLines = 4,
             maxLines = 8,
             modifier = Modifier.fillMaxWidth().testTag("input_csv_text"),
@@ -625,17 +674,17 @@ fun CsvAndManifestSection(
             onClick = { if (csvText.isNotBlank()) onImportCsv(csvText) },
             enabled = csvText.isNotBlank(),
             modifier = Modifier.fillMaxWidth().testTag("btn_import_csv"),
-        ) { Text("Import CSV into Active Trip") }
+        ) { Text(stringResource(R.string.csv_btn_import)) }
         Spacer(modifier = Modifier.height(4.dp))
-        Text("Printable Visual Manifests & CSV Export", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.csv_manifests_title), style = MaterialTheme.typography.titleMedium)
         OutlinedButton(onClick = onExportCsv, modifier = Modifier.fillMaxWidth().testTag("btn_export_csv")) {
-            Text("Export LighterPack CSV")
+            Text(stringResource(R.string.csv_btn_export_csv))
         }
         OutlinedButton(onClick = onExportPng, modifier = Modifier.fillMaxWidth().testTag("btn_export_png")) {
-            Text("Generate & Share Visual Gear-Grid PNG")
+            Text(stringResource(R.string.csv_btn_export_png))
         }
         OutlinedButton(onClick = onExportPdf, modifier = Modifier.fillMaxWidth().testTag("btn_export_pdf")) {
-            Text("Generate & Share PDF Trip Manifest")
+            Text(stringResource(R.string.csv_btn_export_pdf))
         }
     }
 }

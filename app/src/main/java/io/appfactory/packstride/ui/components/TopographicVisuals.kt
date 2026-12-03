@@ -44,11 +44,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.AirlineValidationStatus
 import io.appfactory.packstride.domain.model.CategoryWeightSlice
@@ -187,24 +192,29 @@ fun CategoryStackedBarChart(
         ) {
             if (slices.isNotEmpty()) {
                 val sliceColors = slices.associate { it.category to categoryColor(it.category) }
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    var startX = 0f
-                    val gap = if (slices.size > 1) 2.dp.toPx() else 0f
-                    val usableWidth = (size.width - gap * (slices.size - 1)).coerceAtLeast(1f)
-                    slices.forEach { slice ->
-                        val remaining = (size.width - startX).coerceAtLeast(0f)
-                        val w = (slice.fractionOfSkinOut.coerceAtLeast(0.02f) * usableWidth)
-                            .coerceAtMost(remaining)
-                        val isDimmed = selectedCategory != null && selectedCategory != slice.category
-                        val baseColor = sliceColors.getValue(slice.category)
-                        val color = baseColor.copy(alpha = if (isDimmed) 0.35f else 1f)
-                        drawRoundRect(
-                            color = color,
-                            topLeft = Offset(startX, 0f),
-                            size = Size(w, size.height),
-                            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
-                        )
-                        startX += w + gap
+                    withTransform({
+                        if (isRtl) scale(-1f, 1f, pivot = Offset(size.width / 2f, size.height / 2f))
+                    }) {
+                        var startX = 0f
+                        val gap = if (slices.size > 1) 2.dp.toPx() else 0f
+                        val usableWidth = (size.width - gap * (slices.size - 1)).coerceAtLeast(1f)
+                        slices.forEach { slice ->
+                            val remaining = (size.width - startX).coerceAtLeast(0f)
+                            val w = (slice.fractionOfSkinOut.coerceAtLeast(0.02f) * usableWidth)
+                                .coerceAtMost(remaining)
+                            val isDimmed = selectedCategory != null && selectedCategory != slice.category
+                            val baseColor = sliceColors.getValue(slice.category)
+                            val color = baseColor.copy(alpha = if (isDimmed) 0.35f else 1f)
+                            drawRoundRect(
+                                color = color,
+                                topLeft = Offset(startX, 0f),
+                                size = Size(w, size.height),
+                                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                            )
+                            startX += w + gap
+                        }
                     }
                 }
             }
@@ -262,7 +272,12 @@ private fun CategorySliceLegendChip(
                 Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(categoryColor(slice.category)))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "${slice.category.shortName} · $weightText ($pct%)",
+                    text = stringResource(
+                        R.string.chart_slice_legend_format,
+                        stringResource(slice.category.shortNameRes),
+                        weightText,
+                        pct,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1,
@@ -289,32 +304,37 @@ fun AirlineScaleGauge(utilizationFraction: Float, status: AirlineValidationStatu
         }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val markerColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Canvas(modifier = modifier.fillMaxWidth().height(18.dp)) {
-        val barHeight = 12.dp.toPx()
-        val top = (size.height - barHeight) / 2f
-        val maxScale = 1.25f
-        val capX = (1.0f / maxScale) * size.width
-        drawRoundRect(
-            color = trackColor,
-            topLeft = Offset(0f, top),
-            size = Size(size.width, barHeight),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-        )
-        val fillWidth = ((animatedFill / maxScale) * size.width).coerceIn(0f, size.width)
-        drawRoundRect(
-            color = fillColor,
-            topLeft = Offset(0f, top),
-            size = Size(fillWidth, barHeight),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-        )
-        drawLine(
-            color = markerColor,
-            start = Offset(capX, 0f),
-            end = Offset(capX, size.height),
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
+        withTransform({
+            if (isRtl) scale(-1f, 1f, pivot = Offset(size.width / 2f, size.height / 2f))
+        }) {
+            val barHeight = 12.dp.toPx()
+            val top = (size.height - barHeight) / 2f
+            val maxScale = 1.25f
+            val capX = (1.0f / maxScale) * size.width
+            drawRoundRect(
+                color = trackColor,
+                topLeft = Offset(0f, top),
+                size = Size(size.width, barHeight),
+                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+            )
+            val fillWidth = ((animatedFill / maxScale) * size.width).coerceIn(0f, size.width)
+            drawRoundRect(
+                color = fillColor,
+                topLeft = Offset(0f, top),
+                size = Size(fillWidth, barHeight),
+                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+            )
+            drawLine(
+                color = markerColor,
+                start = Offset(capX, 0f),
+                end = Offset(capX, size.height),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
@@ -329,22 +349,22 @@ fun ProGateBanner(feature: ProFeature, onUnlockPreview: () -> Unit, modifier: Mo
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "Pro feature",
+                    contentDescription = stringResource(R.string.cd_pro_feature),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
                 Text(
-                    text = "PRO FIELD TOOL",
+                    text = stringResource(R.string.pro_field_tool_badge),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
             Text(
-                text = feature.title,
+                text = stringResource(feature.titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Text(
-                text = feature.subtitle,
+                text = stringResource(feature.subtitleRes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -357,7 +377,7 @@ fun ProGateBanner(feature: ProFeature, onUnlockPreview: () -> Unit, modifier: Mo
                 ),
                 modifier = Modifier.testTag("btn_unlock_pro_preview"),
             ) {
-                Text("Explore PackStride Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.action_explore_pro), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

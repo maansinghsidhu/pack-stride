@@ -2,6 +2,8 @@
 
 **Ultralight travel & backpacking gear weight calculator, carry-on luggage weight validator, and smart packing matrix — 100% offline, open source, and zero ads.**
 
+> **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-teal.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Android-API%2026%2B-brightgreen.svg)](app/build.gradle.kts)
 [![FOSS](https://img.shields.io/badge/FOSS-Zero%20Trackers-0F766E.svg)](app/src/foss/)

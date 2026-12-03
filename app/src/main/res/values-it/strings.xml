@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PackStride</string>
+    <string name="widget_description">Avanzamento bagaglio del viaggio attivo, peso base e peso totale dello zaino.</string>
+    <string name="shortcut_new_trip_short">Nuovo viaggio</string>
+    <string name="shortcut_new_trip_long">Crea una nuova lista viaggio</string>
+    <string name="shortcut_quick_add_short">Aggiungi gear</string>
+    <string name="shortcut_quick_add_long">Aggiungi rapidamente attrezzatura al deposito</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">Viaggi</string>
+    <string name="nav_locker">Deposito</string>
+    <string name="nav_toolbox">Strumenti</string>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">GRATIS</string>
+    <string name="status_signed_in_cloud_backup">Accesso al backup cloud effettuato.</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Predefinita di sistema</string>
+    <string name="settings_language_title">Lingua dell\'app</string>
+    <string name="settings_language_change">Cambia</string>
+    <string name="settings_language_dialog_title">Seleziona lingua dell\'app</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Annulla</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_save">Salva</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_done">Fatto</string>
+    <string name="action_add">Aggiungi</string>
+    <string name="action_continue">Continua</string>
+    <string name="action_restore">Ripristina</string>
+    <string name="action_back">Indietro</string>
+    <string name="common_none">Nessuno</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">Grammi</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">Once</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">Libbre</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">Chilogrammi</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">Base</string>
+    <string name="class_worn">Indossato</string>
+    <string name="class_consumable">Consumabile</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">Riparo &amp; tarp</string>
+    <string name="cat_shelter_short">Riparo</string>
+    <string name="cat_sleep_name">Sistema notte</string>
+    <string name="cat_sleep_short">Notte</string>
+    <string name="cat_packs_name">Zaini &amp; sacche</string>
+    <string name="cat_packs_short">Zaini</string>
+    <string name="cat_cooking_name">Cucina &amp; acqua</string>
+    <string name="cat_cooking_short">Cucina</string>
+    <string name="cat_clothing_name">Abbigliamento &amp; strati</string>
+    <string name="cat_clothing_short">Vestiario</string>
+    <string name="cat_electronics_name">Tech &amp; energia</string>
+    <string name="cat_electronics_short">Tech</string>
+    <string name="cat_hygiene_name">Igiene &amp; pronto soccorso</string>
+    <string name="cat_hygiene_short">Igiene</string>
+    <string name="cat_safety_name">Navigazione &amp; sicurezza</string>
+    <string name="cat_safety_short">Sicurezza</string>
+    <string name="cat_misc_name">Varie &amp; essenziali</string>
+    <string name="cat_misc_short">Varie</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Luce diurna</string>
+    <string name="theme_dark">Alpino scuro</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">Validatore bagaglio a mano e stiva</string>
+    <string name="pro_airline_subtitle">Avvisi istantanei sui limiti di oltre 42 compagnie aeree (kg/lb)</string>
+    <string name="pro_swaps_title">Simulatore Kit A vs Kit B</string>
+    <string name="pro_swaps_subtitle">Confronta upgrade ultraleggeri e calcola grammi e once risparmiate</string>
+    <string name="pro_group_title">Divisione attrezzatura di gruppo</string>
+    <string name="pro_group_subtitle">Assegna e bilancia tende, fornelli e kit medici tra escursionisti</string>
+    <string name="pro_csv_title">Importazione &amp; esportazione CSV LighterPack</string>
+    <string name="pro_csv_subtitle">CSV RFC 4180 compatibile con le liste LighterPack</string>
+    <string name="pro_manifest_title">Manifesto visivo PNG &amp; PDF</string>
+    <string name="pro_manifest_subtitle">Genera manifesti stampabili e griglie visive offline</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">Bagaglio a mano</string>
+    <string name="bag_mode_personal_item">Oggetto personale</string>
+    <string name="bag_mode_checked">Bagaglio in stiva</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">Escursione 1 notte (3 stagioni)</string>
+    <string name="template_overnight_subtitle">Kit alpino ultraleggero sotto i 4 kg</string>
+    <string name="template_weekend_name">Weekend in cabina</string>
+    <string name="template_weekend_subtitle">Conforme al limite globale di 7 kg</string>
+    <string name="template_nomad_name">Kit tech nomade digitale</string>
+    <string name="template_nomad_subtitle">Lavoro remoto + limite cabina UE 8 kg</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">Pass mensile sentiero</string>
+    <string name="plan_monthly_period">/ mese</string>
+    <string name="plan_monthly_desc">Accesso mensile flessibile a tutti gli strumenti Pro.</string>
+    <string name="plan_yearly_title">Annuale Thru-Hiker</string>
+    <string name="plan_yearly_period">/ anno</string>
+    <string name="plan_yearly_badge" formatted="false">Risparmia 44%</string>
+    <string name="plan_yearly_desc">Un anno intero di validatore aereo, simulatore, gruppo ed export.</string>
+    <string name="plan_lifetime_title">Campo base a vita</string>
+    <string name="plan_lifetime_period">una tantum</string>
+    <string name="plan_lifetime_badge">Miglior valore</string>
+    <string name="plan_lifetime_desc">PackStride Pro per sempre con tutti i futuri strumenti offline.</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">Tutto</string>
+    <string name="filter_to_pack">Da preparare</string>
+    <string name="toolbox_tab_airline">Compagnia</string>
+    <string name="toolbox_tab_swaps">Risparmia g</string>
+    <string name="toolbox_tab_group">Gruppo</string>
+    <string name="toolbox_tab_csv">CSV &amp; PDF</string>
+    <string name="legal_privacy_title">Informativa sulla privacy</string>
+    <string name="legal_terms_title">Termini di servizio</string>
+    <string name="legal_licenses_title">Licenze open-source</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Funzione Pro</string>
+    <string name="pro_field_tool_badge">STRUMENTO PRO</string>
+    <string name="action_explore_pro">Scopri PackStride Pro</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · VIAGGIO ATTIVO</string>
+    <string name="widget_label_base">BASE</string>
+    <string name="widget_label_pack_total">TOTALE ZAINO</string>
+    <string name="widget_empty_progress">Crea il tuo primo viaggio</string>
+    <string name="widget_error_progress">Tocca per aprire la lista</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d preparati (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">Aggiungi attrezzatura al viaggio</string>
+    <string name="trips_matrix_title">Matrice peso per categoria</string>
+    <string name="trips_clear_slice">Azzera filtro</string>
+    <string name="trips_filtered_empty">Nessun articolo corrisponde al filtro</string>
+    <string name="trips_show_all_items">Mostra tutto</string>
+    <string name="trips_delete_title">Eliminare viaggio?</string>
+    <string name="trips_delete_message">Eliminare \"%1$s\"? Gli articoli nel deposito principale resteranno al sicuro.</string>
+    <string name="share_markdown_subject">Lista %1$s</string>
+    <string name="share_markdown_chooser">Condividi Markdown</string>
+    <string name="share_plain_subject">Checklist %1$s</string>
+    <string name="share_plain_chooser">Condividi checklist</string>
+    <string name="error_no_share_app">Nessuna app di condivisione trovata.</string>
+    <string name="share_csv_chooser">Condividi CSV LighterPack</string>
+    <string name="error_export_csv">Impossibile esportare il CSV LighterPack.</string>
+    <string name="share_png_chooser">Condividi griglia PNG</string>
+    <string name="error_export_png">Impossibile generare il manifesto PNG.</string>
+    <string name="share_pdf_chooser">Condividi manifesto PDF</string>
+    <string name="error_export_pdf">Impossibile generare il manifesto PDF.</string>
+    <string name="cd_export_packing_list">Esporta lista bagaglio</string>
+    <string name="btn_plus_trip">+ Viaggio</string>
+    <string name="cd_delete_trip">Elimina viaggio</string>
+    <string name="trips_under_target">Sotto obiettivo di %1$s</string>
+    <string name="trips_over_target">Oltre obiettivo di %1$s</string>
+    <string name="metric_base_weight">PESO BASE</string>
+    <string name="metric_pack_total">TOTALE ZAINO</string>
+    <string name="metric_skin_out">PESO TOTALE</string>
+    <string name="cd_packed">Preparato</string>
+    <string name="cd_decrease_qty">Riduci quantità</string>
+    <string name="cd_increase_qty">Aumenta quantità</string>
+    <string name="cd_remove_from_trip">Rimuovi dal viaggio</string>
+    <string name="trips_empty_title">Nessun viaggio attivo</string>
+    <string name="trips_empty_subtitle">Inizia da un modello ultraleggero o crea una lista personalizzata.</string>
+    <string name="trips_btn_create_custom">Crea viaggio personalizzato</string>
+    <string name="trips_template_items_format">%1$s (%2$d articoli)</string>
+    <string name="dialog_new_trip_title">Nuovo viaggio</string>
+    <string name="error_trip_name_required">Inserisci un nome o tocca un modello sopra</string>
+    <string name="error_positive_target_weight">Inserisci un peso obiettivo positivo o lascia vuoto</string>
+    <string name="action_create_trip">Crea viaggio</string>
+    <string name="trips_start_from_template">Parti da un modello</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d articoli</string>
+    <string name="trips_or_create_custom">Oppure crea viaggio personalizzato</string>
+    <string name="label_trip_name">Nome viaggio</string>
+    <string name="label_trip_subtitle">Nota rotta / compagnia (opzionale)</string>
+    <string name="label_target_base_weight">Peso base obiettivo (%1$s)</string>
+    <string name="error_valid_item_name_weight">Inserisci un nome valido e peso non negativo</string>
+    <string name="action_add_item">Aggiungi articolo</string>
+    <string name="tab_from_locker">Dal deposito</string>
+    <string name="tab_quick_new">Nuovo rapido</string>
+    <string name="label_search_master_gear">Cerca nel deposito</string>
+    <string name="label_item_name">Nome articolo</string>
+    <string name="label_weight_with_unit">Peso (%1$s)</string>
+    <string name="label_shared_group_gear">Attrezzatura condivisa di gruppo</string>
+    <string name="dialog_export_title">Esporta %1$s</string>
+    <string name="export_free_offline">Esportazioni gratuite offline</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">Testo semplice</string>
+    <string name="export_pro_unlocked">Esportazioni Pro (Sbloccato)</string>
+    <string name="export_pro_locked">Esportazioni Pro (Attiva nelle Impostazioni)</string>
+    <string name="export_share_csv">Condividi CSV LighterPack</string>
+    <string name="export_share_png">Condividi griglia PNG</string>
+    <string name="export_share_pdf">Condividi manifesto PDF</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">Aggiungi attrezzatura</string>
+    <string name="locker_this_item">questo articolo</string>
+    <string name="locker_delete_title">Eliminare attrezzatura?</string>
+    <string name="locker_delete_message">Rimuovere \"%1$s\" dal tuo deposito principale?</string>
+    <string name="locker_empty_title">Nessuna attrezzatura trovata</string>
+    <string name="locker_empty_subtitle">Prova a cancellare i filtri o aggiungi articoli con il pulsante +.</string>
+    <string name="locker_reset_filters">Reimposta filtri</string>
+    <string name="locker_search_placeholder">Cerca tra %1$d articoli per nome o marca</string>
+    <string name="filter_favorites">Preferiti</string>
+    <string name="cd_toggle_favorite">Cambia preferito</string>
+    <string name="cd_edit_gear">Modifica attrezzatura</string>
+    <string name="cd_delete_gear">Elimina attrezzatura</string>
+    <string name="dialog_add_master_gear">Aggiungi al deposito</string>
+    <string name="dialog_edit_gear">Modifica attrezzatura</string>
+    <string name="error_valid_gear_name_weight">Inserisci un nome valido e peso non negativo</string>
+    <string name="label_gear_name">Nome attrezzatura</string>
+    <string name="label_brand_optional">Marca (opzionale)</string>
+    <string name="label_notes_specs">Note / specifiche</string>
+    <string name="label_pin_favorites">Aggiungi ai preferiti</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">Impossibile leggere il file CSV selezionato.</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro sblocca l\'importazione CSV LighterPack.</string>
+    <string name="status_select_trip_for_csv">Crea o seleziona prima un viaggio per importare il CSV.</string>
+    <string name="toolbox_no_active_trip">Crea o seleziona un viaggio nella scheda Viaggi per verificare compagnie aeree, bilanciare il gruppo o esportare manifesti.</string>
+    <string name="error_select_active_trip">Seleziona prima un viaggio attivo.</string>
+    <string name="error_generate_png">Impossibile generare la griglia PNG.</string>
+    <string name="error_generate_pdf">Impossibile generare il manifesto PDF.</string>
+    <string name="toolbox_preview_title">Anteprima viaggio (%1$s)</string>
+    <string name="toolbox_preview_body">Peso attuale zaino: %1$s · Passa a PackStride Pro per sbloccare +42 compagnie aeree, simulatore Kit A/B, divisione gruppo ed export CSV/PNG/PDF.</string>
+    <string name="airline_search_label">Cerca tra +42 compagnie (IATA o regione)</string>
+    <string name="airline_unrestricted">Senza limite</string>
+    <string name="airline_no_wt_cap">Nessun limite</string>
+    <string name="airline_headroom">%1$s di margine</string>
+    <string name="airline_trim_to_clear">Riduci %1$s per rientrare</string>
+    <string name="airline_pack_cap_format">Zaino: %1$s / Limite: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">Articoli più pesanti da ridurre: %1$s</string>
+    <string name="airline_status_pass">OK · MARGINE SICURO</string>
+    <string name="airline_status_near">VICINO AL LIMITE</string>
+    <string name="airline_status_overweight">SOVRAPPESO</string>
+    <string name="airline_status_no_cap">NESSUN LIMITE PUBBLICATO</string>
+    <string name="swap_btn_add_custom">+ Aggiungi scambio personalizzato</string>
+    <string name="swap_summary_title">Simulatore Kit A vs Kit B</string>
+    <string name="swap_kit_a_base">BASE KIT A</string>
+    <string name="swap_kit_b_sim">KIT B SIMULATO</string>
+    <string name="swap_net_shaved">RISPARMIO NETTO</string>
+    <string name="swap_summary_stats">%1$d scambi attivi · %2$d%% riduzione peso base</string>
+    <string name="swap_saves_format">Risparmia %1$s</string>
+    <string name="dialog_new_swap_title">Nuova coppia di scambio</string>
+    <string name="label_swap_label">Etichetta scambio</string>
+    <string name="label_kit_a_item">Articolo Kit A</string>
+    <string name="label_kit_a_weight">Peso Kit A (%1$s)</string>
+    <string name="label_kit_b_item">Articolo Kit B</string>
+    <string name="label_kit_b_weight">Peso Kit B (%1$s)</string>
+    <string name="error_fill_swap_fields">Compila tutti i nomi e i pesi numerici</string>
+    <string name="action_add_swap">Aggiungi scambio</string>
+    <string name="label_add_hiker">Aggiungi escursionista / viaggiatore</string>
+    <string name="group_tap_to_mark">Tocca gli articoli per segnare Condiviso / Personale</string>
+    <string name="group_default_me">Io</string>
+    <string name="group_unassigned">Non assegnato</string>
+    <string name="group_balance_title">Bilanciamento carico gruppo</string>
+    <string name="group_avg_unassigned">Media: %1$s · Condiviso non assegnato: %2$s</string>
+    <string name="group_btn_auto_balance">Bilancia automaticamente attrezzatura</string>
+    <string name="cd_remove_hiker">Rimuovi persona</string>
+    <string name="group_personal_shared">Personale: %1$s · Condiviso: %2$s</string>
+    <string name="group_chip_shared">Condiviso</string>
+    <string name="group_chip_personal">Personale</string>
+    <string name="csv_section_title">Importa &amp; esporta CSV LighterPack</string>
+    <string name="csv_btn_load_sample">Carica CSV esempio</string>
+    <string name="csv_btn_open_file">Apri file .csv</string>
+    <string name="csv_paste_label">Incolla qui il CSV LighterPack</string>
+    <string name="csv_btn_import">Importa CSV nel viaggio attivo</string>
+    <string name="csv_manifests_title">Manifesti visivi stampabili &amp; CSV</string>
+    <string name="csv_btn_export_csv">Esporta CSV LighterPack</string>
+    <string name="csv_btn_export_png">Genera &amp; condividi griglia PNG</string>
+    <string name="csv_btn_export_pdf">Genera &amp; condividi manifesto PDF</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">Account &amp; backup cloud</string>
+    <string name="settings_account_signed_out_body" formatted="false">Accedi facoltativamente per sincronizzare deposito, viaggi e preferenze tra dispositivi. PackStride funziona al 100% offline senza account.</string>
+    <string name="settings_btn_sign_in_create">Accedi o crea account</string>
+    <string name="settings_foss_title">Edizione FOSS offline</string>
+    <string name="settings_foss_body">Zero tracciamento, zero account e zero permessi internet. Usa esportazione e ripristino JSON qui sotto per salvare i dati ovunque.</string>
+    <string name="settings_btn_sync_now">Sincronizza</string>
+    <string name="settings_btn_pull_cloud">Scarica cloud</string>
+    <string name="settings_btn_log_out">Esci</string>
+    <string name="settings_sync_syncing">Sincronizzazione…</string>
+    <string name="settings_sync_paused">Sincronizzazione in pausa</string>
+    <string name="settings_sync_last_format">Ultima sincronizzazione: %1$s</string>
+    <string name="settings_sync_ready">Pronto alla sincronizzazione</string>
+    <string name="settings_sub_pro_body">Validatore aereo, simulatore Kit A/B, divisione gruppo ed export CSV/PNG/PDF sbloccati.</string>
+    <string name="settings_sub_free_body">Passa a Pro per limiti di +42 compagnie, simulatore Kit A/B, divisione gruppo e manifesti stampabili.</string>
+    <string name="settings_btn_manage_plan">Gestisci piano e prezzi</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride Gratis</string>
+    <string name="settings_prefs_title">Preferenze app</string>
+    <string name="settings_primary_unit_label">Unità di peso principale</string>
+    <string name="settings_secondary_unit_label">Unità secondaria di confronto</string>
+    <string name="settings_target_weight_label">Peso base obiettivo predefinito</string>
+    <string name="settings_theme_physics_label">Tema &amp; feedback tattile</string>
+    <string name="settings_dynamic_color_title">Colore dinamico Material You</string>
+    <string name="settings_dynamic_color_subtitle">Disattivato di default per mantenere i colori alpini topografici</string>
+    <string name="settings_haptics_title">Vibrazione al completamento</string>
+    <string name="settings_haptics_subtitle">Feedback tattile quando spunti articoli o cambi kit</string>
+    <string name="settings_data_privacy_title">Dati &amp; privacy</string>
+    <string name="settings_btn_export_json">Esporta JSON</string>
+    <string name="settings_btn_restore_json">Ripristina JSON</string>
+    <string name="settings_btn_clear_cache">Svuota cache export</string>
+    <string name="settings_about_title">Info su PackStride</string>
+    <string name="settings_btn_rate_app">Valuta app</string>
+    <string name="settings_btn_share_app">Condividi app</string>
+    <string name="settings_btn_send_feedback">Invia feedback</string>
+    <string name="settings_btn_licenses">Licenze</string>
+    <string name="settings_version_format">Versione %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">Opzioni sviluppatore &amp; anteprima</string>
+    <string name="cd_collapse">Comprimi</string>
+    <string name="cd_expand">Espandi</string>
+    <string name="settings_pro_preview_active">Anteprima Pro attiva</string>
+    <string name="settings_free_tier_active">Piano gratuito attivo</string>
+    <string name="settings_pro_preview_subtitle">Cambia piano localmente per provare gli strumenti Pro prima di Play Billing.</string>
+    <string name="settings_channel_entitlement_format">Canale: %1$s · Licenza: %2$s</string>
+    <string name="dialog_logout_title">Uscire dalla sincronizzazione cloud?</string>
+    <string name="dialog_logout_body">Viaggi, deposito e preferenze restano salvati su questo dispositivo. La sincronizzazione cloud sarà sospesa fino al prossimo accesso.</string>
+    <string name="dialog_delete_account_title">Eliminare account cloud?</string>
+    <string name="dialog_delete_account_body">Elimina definitivamente il tuo account cloud PackStride e tutti i backup sincronizzati. I dati locali restano intatti.</string>
+    <string name="action_keep_account">Mantieni account</string>
+    <string name="dialog_clear_cache_title">Svuotare la cache di esportazione?</string>
+    <string name="dialog_clear_cache_body">Rimuove i file temporanei PNG, PDF, CSV e JSON esportati. Viaggi e deposito restano intatti.</string>
+    <string name="action_clear_cache">Svuota cache</string>
+    <string name="dialog_confirm_delete_title">Conferma eliminazione definitiva</string>
+    <string name="dialog_confirm_delete_body">Digita DELETE qui sotto per rimuovere definitivamente il tuo account cloud e i backup.</string>
+    <string name="label_type_delete">Digita DELETE</string>
+    <string name="action_delete_permanently">Elimina definitivamente</string>
+    <string name="dialog_reauth_title">Verifica identità per eliminare</string>
+    <string name="dialog_reauth_your_account">il tuo account</string>
+    <string name="dialog_reauth_body">Per sicurezza, verifica l\'accesso prima di eliminare %1$s.</string>
+    <string name="label_current_password">Password attuale</string>
+    <string name="action_verify_google">Verifica con Google</string>
+    <string name="action_verify_delete">Verifica ed elimina</string>
+    <string name="dialog_restore_json_title">Ripristina backup JSON</string>
+    <string name="btn_pick_json_file">Scegli file .json</string>
+    <string name="label_paste_json">Oppure incolla JSON PackStride</string>
+    <string name="legal_privacy_offline_title">Garanzia offline</string>
+    <string name="legal_privacy_offline_body">PackStride salva deposito, viaggi, liste e preferenze localmente sul dispositivo. Zero pubblicità, zero tracciamento e zero SDK di analisi.</string>
+    <string name="legal_privacy_cloud_title">Sincronizzazione opzionale (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">L\'edizione FOSS non ha permessi internet né codice Google Play Services. I backup avvengono solo esportando manualmente un file JSON.</string>
+    <string name="legal_privacy_cloud_play" formatted="false">Creare un account o accedere con Google è opzionale al 100%. Quando sincronizzi, snapshot JSON e preferenze sono salvati sotto il tuo ID nel database isolato PackStride. Eliminabile in qualsiasi momento da Impostazioni -&gt; Account.</string>
+    <string name="legal_terms_using_title">Uso di PackStride</string>
+    <string name="legal_terms_using_body">PackStride è fornito come strumento di pianificazione e calcolo pesi sotto licenza Apache 2.0. Mantieni la piena proprietà di tutte le tue liste.</string>
+    <string name="legal_terms_airline_title">Avvisi pesi &amp; compagnie</string>
+    <string name="legal_terms_airline_body">Le regole bagagli cambiano spesso per tariffa e tratta. Verifica sempre le franchigie ufficiali direttamente con la compagnia aerea prima della partenza.</string>
+    <string name="legal_terms_pro_title">Funzioni Pro &amp; abbonamenti</string>
+    <string name="legal_terms_pro_body">Gli strumenti base offline restano gratuiti. I piani PackStride Pro sono gestiti tramite Google Play Subscriptions quando attivi.</string>
+    <string name="legal_licenses_intro">PackStride è un software open-source con licenza Apache, versione 2.0.</string>
+    <string name="legal_licenses_play_list">Librerie principali:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">Librerie principali:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• Zero librerie proprietarie o di telemetria nelle build FOSS</string>
+    <string name="error_read_backup_file">Impossibile leggere il file di backup selezionato.</string>
+    <string name="share_backup_chooser">Esporta backup PackStride</string>
+    <string name="error_export_backup_file">Impossibile esportare il file di backup.</string>
+    <string name="status_cleared_export_cache">Eliminati %1$d file di esportazione in cache.</string>
+    <string name="status_rate_app_fallback">Valuta PackStride su Google Play o F-Droid!</string>
+    <string name="share_app_text">Calcola il peso di zaino trekking e bagaglio a mano offline con PackStride: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">Condividi PackStride</string>
+    <string name="error_no_share_handler">Nessuna app di condivisione trovata su questo dispositivo.</string>
+    <string name="feedback_email_subject">Feedback PackStride v%1$s</string>
+    <string name="status_feedback_fallback">Scrivi a support@appfactory.io o apri una segnalazione su GitHub.</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">Abbonamento &amp; piano</string>
+    <string name="sub_choose_plan">Scegli il tuo piano</string>
+    <string name="sub_btn_return_free">Torna al piano gratuito</string>
+    <string name="sub_btn_unlock_plan">Sblocca %1$s</string>
+    <string name="sub_btn_restore">Ripristina acquisti</string>
+    <string name="sub_btn_manage_play">Gestisci su Play</string>
+    <string name="sub_play_manage_fallback">Apri Google Play Store -&gt; Abbonamenti per gestire.</string>
+    <string name="sub_status_switched_free">Passato al piano gratuito di PackStride.</string>
+    <string name="sub_status_unlocked_live">Sbloccato: %1$s.</string>
+    <string name="sub_status_unlocked_preview">PackStride Pro sbloccato in modalità anteprima (%1$s).</string>
+    <string name="sub_hero_pro_body">Tutti gli strumenti sbloccati: +42 compagnie, simulatore Kit A/B, divisione gruppo, CSV LighterPack e manifesti PNG/PDF.</string>
+    <string name="sub_hero_free_body">Checklist, deposito attrezzatura, matrice peso ed export Markdown sono sempre gratis. Passa a Pro per gli strumenti avanzati.</string>
+    <string name="sub_preview_pricing_note">Prezzi di anteprima mostrati durante il lancio di Play Billing — prova Pro quando vuoi.</string>
+    <string name="sub_badge_active">ATTIVO</string>
+    <string name="sub_free_forever_title">Incluso gratis per sempre</string>
+    <string name="sub_free_feature_1">Viaggi illimitati, checklist &amp; deposito principale</string>
+    <string name="sub_free_feature_2">Matrice peso per categoria (Base, Indossato, Consumabile, Totale)</string>
+    <string name="sub_free_feature_3">3 modelli iniziali ed export Markdown / testo</string>
+    <string name="sub_free_feature_4">Widget Glance, scorciatoie app &amp; backup JSON</string>
+    <string name="sub_pro_unlocked_title">Sbloccato con PackStride Pro</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">Sincronia Basecamp</string>
+    <string name="auth_topbar_offline">Edizione offline</string>
+    <string name="auth_btn_continue_offline">Continua offline senza account</string>
+    <string name="auth_preview_mode_pill">Modalità anteprima locale: accesso sicuro sul dispositivo senza rete.</string>
+    <string name="auth_or_with_email">o con e-mail</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">Esegui backup di deposito e viaggi</string>
+    <string name="auth_banner_title_offline" formatted="false">Edizione 100% offline</string>
+    <string name="auth_banner_body_cloud" formatted="false">La sincronizzazione opzionale protegge pesi, liste e preferenze tra i tuoi dispositivi. PackStride funziona sempre prima offline.</string>
+    <string name="auth_banner_body_offline">Deposito, checklist e backup JSON restano solo su questo dispositivo, senza tracciamento né account.</string>
+    <string name="auth_foss_no_account">Nessun account richiesto</string>
+    <string name="auth_foss_body">Questa build open-source funziona completamente offline. Usa Esporta e Ripristina JSON nelle Impostazioni per spostare i backup.</string>
+    <string name="auth_btn_return_settings">Torna alle Impostazioni</string>
+    <string name="auth_mode_sign_in">Accedi</string>
+    <string name="auth_mode_create_account">Crea account</string>
+    <string name="auth_btn_google">Continua con Google</string>
+    <string name="auth_label_trail_name">Nome escursionista (opzionale)</string>
+    <string name="auth_label_email">Indirizzo e-mail</string>
+    <string name="auth_btn_sign_in_email">Accedi con e-mail</string>
+    <string name="auth_btn_create_account">Crea account PackStride</string>
+    <string name="auth_label_password">Password</string>
+    <string name="auth_cd_hide_password">Nascondi password</string>
+    <string name="auth_cd_show_password">Mostra password</string>
+    <string name="auth_label_confirm_password">Conferma password</string>
+    <string name="auth_btn_forgot_password">Password dimenticata?</string>
+    <string name="auth_reset_dialog_title">Reimposta password</string>
+    <string name="auth_reset_dialog_body">Inserisci l\'indirizzo e-mail del tuo account PackStride per ricevere un link di reimpostazione.</string>
+    <string name="auth_btn_send_reset">Invia link</string>
+</resources>

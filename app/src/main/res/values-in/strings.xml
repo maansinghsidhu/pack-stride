@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PackStride</string>
+    <string name="widget_description">Progres pengepakan perjalanan aktif, berat dasar, dan total berat tas.</string>
+    <string name="shortcut_new_trip_short">Trip Baru</string>
+    <string name="shortcut_new_trip_long">Buat daftar perjalanan baru</string>
+    <string name="shortcut_quick_add_short">Tambah Alat</string>
+    <string name="shortcut_quick_add_long">Tambah perlengkapan cepat ke Loker</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_trips">Perjalanan</string>
+    <string name="nav_locker">Loker</string>
+    <string name="nav_toolbox">Alat</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="tier_pro">PRO</string>
+    <string name="tier_free">GRATIS</string>
+    <string name="status_signed_in_cloud_backup">Masuk ke cadangan cloud.</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Default Sistem</string>
+    <string name="settings_language_title">Bahasa Aplikasi</string>
+    <string name="settings_language_change">Ubah</string>
+    <string name="settings_language_dialog_title">Pilih Bahasa Aplikasi</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_continue">Lanjutkan</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="action_back">Kembali</string>
+    <string name="common_none">Tidak ada</string>
+
+    <!-- Weight Units -->
+    <string name="unit_grams_short">g</string>
+    <string name="unit_grams_name">Gram</string>
+    <string name="unit_ounces_short">oz</string>
+    <string name="unit_ounces_name">Ons</string>
+    <string name="unit_pounds_short">lb</string>
+    <string name="unit_pounds_name">Pon</string>
+    <string name="unit_kilograms_short">kg</string>
+    <string name="unit_kilograms_name">Kilogram</string>
+
+    <!-- Carry Classification -->
+    <string name="class_base">Dasar</string>
+    <string name="class_worn">Dipakai</string>
+    <string name="class_consumable">Habis Pakai</string>
+
+    <!-- Gear Categories -->
+    <string name="cat_shelter_name">Tenda &amp; Tarp</string>
+    <string name="cat_shelter_short">Tenda</string>
+    <string name="cat_sleep_name">Sistem Tidur</string>
+    <string name="cat_sleep_short">Tidur</string>
+    <string name="cat_packs_name">Tas &amp; Kantong</string>
+    <string name="cat_packs_short">Tas</string>
+    <string name="cat_cooking_name">Dapur &amp; Air</string>
+    <string name="cat_cooking_short">Dapur</string>
+    <string name="cat_clothing_name">Pakaian &amp; Lapisan</string>
+    <string name="cat_clothing_short">Pakaian</string>
+    <string name="cat_electronics_name">Teknologi &amp; Daya</string>
+    <string name="cat_electronics_short">Teknologi</string>
+    <string name="cat_hygiene_name">Kebersihan &amp; P3K</string>
+    <string name="cat_hygiene_short">Kebersihan</string>
+    <string name="cat_safety_name">Navigasi &amp; Keselamatan</string>
+    <string name="cat_safety_short">Keamanan</string>
+    <string name="cat_misc_name">Lainnya &amp; Esensial</string>
+    <string name="cat_misc_short">Lainnya</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Siang Hari</string>
+    <string name="theme_dark">Gelap Alpin</string>
+
+    <!-- Pro Features -->
+    <string name="pro_airline_title">Validator Bagasi Kabin &amp; Tercatat</string>
+    <string name="pro_airline_subtitle">Peringatan batas kg/lb instan di lebih dari 42 maskapai global</string>
+    <string name="pro_swaps_title">Simulator Penghematan Kit A vs. Kit B</string>
+    <string name="pro_swaps_subtitle">Bandingkan upgrade ultralight dan hitung penghematan gram &amp; oz</string>
+    <string name="pro_group_title">Pembagian Perlengkapan Grup</string>
+    <string name="pro_group_subtitle">Bagi &amp; seimbangkan tenda, kompor, dan P3K antar pendaki</string>
+    <string name="pro_csv_title">Impor &amp; Ekspor CSV LighterPack</string>
+    <string name="pro_csv_subtitle">CSV RFC 4180 bolak-balik yang kompatibel dengan daftar LighterPack</string>
+    <string name="pro_manifest_title">Manifes Visual PNG &amp; PDF</string>
+    <string name="pro_manifest_subtitle">Buat daftar cetak dan kartu grid perlengkapan secara offline</string>
+
+    <!-- Airline Bag Modes -->
+    <string name="bag_mode_carry_on">Bagasi Kabin</string>
+    <string name="bag_mode_personal_item">Barang Pribadi</string>
+    <string name="bag_mode_checked">Bagasi Tercatat</string>
+
+    <!-- Starter Templates -->
+    <string name="template_overnight_name">Pendakian 1 Malam (3 Musim)</string>
+    <string name="template_overnight_subtitle">Kit alpin ultralight di bawah 4 kg</string>
+    <string name="template_weekend_name">Kabin Akhir Pekan</string>
+    <string name="template_weekend_subtitle">Sesuai batas kabin LCC global 7 kg</string>
+    <string name="template_nomad_name">Kit Teknologi Digital Nomad</string>
+    <string name="template_nomad_subtitle">Kerja jarak jauh + batas kabin UE 8 kg</string>
+
+    <!-- Subscription Plans -->
+    <string name="plan_monthly_title">Tiket Jalur Bulanan</string>
+    <string name="plan_monthly_period">/ bulan</string>
+    <string name="plan_monthly_desc">Akses bulanan fleksibel ke semua alat lapangan Pro.</string>
+    <string name="plan_yearly_title">Tahunan Thru-Hiker</string>
+    <string name="plan_yearly_period">/ tahun</string>
+    <string name="plan_yearly_badge" formatted="false">Hemat 44%</string>
+    <string name="plan_yearly_desc">Setahun penuh Validator Maskapai, Tukar Kit, Bagi Grup, dan Ekspor.</string>
+    <string name="plan_lifetime_title">Basecamp Seumur Hidup</string>
+    <string name="plan_lifetime_period">sekali bayar</string>
+    <string name="plan_lifetime_badge">Nilai Terbaik</string>
+    <string name="plan_lifetime_desc">Miliki PackStride Pro selamanya dengan semua alat offline mendatang.</string>
+
+    <!-- Filters & Tabs & Legal Titles -->
+    <string name="filter_all">Semua</string>
+    <string name="filter_to_pack">Belum Dikemas</string>
+    <string name="toolbox_tab_airline">Maskapai</string>
+    <string name="toolbox_tab_swaps">Hemat Gram</string>
+    <string name="toolbox_tab_group">Bagi Grup</string>
+    <string name="toolbox_tab_csv">CSV &amp; Cetak</string>
+    <string name="legal_privacy_title">Kebijakan Privasi</string>
+    <string name="legal_terms_title">Ketentuan Layanan</string>
+    <string name="legal_licenses_title">Lisensi Open-Source</string>
+
+    <!-- Visual Components -->
+    <string name="chart_slice_legend_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="cd_pro_feature">Fitur Pro</string>
+    <string name="pro_field_tool_badge">ALAT PRO</string>
+    <string name="action_explore_pro">Jelajahi PackStride Pro</string>
+
+    <!-- Widget -->
+    <string name="widget_header_active_trip">PACKSTRIDE · PERJALANAN AKTIF</string>
+    <string name="widget_label_base">DASAR</string>
+    <string name="widget_label_pack_total">TOTAL TAS</string>
+    <string name="widget_empty_progress">Buat perjalanan pertama</string>
+    <string name="widget_error_progress">Ketuk untuk buka daftar</string>
+    <string name="widget_packed_progress_format">%1$d/%2$d dikemas (%3$d%%)</string>
+
+    <!-- Trips Screen & Dialogs -->
+    <string name="cd_add_gear_to_trip">Tambah alat ke perjalanan</string>
+    <string name="trips_matrix_title">Matriks Berat Kategori</string>
+    <string name="trips_clear_slice">Hapus filter</string>
+    <string name="trips_filtered_empty">Tidak ada item yang cocok dengan filter</string>
+    <string name="trips_show_all_items">Tampilkan Semua</string>
+    <string name="trips_delete_title">Hapus Perjalanan?</string>
+    <string name="trips_delete_message">Hapus \"%1$s\"? Item di Loker Utama Anda tetap aman.</string>
+    <string name="share_markdown_subject">Daftar Barang %1$s</string>
+    <string name="share_markdown_chooser">Bagikan Markdown</string>
+    <string name="share_plain_subject">Daftar Periksa %1$s</string>
+    <string name="share_plain_chooser">Bagikan Daftar</string>
+    <string name="error_no_share_app">Tidak ditemukan aplikasi berbagi.</string>
+    <string name="share_csv_chooser">Bagikan CSV LighterPack</string>
+    <string name="error_export_csv">Tidak dapat mengekspor CSV LighterPack.</string>
+    <string name="share_png_chooser">Bagikan Grid Visual PNG</string>
+    <string name="error_export_png">Tidak dapat membuat manifes PNG.</string>
+    <string name="share_pdf_chooser">Bagikan Manifes PDF</string>
+    <string name="error_export_pdf">Tidak dapat membuat manifes PDF.</string>
+    <string name="cd_export_packing_list">Ekspor daftar barang</string>
+    <string name="btn_plus_trip">+ Trip</string>
+    <string name="cd_delete_trip">Hapus perjalanan</string>
+    <string name="trips_under_target">Di bawah target %1$s</string>
+    <string name="trips_over_target">Melebihi target %1$s</string>
+    <string name="metric_base_weight">BERAT DASAR</string>
+    <string name="metric_pack_total">TOTAL TAS</string>
+    <string name="metric_skin_out">BERAT TOTAL</string>
+    <string name="cd_packed">Dikemas</string>
+    <string name="cd_decrease_qty">Kurangi jumlah</string>
+    <string name="cd_increase_qty">Tambah jumlah</string>
+    <string name="cd_remove_from_trip">Hapus dari perjalanan</string>
+    <string name="trips_empty_title">Belum Ada Perjalanan Aktif</string>
+    <string name="trips_empty_subtitle">Mulai dengan preset ultralight atau buat daftar pengepakan khusus.</string>
+    <string name="trips_btn_create_custom">Buat Perjalanan Khusus</string>
+    <string name="trips_template_items_format">%1$s (%2$d item)</string>
+    <string name="dialog_new_trip_title">Perjalanan Baru</string>
+    <string name="error_trip_name_required">Masukkan nama perjalanan atau ketuk templat di atas</string>
+    <string name="error_positive_target_weight">Masukkan target berat positif atau biarkan kosong</string>
+    <string name="action_create_trip">Buat Perjalanan</string>
+    <string name="trips_start_from_template">Mulai dari Templat Awal</string>
+    <string name="trips_template_subtitle_format">%1$s · %2$d item</string>
+    <string name="trips_or_create_custom">Atau Buat Perjalanan Khusus</string>
+    <string name="label_trip_name">Nama Perjalanan</string>
+    <string name="label_trip_subtitle">Catatan Rute / Maskapai (opsional)</string>
+    <string name="label_target_base_weight">Target Berat Dasar (%1$s)</string>
+    <string name="error_valid_item_name_weight">Masukkan nama yang valid dan berat non-negatif</string>
+    <string name="action_add_item">Tambah Item</string>
+    <string name="tab_from_locker">Dari Loker</string>
+    <string name="tab_quick_new">Tambah Cepat</string>
+    <string name="label_search_master_gear">Cari Perlengkapan Utama</string>
+    <string name="label_item_name">Nama Item</string>
+    <string name="label_weight_with_unit">Berat (%1$s)</string>
+    <string name="label_shared_group_gear">Perlengkapan grup bersama</string>
+    <string name="dialog_export_title">Ekspor %1$s</string>
+    <string name="export_free_offline">Ekspor Offline Gratis</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_plain_text">Teks Biasa</string>
+    <string name="export_pro_unlocked">Ekspor Pro (Terbuka)</string>
+    <string name="export_pro_locked">Ekspor Pro (Aktifkan di Setelan)</string>
+    <string name="export_share_csv">Bagikan CSV LighterPack</string>
+    <string name="export_share_png">Bagikan Grid Visual PNG</string>
+    <string name="export_share_pdf">Bagikan Manifes PDF</string>
+
+    <!-- Gear Locker Screen -->
+    <string name="cd_add_gear_item">Tambah perlengkapan</string>
+    <string name="locker_this_item">item ini</string>
+    <string name="locker_delete_title">Hapus Perlengkapan?</string>
+    <string name="locker_delete_message">Hapus \"%1$s\" dari Loker Utama Anda?</string>
+    <string name="locker_empty_title">Perlengkapan Tidak Ditemukan</string>
+    <string name="locker_empty_subtitle">Coba hapus filter atau tambah perlengkapan dengan tombol +.</string>
+    <string name="locker_reset_filters">Reset Filter</string>
+    <string name="locker_search_placeholder">Cari %1$d item berdasarkan nama atau merek</string>
+    <string name="filter_favorites">Favorit</string>
+    <string name="cd_toggle_favorite">Ubah favorit</string>
+    <string name="cd_edit_gear">Edit perlengkapan</string>
+    <string name="cd_delete_gear">Hapus perlengkapan</string>
+    <string name="dialog_add_master_gear">Tambah ke Loker Utama</string>
+    <string name="dialog_edit_gear">Edit Perlengkapan</string>
+    <string name="error_valid_gear_name_weight">Masukkan nama perlengkapan yang valid dan berat non-negatif</string>
+    <string name="label_gear_name">Nama Perlengkapan</string>
+    <string name="label_brand_optional">Merek (opsional)</string>
+    <string name="label_notes_specs">Catatan / Spesifikasi</string>
+    <string name="label_pin_favorites">Sematkan ke Favorit</string>
+
+    <!-- Toolbox Screen & Sections -->
+    <string name="error_read_csv_file">Tidak dapat membaca file CSV yang dipilih.</string>
+    <string name="status_pro_unlocks_csv">PackStride Pro membuka impor CSV LighterPack.</string>
+    <string name="status_select_trip_for_csv">Buat atau pilih perjalanan dulu untuk mengimpor CSV.</string>
+    <string name="toolbox_no_active_trip">Buat atau pilih perjalanan di tab Perjalanan untuk validasi maskapai, bagi grup, atau ekspor manifes.</string>
+    <string name="error_select_active_trip">Pilih perjalanan aktif terlebih dahulu.</string>
+    <string name="error_generate_png">Tidak dapat membuat PNG grid perlengkapan.</string>
+    <string name="error_generate_pdf">Tidak dapat membuat manifes PDF.</string>
+    <string name="toolbox_preview_title">Pratinjau Perjalanan (%1$s)</string>
+    <string name="toolbox_preview_body">Berat Tas Saat Ini: %1$s · Upgrade ke PackStride Pro untuk membuka 42+ maskapai global, simulator Kit A/B, Bagi Grup, dan ekspor CSV/PNG/PDF.</string>
+    <string name="airline_search_label">Cari 42+ Maskapai Global (IATA atau wilayah)</string>
+    <string name="airline_unrestricted">Tanpa batas</string>
+    <string name="airline_no_wt_cap">Tanpa batas</string>
+    <string name="airline_headroom">Sisa %1$s</string>
+    <string name="airline_trim_to_clear">Kurangi %1$s agar lolos</string>
+    <string name="airline_pack_cap_format">Tas: %1$s / Batas: %2$s (%3$s)</string>
+    <string name="airline_heaviest_trim">Item terberat untuk dikurangi: %1$s</string>
+    <string name="airline_status_pass">LOLOS · AMAN</string>
+    <string name="airline_status_near">MENDEKATI BATAS</string>
+    <string name="airline_status_overweight">KELEBIHAN BERAT</string>
+    <string name="airline_status_no_cap">TIDAK ADA BATAS RESMI</string>
+    <string name="swap_btn_add_custom">+ Tambah Tukar Alat Khusus</string>
+    <string name="swap_summary_title">Simulator Hemat Kit A vs. Kit B</string>
+    <string name="swap_kit_a_base">DASAR KIT A</string>
+    <string name="swap_kit_b_sim">SIMULASI KIT B</string>
+    <string name="swap_net_shaved">HEMAT BERSIH</string>
+    <string name="swap_summary_stats">%1$d pertukaran aktif · %2$d%% pengurangan berat dasar</string>
+    <string name="swap_saves_format">Hemat %1$s</string>
+    <string name="dialog_new_swap_title">Pasangan Tukar Alat Baru</string>
+    <string name="label_swap_label">Label Pertukaran</string>
+    <string name="label_kit_a_item">Item Kit A</string>
+    <string name="label_kit_a_weight">Berat Kit A (%1$s)</string>
+    <string name="label_kit_b_item">Item Kit B</string>
+    <string name="label_kit_b_weight">Berat Kit B (%1$s)</string>
+    <string name="error_fill_swap_fields">Isi semua nama item dan angka berat</string>
+    <string name="action_add_swap">Tambah Pertukaran</string>
+    <string name="label_add_hiker">Tambah Pendaki / Wisatawan</string>
+    <string name="group_tap_to_mark">Ketuk item untuk tandai Bersama / Pribadi</string>
+    <string name="group_default_me">Saya</string>
+    <string name="group_unassigned">Belum dibagi</string>
+    <string name="group_balance_title">Keseimbangan Beban Grup</string>
+    <string name="group_avg_unassigned">Rata-rata: %1$s · Bersama belum dibagi: %2$s</string>
+    <string name="group_btn_auto_balance">Seimbangkan Perlengkapan Bersama</string>
+    <string name="cd_remove_hiker">Hapus anggota</string>
+    <string name="group_personal_shared">Pribadi: %1$s · Bersama: %2$s</string>
+    <string name="group_chip_shared">Bersama</string>
+    <string name="group_chip_personal">Pribadi</string>
+    <string name="csv_section_title">Impor &amp; Ekspor CSV LighterPack</string>
+    <string name="csv_btn_load_sample">Muat Contoh CSV</string>
+    <string name="csv_btn_open_file">Buka File .csv</string>
+    <string name="csv_paste_label">Tempel CSV LighterPack di sini</string>
+    <string name="csv_btn_import">Impor CSV ke Perjalanan Aktif</string>
+    <string name="csv_manifests_title">Manifes Visual Cetak &amp; Ekspor CSV</string>
+    <string name="csv_btn_export_csv">Ekspor CSV LighterPack</string>
+    <string name="csv_btn_export_png">Buat &amp; Bagikan Grid Visual PNG</string>
+    <string name="csv_btn_export_pdf">Buat &amp; Bagikan Manifes PDF</string>
+
+    <!-- Settings Screen, Dialogs, Legal & External Actions -->
+    <string name="settings_account_title">Akun &amp; Cadangan Cloud</string>
+    <string name="settings_account_signed_out_body" formatted="false">Masuk secara opsional untuk menyinkronkan loker, perjalanan, dan preferensi antar perangkat. PackStride bekerja 100% offline tanpa akun.</string>
+    <string name="settings_btn_sign_in_create">Masuk atau Buat Akun</string>
+    <string name="settings_foss_title">Edisi FOSS Offline-First</string>
+    <string name="settings_foss_body">Tanpa pelacak, tanpa akun, dan tanpa izin internet. Gunakan ekspor &amp; pulihkan JSON di bawah untuk mencadangkan data Anda.</string>
+    <string name="settings_btn_sync_now">Sinkronkan</string>
+    <string name="settings_btn_pull_cloud">Ambil Cloud</string>
+    <string name="settings_btn_log_out">Keluar</string>
+    <string name="settings_sync_syncing">Menyinkronkan…</string>
+    <string name="settings_sync_paused">Sinkronisasi dijeda</string>
+    <string name="settings_sync_last_format">Terakhir sinkron: %1$s</string>
+    <string name="settings_sync_ready">Siap disinkronkan</string>
+    <string name="settings_sub_pro_body">Validator Maskapai, Simulator Kit A/B, Pembagian Grup, dan ekspor CSV/PNG/PDF terbuka.</string>
+    <string name="settings_sub_free_body">Upgrade untuk batas 42+ Maskapai, Simulator Kit A/B, Bagi Grup, dan Manifes Cetak.</string>
+    <string name="settings_btn_manage_plan">Kelola Paket &amp; Harga</string>
+    <string name="settings_sub_pro_title">PackStride Pro</string>
+    <string name="settings_sub_free_title">PackStride Gratis</string>
+    <string name="settings_prefs_title">Preferensi Aplikasi</string>
+    <string name="settings_primary_unit_label">Unit Berat Utama</string>
+    <string name="settings_secondary_unit_label">Unit Perbandingan Sekunder</string>
+    <string name="settings_target_weight_label">Target Berat Dasar Default</string>
+    <string name="settings_theme_physics_label">Tema &amp; Umpan Balik Haptik</string>
+    <string name="settings_dynamic_color_title">Warna Dinamis Material You</string>
+    <string name="settings_dynamic_color_subtitle">Nonaktif secara default demi warna Topographic Alpine Field-Guide</string>
+    <string name="settings_haptics_title">Getaran Haptik Centang</string>
+    <string name="settings_haptics_subtitle">Sentuhan taktil saat mengemas item atau menukar kit</string>
+    <string name="settings_data_privacy_title">Data &amp; Privasi</string>
+    <string name="settings_btn_export_json">Ekspor JSON</string>
+    <string name="settings_btn_restore_json">Pulihkan JSON</string>
+    <string name="settings_btn_clear_cache">Bersihkan Cache Ekspor</string>
+    <string name="settings_about_title">Tentang PackStride</string>
+    <string name="settings_btn_rate_app">Beri Nilai</string>
+    <string name="settings_btn_share_app">Bagikan App</string>
+    <string name="settings_btn_send_feedback">Kirim Masukan</string>
+    <string name="settings_btn_licenses">Lisensi</string>
+    <string name="settings_version_format">Versi %1$s · %2$s</string>
+    <string name="settings_dev_preview_title">Opsi Pengembang &amp; Pratinjau</string>
+    <string name="cd_collapse">Ciutkan</string>
+    <string name="cd_expand">Bentangkan</string>
+    <string name="settings_pro_preview_active">Pratinjau Pro Aktif</string>
+    <string name="settings_free_tier_active">Paket Gratis Aktif</string>
+    <string name="settings_pro_preview_subtitle">Ubah tingkat secara lokal untuk menguji alat Pro sebelum Play Billing aktif.</string>
+    <string name="settings_channel_entitlement_format">Saluran: %1$s · Hak: %2$s</string>
+    <string name="dialog_logout_title">Keluar dari Sinkronisasi Cloud?</string>
+    <string name="dialog_logout_body">Perjalanan, loker perlengkapan, dan preferensi tetap tersimpan aman di perangkat ini. Sinkronisasi cloud dijeda hingga Anda masuk lagi.</string>
+    <string name="dialog_delete_account_title">Hapus Akun Cloud?</string>
+    <string name="dialog_delete_account_body">Ini menghapus permanen akun cloud PackStride Anda dan semua cadangan tersinkronisasi. Data lokal di perangkat ini tetap utuh.</string>
+    <string name="action_keep_account">Pertahankan Akun</string>
+    <string name="dialog_clear_cache_title">Bersihkan Cache Ekspor?</string>
+    <string name="dialog_clear_cache_body">Menghapus file berbagi PNG, PDF, CSV, dan JSON sementara. Perjalanan dan Loker Anda tidak tersentuh.</string>
+    <string name="action_clear_cache">Bersihkan Cache</string>
+    <string name="dialog_confirm_delete_title">Konfirmasi Penghapusan Permanen</string>
+    <string name="dialog_confirm_delete_body">Ketik DELETE di bawah untuk menghapus permanen akun cloud dan cadangan Anda.</string>
+    <string name="label_type_delete">Ketik DELETE</string>
+    <string name="action_delete_permanently">Hapus Permanen</string>
+    <string name="dialog_reauth_title">Verifikasi Identitas untuk Menghapus</string>
+    <string name="dialog_reauth_your_account">akun Anda</string>
+    <string name="dialog_reauth_body">Demi keamanan, verifikasi login Anda sebelum menghapus %1$s.</string>
+    <string name="label_current_password">Kata sandi saat ini</string>
+    <string name="action_verify_google">Verifikasi dengan Google</string>
+    <string name="action_verify_delete">Verifikasi &amp; Hapus</string>
+    <string name="dialog_restore_json_title">Pulihkan Cadangan JSON</string>
+    <string name="btn_pick_json_file">Pilih File Cadangan .json</string>
+    <string name="label_paste_json">Atau tempel JSON PackStride</string>
+    <string name="legal_privacy_offline_title">Jaminan Offline-First</string>
+    <string name="legal_privacy_offline_body">PackStride menyimpan loker, perjalanan, daftar periksa, dan preferensi secara lokal di perangkat Anda. Tanpa iklan, tanpa pelacak, dan tanpa SDK analitik.</string>
+    <string name="legal_privacy_cloud_title">Sinkronisasi Cloud Opsional (%1$s)</string>
+    <string name="legal_privacy_cloud_foss">Edisi FOSS tidak memiliki izin internet dan tidak mengandung kode cloud atau Google Play Services. Cadangan hanya dibuat saat Anda mengekspor JSON secara manual.</string>
+    <string name="legal_privacy_cloud_play" formatted="false">Membuat akun atau masuk dengan Google bersifat 100% opsional. Saat Anda mengetuk Sinkronkan, snapshot JSON dan preferensi disimpan di bawah ID Anda di database terisolasi PackStride. Anda dapat menghapusnya kapan saja di Setelan -&gt; Akun.</string>
+    <string name="legal_terms_using_title">Menggunakan PackStride</string>
+    <string name="legal_terms_using_body">PackStride disediakan sebagai alat perencanaan dan kalkulator berat di bawah Lisensi Apache 2.0. Anda memegang kepemilikan penuh atas seluruh daftar dan manifes.</string>
+    <string name="legal_terms_airline_title">Saran Berat &amp; Maskapai</string>
+    <string name="legal_terms_airline_body">Aturan bagasi kabin dan tercatat sering berubah sesuai kelas tarif dan rute. Selalu konfirmasi batas resmi langsung ke maskapai sebelum berangkat.</string>
+    <string name="legal_terms_pro_title">Fitur Pro &amp; Langganan</string>
+    <string name="legal_terms_pro_body">Alat perencanaan offline inti tetap gratis. Paket PackStride Pro dikelola melalui Google Play Subscriptions saat penagihan diaktifkan.</string>
+    <string name="legal_licenses_intro">PackStride adalah perangkat lunak sumber terbuka di bawah Lisensi Apache, Versi 2.0.</string>
+    <string name="legal_licenses_play_list">Pustaka Inti:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+    <string name="legal_licenses_foss_list">Pustaka Inti:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• AndroidX Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room &amp; DataStore Preferences (Apache 2.0)\n• Nol pustaka berpemilik atau telemetri di build FOSS</string>
+    <string name="error_read_backup_file">Tidak dapat membaca file cadangan yang dipilih.</string>
+    <string name="share_backup_chooser">Ekspor Cadangan PackStride</string>
+    <string name="error_export_backup_file">Tidak dapat mengekspor file cadangan.</string>
+    <string name="status_cleared_export_cache">Membersihkan %1$d file ekspor sementara.</string>
+    <string name="status_rate_app_fallback">Beri nilai PackStride di Google Play atau F-Droid!</string>
+    <string name="share_app_text">Optimalkan berat tas hiking &amp; bagasi kabin Anda secara offline dengan PackStride: https://github.com/maansinghsidhu/pack-stride</string>
+    <string name="share_app_chooser">Bagikan PackStride</string>
+    <string name="error_no_share_handler">Tidak ada aplikasi berbagi di perangkat ini.</string>
+    <string name="feedback_email_subject">Masukan PackStride v%1$s</string>
+    <string name="status_feedback_fallback">Kirim email ke support@appfactory.io atau buka issue di GitHub.</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">Langganan &amp; Paket</string>
+    <string name="sub_choose_plan">Pilih Paket Anda</string>
+    <string name="sub_btn_return_free">Kembali ke Paket Gratis</string>
+    <string name="sub_btn_unlock_plan">Buka %1$s</string>
+    <string name="sub_btn_restore">Pulihkan Pembelian</string>
+    <string name="sub_btn_manage_play">Kelola di Play</string>
+    <string name="sub_play_manage_fallback">Buka Google Play Store -&gt; Langganan untuk mengelola.</string>
+    <string name="sub_status_switched_free">Beralih ke paket PackStride Gratis.</string>
+    <string name="sub_status_unlocked_live">Terbuka: %1$s.</string>
+    <string name="sub_status_unlocked_preview">PackStride Pro terbuka dalam mode pratinjau (%1$s).</string>
+    <string name="sub_hero_pro_body">Semua alat terbuka: batas 42+ maskapai, simulator Kit A/B, pembagian perlengkapan grup, CSV LighterPack, dan manifes PNG/PDF.</string>
+    <string name="sub_hero_free_body">Daftar perjalanan, Loker Perlengkapan, Matriks Berat, dan ekspor Markdown selalu gratis. Upgrade untuk alat ekspedisi dan maskapai lanjutan.</string>
+    <string name="sub_preview_pricing_note">Harga pratinjau ditampilkan saat Play Billing diluncurkan — coba alat Pro kapan saja.</string>
+    <string name="sub_badge_active">AKTIF</string>
+    <string name="sub_free_forever_title">Termasuk Gratis Selamanya</string>
+    <string name="sub_free_feature_1">Perjalanan, daftar periksa &amp; Loker Utama tanpa batas</string>
+    <string name="sub_free_feature_2">Matriks Berat Kategori (Dasar, Dipakai, Habis Pakai, Total)</string>
+    <string name="sub_free_feature_3">3 templat perjalanan awal &amp; ekspor Markdown / Teks</string>
+    <string name="sub_free_feature_4">Widget layar utama Glance, Pintasan App &amp; cadangan JSON</string>
+    <string name="sub_pro_unlocked_title">Terbuka dengan PackStride Pro</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_topbar_cloud">Sinkronisasi Basecamp</string>
+    <string name="auth_topbar_offline">Edisi Offline</string>
+    <string name="auth_btn_continue_offline">Lanjutkan Offline Tanpa Akun</string>
+    <string name="auth_preview_mode_pill">Mode Pratinjau Lokal: login berjalan aman di perangkat tanpa sinkronisasi jaringan.</string>
+    <string name="auth_or_with_email">atau dengan email</string>
+    <string name="auth_banner_kicker">PACKSTRIDE BASECAMP</string>
+    <string name="auth_banner_title_cloud">Cadangkan Loker &amp; Perjalanan Anda</string>
+    <string name="auth_banner_title_offline" formatted="false">Edisi Lapangan 100% Offline</string>
+    <string name="auth_banner_body_cloud" formatted="false">Sinkronisasi cloud opsional menjaga berat perlengkapan, daftar, dan preferensi aman di berbagai perangkat. PackStride selalu bekerja offline terlebih dahulu.</string>
+    <string name="auth_banner_body_offline">Loker, daftar periksa, dan cadangan JSON tetap tersimpan eksklusif di perangkat ini tanpa pelacak atau akun jaringan.</string>
+    <string name="auth_foss_no_account">Tanpa Perlu Akun</string>
+    <string name="auth_foss_body">Build sumber terbuka ini berjalan sepenuhnya offline. Gunakan Ekspor &amp; Pulihkan JSON di Setelan untuk memindahkan cadangan antar perangkat.</string>
+    <string name="auth_btn_return_settings">Kembali ke Setelan</string>
+    <string name="auth_mode_sign_in">Masuk</string>
+    <string name="auth_mode_create_account">Buat Akun</string>
+    <string name="auth_btn_google">Lanjutkan dengan Google</string>
+    <string name="auth_label_trail_name">Nama Pendaki (opsional)</string>
+    <string name="auth_label_email">Alamat email</string>
+    <string name="auth_btn_sign_in_email">Masuk dengan Email</string>
+    <string name="auth_btn_create_account">Buat Akun PackStride</string>
+    <string name="auth_label_password">Kata sandi</string>
+    <string name="auth_cd_hide_password">Sembunyikan kata sandi</string>
+    <string name="auth_cd_show_password">Tampilkan kata sandi</string>
+    <string name="auth_label_confirm_password">Konfirmasi kata sandi</string>
+    <string name="auth_btn_forgot_password">Lupa kata sandi?</string>
+    <string name="auth_reset_dialog_title">Reset Kata Sandi</string>
+    <string name="auth_reset_dialog_body">Masukkan alamat email akun PackStride Anda dan kami akan mengirimkan tautan reset.</string>
+    <string name="auth_btn_send_reset">Kirim Tautan Reset</string>
+</resources>
