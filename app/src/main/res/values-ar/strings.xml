@@ -366,7 +366,7 @@
     <string name="share_app_chooser">مشاركة PackStride</string>
     <string name="error_no_share_handler">لم يتم العثور على تطبيق مشاركة على هذا الجهاز.</string>
     <string name="feedback_email_subject">ملاحظات PackStride v%1$s</string>
-    <string name="status_feedback_fallback">راسل support@appfactory.io أو افتح بلاغاً على GitHub.</string>
+    <string name="status_feedback_fallback">راسل maanindersinghsidhu@gmail.com أو افتح بلاغاً على GitHub.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">الاشتراك والخطة</string>

@@ -366,7 +366,7 @@
     <string name="share_app_chooser">分享 PackStride</string>
     <string name="error_no_share_handler">未在此设备上找到分享处理程序。</string>
     <string name="feedback_email_subject">PackStride v%1$s 意见反馈</string>
-    <string name="status_feedback_fallback">请发送邮件至 support@appfactory.io 或在 GitHub 提交 Issue。</string>
+    <string name="status_feedback_fallback">请发送邮件至 maanindersinghsidhu@gmail.com 或在 GitHub 提交 Issue。</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">订阅与方案</string>

@@ -366,7 +366,7 @@
     <string name="share_app_chooser">PackStrideを共有</string>
     <string name="error_no_share_handler">この端末に共有ハンドラが見つかりません。</string>
     <string name="feedback_email_subject">PackStride v%1$s フィードバック</string>
-    <string name="status_feedback_fallback">support@appfactory.io までメールするかGitHubでIssueを作成してください。</string>
+    <string name="status_feedback_fallback">maanindersinghsidhu@gmail.com までメールするかGitHubでIssueを作成してください。</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">サブスクリプション &amp; プラン</string>

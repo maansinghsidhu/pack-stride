@@ -366,7 +366,7 @@
     <string name="share_app_chooser">PackStride\'ı Paylaş</string>
     <string name="error_no_share_handler">Bu cihazda paylaşım uygulaması bulunamadı.</string>
     <string name="feedback_email_subject">PackStride v%1$s Geri Bildirim</string>
-    <string name="status_feedback_fallback">support@appfactory.io adresine e-posta gönderin veya GitHub\'da konu açın.</string>
+    <string name="status_feedback_fallback">maanindersinghsidhu@gmail.com adresine e-posta gönderin veya GitHub\'da konu açın.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">Abonelik &amp; Plan</string>

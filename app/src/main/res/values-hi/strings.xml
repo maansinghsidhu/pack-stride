@@ -366,7 +366,7 @@
     <string name="share_app_chooser">PackStride साझा करें</string>
     <string name="error_no_share_handler">इस डिवाइस पर कोई शेयर हैंडलर नहीं मिला।</string>
     <string name="feedback_email_subject">PackStride v%1$s फ़ीडबैक</string>
-    <string name="status_feedback_fallback">support@appfactory.io पर ईमेल करें या GitHub पर इश्यू खोलें।</string>
+    <string name="status_feedback_fallback">maanindersinghsidhu@gmail.com पर ईमेल करें या GitHub पर इश्यू खोलें।</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">सदस्यता और प्लान</string>

@@ -366,7 +366,7 @@
     <string name="share_app_chooser">PackStride 공유</string>
     <string name="error_no_share_handler">이 기기에서 공유 앱을 찾을 수 없습니다.</string>
     <string name="feedback_email_subject">PackStride v%1$s 피드백</string>
-    <string name="status_feedback_fallback">support@appfactory.io로 이메일을 보내거나 GitHub 이슈를 열어주세요.</string>
+    <string name="status_feedback_fallback">maanindersinghsidhu@gmail.com로 이메일을 보내거나 GitHub 이슈를 열어주세요.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">구독 및 요금제</string>

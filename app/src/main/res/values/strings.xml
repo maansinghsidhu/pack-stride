@@ -366,7 +366,7 @@
     <string name="share_app_chooser">Share PackStride</string>
     <string name="error_no_share_handler">No share handler found on this device.</string>
     <string name="feedback_email_subject">PackStride v%1$s Feedback</string>
-    <string name="status_feedback_fallback">Email support@appfactory.io or open an issue on GitHub.</string>
+    <string name="status_feedback_fallback">Email maanindersinghsidhu@gmail.com or open an issue on GitHub.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">Subscription &amp; Plan</string>

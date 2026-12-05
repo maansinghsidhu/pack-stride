@@ -69,7 +69,7 @@ internal fun sharePackStrideApp(context: Context, onStatus: (String) -> Unit) {
 internal fun sendFeedback(context: Context, onStatus: (String) -> Unit) {
     val intent =
         Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("mailto:support@appfactory.io")
+            data = Uri.parse("mailto:maanindersinghsidhu@gmail.com")
             putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject, BuildConfig.VERSION_NAME))
         }
     val launched = runCatching { context.startActivity(intent) }.isSuccess

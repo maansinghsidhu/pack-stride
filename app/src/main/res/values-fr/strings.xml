@@ -366,7 +366,7 @@
     <string name="share_app_chooser">Partager PackStride</string>
     <string name="error_no_share_handler">Aucune application de partage trouvée.</string>
     <string name="feedback_email_subject">Avis PackStride v%1$s</string>
-    <string name="status_feedback_fallback">Écrivez à support@appfactory.io ou ouvrez un ticket sur GitHub.</string>
+    <string name="status_feedback_fallback">Écrivez à maanindersinghsidhu@gmail.com ou ouvrez un ticket sur GitHub.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">Abonnement &amp; offre</string>

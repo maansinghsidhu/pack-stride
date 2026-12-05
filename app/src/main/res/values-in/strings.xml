@@ -366,7 +366,7 @@
     <string name="share_app_chooser">Bagikan PackStride</string>
     <string name="error_no_share_handler">Tidak ada aplikasi berbagi di perangkat ini.</string>
     <string name="feedback_email_subject">Masukan PackStride v%1$s</string>
-    <string name="status_feedback_fallback">Kirim email ke support@appfactory.io atau buka issue di GitHub.</string>
+    <string name="status_feedback_fallback">Kirim email ke maanindersinghsidhu@gmail.com atau buka issue di GitHub.</string>
 
     <!-- Subscription Screen -->
     <string name="sub_title">Langganan &amp; Paket</string>
