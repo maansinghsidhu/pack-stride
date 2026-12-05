@@ -4,17 +4,22 @@ import io.appfactory.packstride.data.local.GearItemEntity
 import io.appfactory.packstride.data.local.KitSwapEntity
 import io.appfactory.packstride.data.local.TripEntity
 import io.appfactory.packstride.data.local.TripItemEntity
+import io.appfactory.packstride.domain.engine.LighterPackCsvCodec
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.KitSwapPair
 import io.appfactory.packstride.domain.model.Trip
 import io.appfactory.packstride.domain.model.TripItem
+
+private fun Double.sanitizeGrams(): Double =
+    takeIf { it.isFinite() }?.coerceIn(0.0, WeightUnitConverter.MAX_WEIGHT_GRAMS) ?: 0.0
 
 internal fun GearItemEntity.toDomain(): GearItem = GearItem(
     id = id,
     name = name,
     brand = brand,
     category = category,
-    weightGrams = weightGrams,
+    weightGrams = weightGrams.sanitizeGrams(),
     classification = classification,
     notes = notes,
     isFavorite = isFavorite,
@@ -28,7 +33,7 @@ internal fun GearItem.toEntity(now: Long): GearItemEntity = GearItemEntity(
     name = name,
     brand = brand,
     category = category,
-    weightGrams = weightGrams.coerceAtLeast(0.0),
+    weightGrams = weightGrams.sanitizeGrams(),
     classification = classification,
     notes = notes,
     isFavorite = isFavorite,
@@ -42,7 +47,8 @@ internal fun TripEntity.toDomain(): Trip = Trip(
     name = name,
     subtitle = subtitle,
     templateKey = templateKey,
-    targetBaseWeightGrams = targetBaseWeightGrams,
+    targetBaseWeightGrams =
+        targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
     airlinePresetId = airlinePresetId,
     bagMode = bagMode,
     groupMembers = groupMembers,
@@ -55,7 +61,8 @@ internal fun Trip.toEntity(now: Long): TripEntity = TripEntity(
     name = name,
     subtitle = subtitle,
     templateKey = templateKey,
-    targetBaseWeightGrams = targetBaseWeightGrams,
+    targetBaseWeightGrams =
+        targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
     airlinePresetId = airlinePresetId,
     bagMode = bagMode,
     groupMembers = groupMembers,
@@ -70,9 +77,9 @@ internal fun TripItemEntity.toDomain(): TripItem = TripItem(
     name = name,
     brand = brand,
     category = category,
-    weightGrams = weightGrams,
+    weightGrams = weightGrams.sanitizeGrams(),
     classification = classification,
-    quantity = quantity,
+    quantity = quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY),
     isPacked = isPacked,
     isShared = isShared,
     assignedMemberId = assignedMemberId,
@@ -87,9 +94,9 @@ internal fun TripItem.toEntity(): TripItemEntity = TripItemEntity(
     name = name,
     brand = brand,
     category = category,
-    weightGrams = weightGrams.coerceAtLeast(0.0),
+    weightGrams = weightGrams.sanitizeGrams(),
     classification = classification,
-    quantity = quantity.coerceAtLeast(1),
+    quantity = quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY),
     isPacked = isPacked,
     isShared = isShared,
     assignedMemberId = assignedMemberId,
@@ -103,10 +110,10 @@ internal fun KitSwapEntity.toDomain(): KitSwapPair = KitSwapPair(
     name = name,
     category = category,
     kitAName = kitAName,
-    kitAGrams = kitAGrams,
+    kitAGrams = kitAGrams.sanitizeGrams(),
     kitBName = kitBName,
-    kitBGrams = kitBGrams,
-    quantity = quantity,
+    kitBGrams = kitBGrams.sanitizeGrams(),
+    quantity = quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY),
     isEnabled = isEnabled,
 )
 
@@ -116,9 +123,9 @@ internal fun KitSwapPair.toEntity(): KitSwapEntity = KitSwapEntity(
     name = name,
     category = category,
     kitAName = kitAName,
-    kitAGrams = kitAGrams.coerceAtLeast(0.0),
+    kitAGrams = kitAGrams.sanitizeGrams(),
     kitBName = kitBName,
-    kitBGrams = kitBGrams.coerceAtLeast(0.0),
-    quantity = quantity.coerceAtLeast(1),
+    kitBGrams = kitBGrams.sanitizeGrams(),
+    quantity = quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY),
     isEnabled = isEnabled,
 )

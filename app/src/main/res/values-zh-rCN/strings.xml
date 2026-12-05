@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">重置密码</string>
     <string name="auth_reset_dialog_body">输入您的 PackStride 账号邮箱，我们将发送重置链接。</string>
     <string name="auth_btn_send_reset">发送重置链接</string>
+    <string name="legal_btn_privacy_web">打开完整隐私政策</string>
+    <string name="legal_btn_delete_portal">账号删除门户</string>
 </resources>

@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">Reimposta password</string>
     <string name="auth_reset_dialog_body">Inserisci l\'indirizzo e-mail del tuo account PackStride per ricevere un link di reimpostazione.</string>
     <string name="auth_btn_send_reset">Invia link</string>
+    <string name="legal_btn_privacy_web">Apri informativa sulla privacy completa</string>
+    <string name="legal_btn_delete_portal">Portale eliminazione account</string>
 </resources>

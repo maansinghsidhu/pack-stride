@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">Parolayı Sıfırla</string>
     <string name="auth_reset_dialog_body">PackStride hesabınızın e-posta adresini girin; sıfırlama bağlantısı gönderelim.</string>
     <string name="auth_btn_send_reset">Sıfırlama Bağlantısı Gönder</string>
+    <string name="legal_btn_privacy_web">Tam Gizlilik Politikasını Aç</string>
+    <string name="legal_btn_delete_portal">Hesap Silme Portalı</string>
 </resources>

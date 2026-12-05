@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">Réinitialiser le mot de passe</string>
     <string name="auth_reset_dialog_body">Saisissez l\'adresse e-mail de votre compte PackStride pour recevoir un lien de réinitialisation.</string>
     <string name="auth_btn_send_reset">Envoyer le lien</string>
+    <string name="legal_btn_privacy_web">Ouvrir la politique de confidentialité</string>
+    <string name="legal_btn_delete_portal">Portail de suppression de compte</string>
 </resources>

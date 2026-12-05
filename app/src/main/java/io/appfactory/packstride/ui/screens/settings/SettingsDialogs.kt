@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.R
 import io.appfactory.packstride.platform.AppLocaleManager
 import io.appfactory.packstride.platform.AuthProviderType
+import io.appfactory.packstride.platform.DistributionInfo
 
 @Composable
 fun SettingsDialogsHost(
@@ -50,6 +51,7 @@ fun SettingsDialogsHost(
     legalDoc: LegalDocType?,
     onDismissRestore: () -> Unit,
     onPickBackupFile: () -> Unit,
+    onRestoreDraftChange: (String) -> Unit,
     onRestoreBackupText: (String) -> Unit,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -64,7 +66,13 @@ fun SettingsDialogsHost(
     onDismissReauth: () -> Unit,
 ) {
     if (showRestoreDialog) {
-        RestoreBackupDialog(onDismissRestore, onPickBackupFile, onRestoreBackupText)
+        RestoreBackupDialog(
+            jsonInput = state.restoreJsonDraft,
+            onJsonInputChange = onRestoreDraftChange,
+            onDismiss = onDismissRestore,
+            onPickFile = onPickBackupFile,
+            onRestoreText = onRestoreBackupText,
+        )
     }
     if (showLogoutDialog) {
         LogoutConfirmDialog(onDismiss = onDismissLogout, onConfirm = onConfirmLogout)
@@ -171,14 +179,26 @@ private fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 
 @Composable
 private fun DeleteAccountWarningDialog(onDismiss: () -> Unit, onContinue: () -> Unit) {
+    val context = LocalContext.current
+    val deleteAccountUrl = stringResource(R.string.url_delete_account)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_delete_account_title)) },
         text = {
-            Text(
-                stringResource(R.string.dialog_delete_account_body),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.dialog_delete_account_body),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (!DistributionInfo.IS_FOSS) {
+                    TextButton(
+                        onClick = { openExternalUrl(context, deleteAccountUrl) },
+                        modifier = Modifier.testTag("btn_delete_dialog_portal"),
+                    ) {
+                        Text(stringResource(R.string.legal_btn_delete_portal))
+                    }
+                }
+            }
         },
         confirmButton = {
             Button(
@@ -291,8 +311,13 @@ private fun ReauthenticateBeforeDeleteDialog(
 }
 
 @Composable
-private fun RestoreBackupDialog(onDismiss: () -> Unit, onPickFile: () -> Unit, onRestoreText: (String) -> Unit) {
-    var jsonInput by rememberSaveable { mutableStateOf("") }
+private fun RestoreBackupDialog(
+    jsonInput: String,
+    onJsonInputChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onPickFile: () -> Unit,
+    onRestoreText: (String) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_restore_json_title)) },
@@ -303,7 +328,7 @@ private fun RestoreBackupDialog(onDismiss: () -> Unit, onPickFile: () -> Unit, o
                 }
                 OutlinedTextField(
                     value = jsonInput,
-                    onValueChange = { jsonInput = it },
+                    onValueChange = onJsonInputChange,
                     label = { Text(stringResource(R.string.label_paste_json)) },
                     minLines = 3,
                     maxLines = 6,

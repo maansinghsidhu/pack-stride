@@ -41,6 +41,7 @@ class RoomTripRepository(
     private val preferencesRepository: UserPreferencesRepository,
 ) : TripRepository {
     private val tripDao = database.tripDao()
+    private val kitSwapDao = database.kitSwapDao()
 
     override fun observeTrips(): Flow<List<Trip>> = tripDao.observeAllTrips().map { rows -> rows.map { it.toDomain() } }
 
@@ -91,7 +92,10 @@ class RoomTripRepository(
     }
 
     override suspend fun deleteTrip(tripId: Long) {
-        tripDao.deleteTripById(tripId)
+        database.withTransaction {
+            kitSwapDao.deleteByTripId(tripId)
+            tripDao.deleteTripById(tripId)
+        }
         val prefs = preferencesRepository.preferences.first()
         if (prefs.activeTripId == tripId) {
             val next = tripDao.getAllTripsOnce().firstOrNull()?.id

@@ -41,6 +41,7 @@ import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.EntitlementGate
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
+import io.appfactory.packstride.platform.runCatchingCancellable
 import io.appfactory.packstride.ui.components.ProGateBanner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,21 +63,7 @@ fun ToolboxScreen(
 
     val csvPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            if (uri != null) {
-                scope.launch {
-                    val content =
-                        runCatching {
-                            withContext(Dispatchers.IO) {
-                                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                            }
-                        }.getOrNull()
-                    if (!content.isNullOrBlank()) {
-                        viewModel.dispatch(ToolboxAction.ImportCsv(content))
-                    } else {
-                        viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_read_csv_file)))
-                    }
-                }
-            }
+            if (uri != null) viewModel.importCsvFromUri(context, uri)
         }
 
     LaunchedEffect(incomingSharedText, state.isLoaded, state.tier, state.activeTrip?.id) {
@@ -239,6 +226,8 @@ private fun ToolboxFeatureBody(
             )
         ToolboxTab.CSV_MANIFEST ->
             CsvAndManifestSection(
+                csvText = state.csvDraftText,
+                onCsvTextChange = { viewModel.dispatch(ToolboxAction.SetCsvDraft(it)) },
                 onPickCsvFile = onPickCsv,
                 onImportCsv = { viewModel.dispatch(ToolboxAction.ImportCsv(it)) },
                 onExportCsv = { shareCsvExport(context, scope, viewModel) },
@@ -249,12 +238,13 @@ private fun ToolboxFeatureBody(
 }
 
 private fun shareCsvExport(context: Context, scope: CoroutineScope, viewModel: ToolboxViewModel) {
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
+        runCatchingCancellable {
             val csv = viewModel.buildLighterPackCsv()
             val file =
                 withContext(Dispatchers.IO) {
-                    TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+                    TripManifestRenderer.writeTextArtifact(appContext, "packstride-lighterpack.csv", csv)
                 }
             TripManifestRenderer.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_chooser))
         }.onFailure {
@@ -274,11 +264,12 @@ private fun sharePngExport(
             viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
             return
         }
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
+        runCatchingCancellable {
             val file =
                 withContext(Dispatchers.IO) {
-                    TripManifestRenderer.renderVisualGridPng(context, model, state.weightSummary.categorySlices)
+                    TripManifestRenderer.renderVisualGridPng(appContext, model, state.weightSummary.categorySlices)
                 }
             TripManifestRenderer.shareFile(context, file, "image/png", context.getString(R.string.share_png_chooser))
         }.onFailure {
@@ -293,9 +284,10 @@ private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: T
             viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
             return
         }
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
-            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
+        runCatchingCancellable {
+            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(appContext, model) }
             TripManifestRenderer.shareFile(
                 context,
                 file,

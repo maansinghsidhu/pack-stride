@@ -1,8 +1,11 @@
 package io.appfactory.packstride.ui.screens.locker
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.WidgetRefreshTrigger
 import io.appfactory.packstride.data.prefs.UserPreferences
@@ -29,6 +32,7 @@ data class GearLockerUiState(
     val activeTrip: Trip? = null,
     val preferences: UserPreferences = UserPreferences(),
     val statusBanner: String? = null,
+    val isDataLoaded: Boolean = false,
 )
 
 class GearLockerViewModel(
@@ -37,10 +41,11 @@ class GearLockerViewModel(
     private val checklistRepository: TripChecklistRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val searchQuery = MutableStateFlow("")
-    private val selectedCategory = MutableStateFlow<GearCategory?>(null)
-    private val favoritesOnly = MutableStateFlow(false)
+    private val searchQuery = MutableStateFlow(savedStateHandle.get<String>(KEY_SEARCH_QUERY).orEmpty())
+    private val selectedCategory = MutableStateFlow(restoreCategory(savedStateHandle))
+    private val favoritesOnly = MutableStateFlow(savedStateHandle.get<Boolean>(KEY_FAVORITES_ONLY) ?: false)
     private val statusBanner = MutableStateFlow<String?>(null)
 
     private val filterFlow = combine(searchQuery, selectedCategory, favoritesOnly, statusBanner) { q, cat, fav, msg ->
@@ -76,6 +81,7 @@ class GearLockerViewModel(
                 activeTrip = active,
                 preferences = prefs,
                 statusBanner = filters.banner,
+                isDataLoaded = true,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -85,14 +91,22 @@ class GearLockerViewModel(
 
     fun setSearchQuery(query: String) {
         searchQuery.value = query
+        savedStateHandle[KEY_SEARCH_QUERY] = query
     }
 
     fun selectCategory(category: GearCategory?) {
         selectedCategory.value = category
+        if (category == null) {
+            savedStateHandle.remove<String>(KEY_SELECTED_CATEGORY)
+        } else {
+            savedStateHandle[KEY_SELECTED_CATEGORY] = category.name
+        }
     }
 
     fun toggleFavoritesOnly() {
-        favoritesOnly.value = !favoritesOnly.value
+        val next = !favoritesOnly.value
+        favoritesOnly.value = next
+        savedStateHandle[KEY_FAVORITES_ONLY] = next
     }
 
     fun clearBanner() {
@@ -128,15 +142,28 @@ class GearLockerViewModel(
     }
 
     companion object {
+        private const val KEY_SEARCH_QUERY = "locker_search_query"
+        private const val KEY_SELECTED_CATEGORY = "locker_selected_category"
+        private const val KEY_FAVORITES_ONLY = "locker_favorites_only"
+
+        private fun restoreCategory(savedStateHandle: SavedStateHandle): GearCategory? {
+            val name = savedStateHandle.get<String>(KEY_SELECTED_CATEGORY) ?: return null
+            return runCatching { GearCategory.valueOf(name) }.getOrNull()
+        }
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = GearLockerViewModel(
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = GearLockerViewModel(
                 gearLockerRepository = container.gearLockerRepository,
                 tripRepository = container.tripRepository,
                 checklistRepository = container.tripChecklistRepository,
                 preferencesRepository = container.preferencesRepository,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
+                savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
+
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                create(modelClass, CreationExtras.Empty)
         }
     }
 }

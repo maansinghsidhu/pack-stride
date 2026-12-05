@@ -419,4 +419,8 @@
     <string name="auth_reset_dialog_title">Restablecer contraseña</string>
     <string name="auth_reset_dialog_body">Introduce el correo de tu cuenta PackStride y te enviaremos un enlace de restablecimiento.</string>
     <string name="auth_btn_send_reset">Enviar enlace</string>
+
+    <!-- Legal & Account Deletion Links -->
+    <string name="legal_btn_privacy_web">Abrir política de privacidad completa</string>
+    <string name="legal_btn_delete_portal">Portal de eliminación de cuenta</string>
 </resources>

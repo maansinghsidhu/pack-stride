@@ -21,3 +21,7 @@
 
 ## 6. إخلاء مسؤولية أوزان الطيران
 تتغير قواعد حقائب المقصورة والشحن باستمرار حسب درجة السفر والمسار. تم توفير أكثر من 42 شركة طيران للتسهيل التخطيطي فقط — تأكد دائماً من الأوزان الرسمية مع شركة الطيران قبل المغادرة.
+
+## 7. سياسة الناشر وبوابة حذف الحساب
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

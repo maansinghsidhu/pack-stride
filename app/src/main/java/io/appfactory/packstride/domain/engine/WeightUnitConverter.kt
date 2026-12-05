@@ -6,9 +6,20 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 object WeightUnitConverter {
-    fun toGrams(value: Double, unit: WeightUnit): Double = value * unit.gramsMultiplier
+    const val MAX_WEIGHT_GRAMS: Double = 1_000_000.0
+    private const val MAX_DISPLAY_VALUE: Double = 1_000_000_000.0
 
-    fun fromGrams(grams: Double, unit: WeightUnit): Double = grams / unit.gramsMultiplier
+    fun toGrams(value: Double, unit: WeightUnit): Double {
+        if (!value.isFinite() || value <= 0.0) return 0.0
+        val grams = value * unit.gramsMultiplier
+        return if (grams.isFinite()) grams.coerceAtMost(MAX_WEIGHT_GRAMS) else MAX_WEIGHT_GRAMS
+    }
+
+    fun fromGrams(grams: Double, unit: WeightUnit): Double {
+        if (!grams.isFinite()) return 0.0
+        val converted = grams / unit.gramsMultiplier
+        return if (converted.isFinite()) converted else 0.0
+    }
 
     fun format(grams: Double, unit: WeightUnit, includeUnit: Boolean = true): String {
         val converted = fromGrams(grams, unit)
@@ -24,6 +35,7 @@ object WeightUnitConverter {
     }
 
     fun formatDelta(deltaGrams: Double, unit: WeightUnit): String {
+        if (!deltaGrams.isFinite()) return "0 ${unit.shortLabel}"
         val absFormatted = format(abs(deltaGrams), unit, includeUnit = true)
         return when {
             abs(deltaGrams) < 0.05 -> "0 ${unit.shortLabel}"
@@ -41,14 +53,18 @@ object WeightUnitConverter {
     }
 
     private fun formatNumber(value: Double, unit: WeightUnit): String {
+        if (!value.isFinite()) {
+            return if (unit == WeightUnit.GRAMS) "0" else "0.00"
+        }
+        val clamped = value.coerceIn(-MAX_DISPLAY_VALUE, MAX_DISPLAY_VALUE)
         if (unit == WeightUnit.GRAMS) {
-            val rounded = value.roundToLong().toDouble()
-            return if (abs(value - rounded) < 0.05 || abs(value) >= 10.0) {
-                value.roundToLong().toString()
+            val rounded = clamped.roundToLong().toDouble()
+            return if (abs(clamped - rounded) < 0.05 || abs(clamped) >= 10.0) {
+                clamped.roundToLong().toString()
             } else {
-                String.format(Locale.US, "%.1f", value)
+                String.format(Locale.US, "%.1f", clamped)
             }
         }
-        return String.format(Locale.US, "%.2f", value)
+        return String.format(Locale.US, "%.2f", clamped)
     }
 }

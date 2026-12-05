@@ -18,6 +18,11 @@ data class ParsedCsvGearItem(
 data class CsvImportResult(val items: List<ParsedCsvGearItem>, val skippedRows: Int, val warnings: List<String>)
 
 object LighterPackCsvCodec {
+    const val MAX_CSV_BYTES: Int = 2 * 1024 * 1024
+    const val MAX_CSV_ROWS: Int = 5_000
+    const val MAX_WEIGHT_VALUE: Double = 1_000_000.0
+    const val MAX_ITEM_QUANTITY: Int = 10_000
+
     private const val HEADER = "Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable"
 
     private val CATEGORY_KEYWORDS: List<Pair<GearCategory, List<String>>> =
@@ -60,7 +65,9 @@ object LighterPackCsvCodec {
         sb.appendLine(HEADER)
         val unitWord = lighterPackUnitName(unit)
         items.forEach { item ->
-            val converted = WeightUnitConverter.fromGrams(item.weightGrams, unit)
+            val safeGrams =
+                if (item.weightGrams.isFinite()) item.weightGrams.coerceAtLeast(0.0) else 0.0
+            val converted = WeightUnitConverter.fromGrams(safeGrams, unit)
             val weightStr =
                 if (unit == WeightUnit.GRAMS) {
                     String.format(Locale.US, "%.1f", converted).removeSuffix(".0")
@@ -74,7 +81,7 @@ object LighterPackCsvCodec {
                     item.name,
                     item.category.displayName,
                     item.notes,
-                    item.quantity.coerceAtLeast(1).toString(),
+                    item.quantity.coerceIn(1, MAX_ITEM_QUANTITY).toString(),
                     weightStr,
                     unitWord,
                     "",
@@ -88,7 +95,14 @@ object LighterPackCsvCodec {
     }
 
     fun importCsv(csvText: String): CsvImportResult {
-        val rows = parseCsvRecords(csvText)
+        if (csvText.toByteArray(Charsets.UTF_8).size > MAX_CSV_BYTES) {
+            return CsvImportResult(
+                items = emptyList(),
+                skippedRows = 0,
+                warnings = listOf("CSV exceeds maximum size limit (2 MB)"),
+            )
+        }
+        val (rows, parserTruncated) = parseCsvRecords(csvText, maxRecords = MAX_CSV_ROWS + 1)
         if (rows.isEmpty()) {
             return CsvImportResult(items = emptyList(), skippedRows = 0, warnings = listOf("Empty CSV input"))
         }
@@ -96,7 +110,9 @@ object LighterPackCsvCodec {
         val firstRowLower = rows.first().map { it.trim().lowercase(Locale.US) }
         val hasHeader = firstRowLower.any { it.contains("name") || it == "category" || it == "weight" }
         val colIndex = buildColumnMap(if (hasHeader) firstRowLower else emptyList())
-        val dataRows = if (hasHeader) rows.drop(1) else rows
+        val rawDataRows = if (hasHeader) rows.drop(1) else rows
+        val cappedBySlice = rawDataRows.size > MAX_CSV_ROWS
+        val dataRows = if (cappedBySlice) rawDataRows.take(MAX_CSV_ROWS) else rawDataRows
 
         val parsed = mutableListOf<ParsedCsvGearItem>()
         val warnings = mutableListOf<String>()
@@ -113,6 +129,10 @@ object LighterPackCsvCodec {
             }
         }
 
+        if (parserTruncated || cappedBySlice) {
+            warnings += "CSV row limit ($MAX_CSV_ROWS) reached; remaining rows skipped"
+        }
+
         return CsvImportResult(items = parsed, skippedRows = skipped, warnings = warnings)
     }
 
@@ -121,11 +141,22 @@ object LighterPackCsvCodec {
 
         val name = field("name", 0)
         val rawWeight = field("weight", 4).replace(",", ".").toDoubleOrNull()
-        if (name.isBlank() || rawWeight == null || rawWeight < 0.0) return null
+        if (
+            name.isBlank() ||
+            rawWeight == null ||
+            !rawWeight.isFinite() ||
+            rawWeight < 0.0 ||
+            rawWeight > MAX_WEIGHT_VALUE
+        ) {
+            return null
+        }
 
         val unit = WeightUnitConverter.parseUnit(field("unit", 5)) ?: WeightUnit.GRAMS
         val weightGrams = WeightUnitConverter.toGrams(rawWeight, unit)
-        val qty = field("qty", 3).toIntOrNull()?.coerceAtLeast(1) ?: 1
+        if (!weightGrams.isFinite() || weightGrams < 0.0 || weightGrams > WeightUnitConverter.MAX_WEIGHT_GRAMS) {
+            return null
+        }
+        val qty = (field("qty", 3).toIntOrNull() ?: 1).coerceIn(1, MAX_ITEM_QUANTITY)
         val classification =
             when {
                 isTruthyFlag(field("worn", 8)) -> CarryClassification.WORN
@@ -173,10 +204,10 @@ object LighterPackCsvCodec {
         return if (needsQuotes) "\"${value.replace("\"", "\"\"")}\"" else value
     }
 
-    private fun parseCsvRecords(input: String): List<List<String>> {
-        val state = CsvParserState()
+    private fun parseCsvRecords(input: String, maxRecords: Int): Pair<List<List<String>>, Boolean> {
+        val state = CsvParserState(maxRecords)
         var i = 0
-        while (i < input.length) {
+        while (i < input.length && !state.limitReached) {
             val ch = input[i]
             if (state.inQuotes) {
                 i += state.consumeQuoted(ch, input.getOrNull(i + 1))
@@ -184,16 +215,21 @@ object LighterPackCsvCodec {
                 i += state.consumeUnquoted(ch, input.getOrNull(i + 1))
             }
         }
-        state.finish()
-        return state.records
+        val truncated = state.limitReached && i < input.length
+        if (!state.limitReached) {
+            state.finish()
+        }
+        return state.records to truncated
     }
 }
 
-private class CsvParserState {
+private class CsvParserState(private val maxRecords: Int) {
     val records = mutableListOf<List<String>>()
     private val currentRow = mutableListOf<String>()
     private val field = StringBuilder()
     var inQuotes: Boolean = false
+    val limitReached: Boolean
+        get() = records.size >= maxRecords
 
     fun consumeQuoted(ch: Char, next: Char?): Int {
         if (ch != '"') {
@@ -230,10 +266,11 @@ private class CsvParserState {
     }
 
     fun finish() {
-        if (field.isNotEmpty() || currentRow.isNotEmpty()) commitRow()
+        if (!limitReached && (field.isNotEmpty() || currentRow.isNotEmpty())) commitRow()
     }
 
     private fun commitRow() {
+        if (limitReached) return
         currentRow += field.toString()
         field.clear()
         records += currentRow.toList()

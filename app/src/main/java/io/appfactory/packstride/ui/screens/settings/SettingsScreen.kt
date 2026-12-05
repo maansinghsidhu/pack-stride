@@ -104,7 +104,7 @@ fun SettingsScreen(
 
     val jsonPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            if (uri != null) importBackupUri(context, uri, scope, viewModel)
+            if (uri != null) viewModel.importBackupFromUri(context, uri)
         }
 
     LaunchedEffect(state.statusMessage) {
@@ -142,11 +142,15 @@ fun SettingsScreen(
         showClearCacheDialog = showClearCacheDialog,
         showLanguageDialog = showLanguageDialog,
         legalDoc = legalDoc,
-        onDismissRestore = { showRestoreDialog = false },
+        onDismissRestore = {
+            viewModel.onAction(SettingsAction.SetRestoreJsonDraft(""))
+            showRestoreDialog = false
+        },
         onPickBackupFile = {
             showRestoreDialog = false
             jsonPicker.launch(arrayOf("application/json", "text/plain"))
         },
+        onRestoreDraftChange = { viewModel.onAction(SettingsAction.SetRestoreJsonDraft(it)) },
         onRestoreBackupText = { json ->
             viewModel.onAction(SettingsAction.RestoreBackup(json))
             showRestoreDialog = false
@@ -164,7 +168,7 @@ fun SettingsScreen(
         onDismissClearCache = { showClearCacheDialog = false },
         onConfirmClearCache = {
             showClearCacheDialog = false
-            clearExportCache(context, scope, viewModel)
+            viewModel.clearExportCache(context)
         },
         onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { legalDoc = null },
@@ -248,6 +252,9 @@ private fun AccountAndCloudSection(
         FossAccountNoticeCard()
         return
     }
+    val context = LocalContext.current
+    val privacyUrl = stringResource(R.string.url_privacy_policy)
+    val deleteAccountUrl = stringResource(R.string.url_delete_account)
     TopographicContourCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when (val acc = state.accountState) {
@@ -271,6 +278,30 @@ private fun AccountAndCloudSection(
                 }
                 is AccountState.SignedIn -> {
                     SignedInAccountBody(acc, state, onSyncNow, onRestoreCloud, onLogout, onDeleteAccount)
+                }
+            }
+            if (!DistributionInfo.IS_FOSS) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = { openExternalUrl(context, deleteAccountUrl) },
+                        modifier = Modifier.weight(1f).testTag("btn_account_delete_portal"),
+                    ) {
+                        Text(
+                            stringResource(R.string.legal_btn_delete_portal),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    TextButton(
+                        onClick = { openExternalUrl(context, privacyUrl) },
+                        modifier = Modifier.weight(1f).testTag("btn_account_privacy_web"),
+                    ) {
+                        Text(
+                            stringResource(R.string.legal_privacy_title),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }

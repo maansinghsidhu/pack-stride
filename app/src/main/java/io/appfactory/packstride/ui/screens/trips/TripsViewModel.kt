@@ -1,9 +1,12 @@
 package io.appfactory.packstride.ui.screens.trips
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
@@ -14,8 +17,10 @@ import io.appfactory.packstride.data.repository.GearLockerRepository
 import io.appfactory.packstride.data.repository.TripChecklistRepository
 import io.appfactory.packstride.data.repository.TripRepository
 import io.appfactory.packstride.domain.engine.AirlineWeightValidator
+import io.appfactory.packstride.domain.engine.LighterPackCsvCodec
 import io.appfactory.packstride.domain.engine.PackingExportEngine
 import io.appfactory.packstride.domain.engine.WeightMatrixEngine
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.AirlineBagMode
 import io.appfactory.packstride.domain.model.CarryClassification
 import io.appfactory.packstride.domain.model.GearCategory
@@ -68,6 +73,7 @@ data class TripsUiState(
     val selectedFilter: ChecklistFilter = ChecklistFilter.ALL,
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
+    val isDataLoaded: Boolean = false,
 )
 
 sealed interface TripsAction {
@@ -108,9 +114,10 @@ class TripsViewModel(
     private val preferencesRepository: UserPreferencesRepository,
     private val entitlementRepository: EntitlementRepository,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val selectedCategory = MutableStateFlow<GearCategory?>(null)
-    private val selectedFilter = MutableStateFlow(ChecklistFilter.ALL)
+    private val selectedCategory = MutableStateFlow(restoreCategory(savedStateHandle))
+    private val selectedFilter = MutableStateFlow(restoreFilter(savedStateHandle))
 
     private val activeTripFlow =
         combine(
@@ -144,6 +151,7 @@ class TripsViewModel(
                 selectedFilter = filter,
                 preferences = prefs,
                 tier = tier,
+                isDataLoaded = true,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -154,12 +162,12 @@ class TripsViewModel(
     fun onAction(action: TripsAction) {
         when (action) {
             is TripsAction.SelectTrip -> selectTrip(action.tripId)
-            is TripsAction.SelectCategory -> selectedCategory.value = action.category
-            is TripsAction.SelectFilter -> selectedFilter.value = action.filter
+            is TripsAction.SelectCategory -> setCategory(action.category)
+            is TripsAction.SelectFilter -> setFilter(action.filter)
             is TripsAction.TogglePacked ->
                 launchAndRefresh { checklistRepository.toggleTripItemPacked(action.item.id, !action.item.isPacked) }
             is TripsAction.UpdateQuantity -> {
-                val next = (action.item.quantity + action.delta).coerceAtLeast(1)
+                val next = (action.item.quantity + action.delta).coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY)
                 launchAndRefresh { checklistRepository.updateTripItemQuantity(action.item.id, next) }
             }
             is TripsAction.DeleteTripItem ->
@@ -225,21 +233,40 @@ class TripsViewModel(
         )
     }
 
+    private fun setCategory(category: GearCategory?) {
+        selectedCategory.value = category
+        if (category == null) {
+            savedStateHandle.remove<String>(KEY_SELECTED_CATEGORY)
+        } else {
+            savedStateHandle[KEY_SELECTED_CATEGORY] = category.name
+        }
+    }
+
+    private fun setFilter(filter: ChecklistFilter) {
+        selectedFilter.value = filter
+        savedStateHandle[KEY_SELECTED_FILTER] = filter.name
+    }
+
     private fun selectTrip(tripId: Long) {
         launchAndRefresh {
             preferencesRepository.setActiveTripId(tripId)
-            selectedCategory.value = null
+            setCategory(null)
         }
     }
 
     private fun quickAdd(action: TripsAction.QuickAddNewItem) {
         val tripId = uiState.value.activeTrip?.id ?: return
+        val safeWeight =
+            action.weightGrams
+                .takeIf { it.isFinite() }
+                ?.coerceIn(0.0, WeightUnitConverter.MAX_WEIGHT_GRAMS)
+                ?: 0.0
         launchAndRefresh {
             val gear =
                 GearItem(
                     name = action.name.trim(),
                     category = action.category,
-                    weightGrams = action.weightGrams.coerceAtLeast(0.0),
+                    weightGrams = safeWeight,
                     classification = action.classification,
                 )
             val savedId = gearLockerRepository.upsertGearItem(gear)
@@ -269,16 +296,33 @@ class TripsViewModel(
         }
 
     companion object {
+        private const val KEY_SELECTED_CATEGORY = "trips_selected_category"
+        private const val KEY_SELECTED_FILTER = "trips_selected_filter"
+
+        private fun restoreCategory(savedStateHandle: SavedStateHandle): GearCategory? {
+            val name = savedStateHandle.get<String>(KEY_SELECTED_CATEGORY) ?: return null
+            return runCatching { GearCategory.valueOf(name) }.getOrNull()
+        }
+
+        private fun restoreFilter(savedStateHandle: SavedStateHandle): ChecklistFilter {
+            val name = savedStateHandle.get<String>(KEY_SELECTED_FILTER) ?: return ChecklistFilter.ALL
+            return runCatching { ChecklistFilter.valueOf(name) }.getOrDefault(ChecklistFilter.ALL)
+        }
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = TripsViewModel(
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = TripsViewModel(
                 tripRepository = container.tripRepository,
                 checklistRepository = container.tripChecklistRepository,
                 gearLockerRepository = container.gearLockerRepository,
                 preferencesRepository = container.preferencesRepository,
                 entitlementRepository = container.entitlementRepository,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
+                savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
+
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                create(modelClass, CreationExtras.Empty)
         }
     }
 }

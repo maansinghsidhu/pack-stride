@@ -21,3 +21,7 @@ PackStride에는 **광고 SDK**, **행동 분석 도구**, **제3자 추적 라�
 
 ## 6. 항공사 수하물 규정 안내
 기내 및 위탁 수하물 규정은 운임 등급과 노선에 따라 수시로 변경됩니다. 내장된 42개 이상의 항공사 프리셋은 계획 편의를 위한 것이므로, 출발 전 반드시 해당 항공사의 공식 허용량을 확인하세요.
+
+## 7. 게시자 개인정보 처리방침 및 계정 삭제 포털
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

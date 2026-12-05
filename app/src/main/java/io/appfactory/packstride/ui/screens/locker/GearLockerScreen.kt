@@ -33,6 +33,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -49,6 +50,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,9 +84,11 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
     var editingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showEditor by rememberSaveable { mutableStateOf(false) }
     var pendingDeleteItemId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var lastHandledTrigger by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(openQuickAddTrigger) {
-        if (openQuickAddTrigger > 0) {
+        if (openQuickAddTrigger > lastHandledTrigger) {
+            lastHandledTrigger = openQuickAddTrigger
             editingItemId = null
             showEditor = true
         }
@@ -165,24 +169,61 @@ private fun LockerDialogsHost(
     onConfirmDelete: (Long) -> Unit,
 ) {
     if (showEditor) {
-        val editingItem = editingItemId?.let { id -> state.allGear.firstOrNull { it.id == id } }
-        GearEditorDialog(
-            initial = editingItem,
-            defaultUnit = state.preferences.preferredWeightUnit,
-            onDismiss = onDismissEditor,
-            onSave = onSaveGear,
-        )
+        if (editingItemId == null) {
+            GearEditorDialog(
+                initial = null,
+                defaultUnit = state.preferences.preferredWeightUnit,
+                onDismiss = onDismissEditor,
+                onSave = onSaveGear,
+            )
+        } else if (!state.isDataLoaded) {
+            LoadingWaitDialog(onDismiss = onDismissEditor)
+        } else {
+            val editingItem = state.allGear.firstOrNull { it.id == editingItemId }
+            if (editingItem != null) {
+                GearEditorDialog(
+                    initial = editingItem,
+                    defaultUnit = state.preferences.preferredWeightUnit,
+                    onDismiss = onDismissEditor,
+                    onSave = onSaveGear,
+                )
+            } else {
+                LaunchedEffect(editingItemId) { onDismissEditor() }
+            }
+        }
     }
     pendingDeleteItemId?.let { targetId ->
-        val itemName =
-            state.allGear.firstOrNull { it.id == targetId }?.name
-                ?: stringResource(R.string.locker_this_item)
-        DeleteGearConfirmDialog(
-            itemName = itemName,
-            onDismiss = onDismissDelete,
-            onConfirm = { onConfirmDelete(targetId) },
-        )
+        if (!state.isDataLoaded) {
+            LoadingWaitDialog(onDismiss = onDismissDelete)
+        } else {
+            val targetItem = state.allGear.firstOrNull { it.id == targetId }
+            if (targetItem != null) {
+                DeleteGearConfirmDialog(
+                    itemName = targetItem.name,
+                    onDismiss = onDismissDelete,
+                    onConfirm = { onConfirmDelete(targetId) },
+                )
+            } else {
+                LaunchedEffect(targetId) { onDismissDelete() }
+            }
+        }
     }
+}
+
+@Composable
+private fun LoadingWaitDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
 
 @Composable
@@ -208,6 +249,12 @@ private fun LockerBodyList(
     onEdit: (GearItem) -> Unit,
     onRequestDelete: (GearItem) -> Unit,
 ) {
+    if (!state.isDataLoaded) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
     if (state.filteredGear.isEmpty()) {
         LockerEmptyState(
             hasActiveFilters = state.searchQuery.isNotBlank() || state.selectedCategory != null || state.favoritesOnly,
@@ -540,7 +587,11 @@ private fun buildValidatedGearItem(draft: GearEditorDraft): GearItem? {
 }
 
 private fun parseGearWeight(raw: String): Double? =
-    raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    raw
+        .trim()
+        .replace(',', '.')
+        .toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
 
 private fun convertGearWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
     val cur = if (fromUnit == toUnit) null else parseGearWeight(weightText)

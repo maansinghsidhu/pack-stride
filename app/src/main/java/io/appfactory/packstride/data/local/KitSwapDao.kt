@@ -33,6 +33,9 @@ interface KitSwapDao {
     @Query("DELETE FROM kit_swaps WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    @Query("DELETE FROM kit_swaps WHERE tripId = :tripId")
+    suspend fun deleteByTripId(tripId: Long)
+
     @Query("DELETE FROM kit_swaps")
     suspend fun deleteAll()
 }

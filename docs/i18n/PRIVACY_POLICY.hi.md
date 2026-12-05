@@ -21,3 +21,7 @@ PackStride में **कोई विज्ञापन SDK**, **कोई व
 
 ## 6. एयरलाइन बैगेज अस्वीकरण
 किराया वर्ग और मार्ग के अनुसार बैगेज नियम बदलते रहते हैं। 42+ प्रीसेट केवल योजना की सुविधा के लिए हैं — यात्रा से पहले हमेशा एयरलाइन से आधिकारिक सीमा की पुष्टि करें।
+
+## 7. प्रकाशक नीति और खाता हटाने का पोर्टल
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

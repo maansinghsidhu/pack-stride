@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -105,8 +106,8 @@ fun AppRoot(
     val currentRoute = backStackEntry?.destination?.route
     val isTopDestination = TopDestination.entries.any { it.route == currentRoute } || currentRoute == null
 
-    var newTripTrigger by remember { mutableIntStateOf(0) }
-    var quickAddTrigger by remember { mutableIntStateOf(0) }
+    var newTripTrigger by rememberSaveable { mutableIntStateOf(0) }
+    var quickAddTrigger by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(launchAction) {
         when (launchAction) {

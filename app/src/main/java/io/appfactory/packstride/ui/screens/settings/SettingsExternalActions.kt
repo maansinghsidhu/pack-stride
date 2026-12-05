@@ -6,35 +6,26 @@ import android.net.Uri
 import io.appfactory.packstride.BuildConfig
 import io.appfactory.packstride.R
 import io.appfactory.packstride.data.export.TripManifestRenderer
+import io.appfactory.packstride.platform.runCatchingCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
-internal fun importBackupUri(context: Context, uri: Uri, scope: CoroutineScope, viewModel: SettingsViewModel) {
-    scope.launch {
-        val content =
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                }
-            }.getOrNull()
-        if (!content.isNullOrBlank()) {
-            viewModel.onAction(SettingsAction.RestoreBackup(content))
-        } else {
-            viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.error_read_backup_file)))
-        }
+internal fun openExternalUrl(context: Context, url: String) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 }
 
 internal fun exportJsonBackup(context: Context, scope: CoroutineScope, viewModel: SettingsViewModel) {
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
+        runCatchingCancellable {
             val json = withContext(Dispatchers.IO) { viewModel.exportBackupJson() }
             val file =
                 withContext(Dispatchers.IO) {
-                    TripManifestRenderer.writeTextArtifact(context, "packstride-backup.json", json)
+                    TripManifestRenderer.writeTextArtifact(appContext, "packstride-backup.json", json)
                 }
             TripManifestRenderer.shareFile(
                 context,
@@ -45,24 +36,6 @@ internal fun exportJsonBackup(context: Context, scope: CoroutineScope, viewModel
         }.onFailure {
             viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.error_export_backup_file)))
         }
-    }
-}
-
-internal fun clearExportCache(context: Context, scope: CoroutineScope, viewModel: SettingsViewModel) {
-    scope.launch {
-        val removed =
-            withContext(Dispatchers.IO) {
-                var count = 0
-                listOf(File(context.cacheDir, "exports"), File(context.filesDir, "exports")).forEach { dir ->
-                    if (dir.exists()) {
-                        dir.listFiles()?.forEach { file ->
-                            if (file.delete()) count++
-                        }
-                    }
-                }
-                count
-            }
-        viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.status_cleared_export_cache, removed)))
     }
 }
 

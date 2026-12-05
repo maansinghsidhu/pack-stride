@@ -21,3 +21,7 @@ Du behältst jederzeit die volle Kontrolle: Exportiere und importiere alles als 
 
 ## 6. Hinweis zu Airline-Gepäcklimits
 Gepäckbestimmungen ändern sich je nach Tarif und Strecke häufig. Die über 42 hinterlegten Airlines dienen der Planung — prüfe offizielle Freigepäckgrenzen vor Abflug stets direkt bei deiner Airline.
+
+## 7. Herausgeber-Richtlinie & Kontolöschungs-Portal
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

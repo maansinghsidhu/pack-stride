@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,6 +79,7 @@ import io.appfactory.packstride.domain.model.Trip
 import io.appfactory.packstride.domain.model.TripItem
 import io.appfactory.packstride.domain.model.WeightUnit
 import io.appfactory.packstride.platform.AppTier
+import io.appfactory.packstride.platform.runCatchingCancellable
 import io.appfactory.packstride.ui.components.CategoryStackedBarChart
 import io.appfactory.packstride.ui.components.PackProgressRing
 import io.appfactory.packstride.ui.components.TopographicContourCard
@@ -95,10 +98,22 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
     var showAddItem by rememberSaveable { mutableStateOf(false) }
     var showExportDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
+    var lastHandledTrigger by rememberSaveable { mutableIntStateOf(0) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(openNewTripTrigger) {
-        if (openNewTripTrigger > 0) showCreateTrip = true
+        if (openNewTripTrigger > lastHandledTrigger) {
+            lastHandledTrigger = openNewTripTrigger
+            showCreateTrip = true
+        }
+    }
+
+    LaunchedEffect(state.isDataLoaded, state.activeTrip) {
+        if (state.isDataLoaded && state.activeTrip == null) {
+            showAddItem = false
+            showExportDialog = false
+            showDeleteConfirm = false
+        }
     }
 
     LaunchedEffect(exportStatus) {
@@ -122,25 +137,14 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
             }
         },
     ) { innerPadding ->
-        val trip = state.activeTrip
-        if (trip == null) {
-            EmptyTripsState(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(20.dp),
-                onCreateNew = { showCreateTrip = true },
-                onUseTemplate = { viewModel.onAction(TripsAction.CreateFromTemplate(it)) },
-            )
-        } else {
-            TripsContentList(
-                trip = trip,
-                state = state,
-                contentPadding = innerPadding,
-                onAction = viewModel::onAction,
-                onOpenNewTrip = { showCreateTrip = true },
-                onOpenExport = { showExportDialog = true },
-                onOpenDelete = { showDeleteConfirm = true },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        TripsScaffoldBody(
+            state = state,
+            innerPadding = innerPadding,
+            onAction = viewModel::onAction,
+            onOpenNewTrip = { showCreateTrip = true },
+            onOpenExport = { showExportDialog = true },
+            onOpenDelete = { showDeleteConfirm = true },
+        )
     }
 
     TripsDialogHost(
@@ -156,6 +160,43 @@ fun TripsScreen(viewModel: TripsViewModel, openNewTripTrigger: Int, modifier: Mo
         onDismissDelete = { showDeleteConfirm = false },
         onExportError = { exportStatus = it },
     )
+}
+
+@Composable
+private fun TripsScaffoldBody(
+    state: TripsUiState,
+    innerPadding: PaddingValues,
+    onAction: (TripsAction) -> Unit,
+    onOpenNewTrip: () -> Unit,
+    onOpenExport: () -> Unit,
+    onOpenDelete: () -> Unit,
+) {
+    val trip = state.activeTrip
+    if (!state.isDataLoaded) {
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator()
+        }
+    } else if (trip == null) {
+        EmptyTripsState(
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(20.dp),
+            onCreateNew = onOpenNewTrip,
+            onUseTemplate = { onAction(TripsAction.CreateFromTemplate(it)) },
+        )
+    } else {
+        TripsContentList(
+            trip = trip,
+            state = state,
+            contentPadding = innerPadding,
+            onAction = onAction,
+            onOpenNewTrip = onOpenNewTrip,
+            onOpenExport = onOpenExport,
+            onOpenDelete = onOpenDelete,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 @Composable
@@ -320,7 +361,7 @@ private fun TripsDialogHost(
             onUseTemplate = { viewModel.onAction(TripsAction.CreateFromTemplate(it)) },
         )
     }
-    if (showAddItem && state.activeTrip != null) {
+    if (showAddItem && (state.activeTrip != null || !state.isDataLoaded)) {
         AddTripItemDialog(
             masterGear = state.masterGear,
             preferredUnit = state.preferences.preferredWeightUnit,
@@ -331,63 +372,88 @@ private fun TripsDialogHost(
             },
         )
     }
-    if (showExportDialog && state.activeTrip != null) {
-        val trip = state.activeTrip
-        val md = viewModel.buildExportMarkdown().orEmpty()
-        ExportTripDialog(
-            tripName = trip.name,
-            markdownPreview = md,
-            isPro = state.tier == AppTier.PRO,
+    if (showExportDialog && (state.activeTrip != null || !state.isDataLoaded)) {
+        TripExportDialogHost(
+            state = state,
+            viewModel = viewModel,
+            context = context,
+            scope = scope,
             onDismiss = onDismissExport,
-            onShareMarkdown = {
-                runCatching {
-                    TripManifestRenderer.shareText(
-                        context,
-                        md,
-                        context.getString(R.string.share_markdown_subject, trip.name),
-                        context.getString(R.string.share_markdown_chooser),
-                    )
-                }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
-            },
-            onSharePlainText = {
-                val plain = viewModel.buildExportPlainText().orEmpty()
-                runCatching {
-                    TripManifestRenderer.shareText(
-                        context,
-                        plain,
-                        context.getString(R.string.share_plain_subject, trip.name),
-                        context.getString(R.string.share_plain_chooser),
-                    )
-                }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
-            },
-            onExportLighterPackCsv = { shareCsvArtifact(context, scope, state, onExportError) },
-            onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state, onExportError) },
-            onExportPdfManifest = { sharePdfArtifact(context, scope, viewModel, onExportError) },
+            onExportError = onExportError,
         )
     }
-    if (showDeleteConfirm && state.activeTrip != null) {
+    if (showDeleteConfirm && (state.activeTrip != null || !state.isDataLoaded)) {
         AlertDialog(
             onDismissRequest = onDismissDelete,
             title = { Text(stringResource(R.string.trips_delete_title)) },
-            text = { Text(stringResource(R.string.trips_delete_message, state.activeTrip.name)) },
+            text = { Text(stringResource(R.string.trips_delete_message, state.activeTrip?.name.orEmpty())) },
             confirmButton = {
-                Button(onClick = {
-                    viewModel.onAction(TripsAction.DeleteActiveTrip)
-                    onDismissDelete()
-                }) { Text(stringResource(R.string.action_delete)) }
+                Button(
+                    enabled = state.activeTrip != null,
+                    onClick = {
+                        viewModel.onAction(TripsAction.DeleteActiveTrip)
+                        onDismissDelete()
+                    },
+                ) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = { TextButton(onClick = onDismissDelete) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
 
+@Composable
+private fun TripExportDialogHost(
+    state: TripsUiState,
+    viewModel: TripsViewModel,
+    context: Context,
+    scope: CoroutineScope,
+    onDismiss: () -> Unit,
+    onExportError: (String) -> Unit,
+) {
+    val tripName = state.activeTrip?.name.orEmpty()
+    val md = viewModel.buildExportMarkdown().orEmpty()
+    ExportTripDialog(
+        tripName = tripName,
+        markdownPreview = md,
+        isPro = state.tier == AppTier.PRO,
+        onDismiss = onDismiss,
+        onShareMarkdown = {
+            val activeTrip = state.activeTrip ?: return@ExportTripDialog
+            runCatching {
+                TripManifestRenderer.shareText(
+                    context,
+                    md,
+                    context.getString(R.string.share_markdown_subject, activeTrip.name),
+                    context.getString(R.string.share_markdown_chooser),
+                )
+            }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
+        },
+        onSharePlainText = {
+            val activeTrip = state.activeTrip ?: return@ExportTripDialog
+            val plain = viewModel.buildExportPlainText().orEmpty()
+            runCatching {
+                TripManifestRenderer.shareText(
+                    context,
+                    plain,
+                    context.getString(R.string.share_plain_subject, activeTrip.name),
+                    context.getString(R.string.share_plain_chooser),
+                )
+            }.onFailure { onExportError(context.getString(R.string.error_no_share_app)) }
+        },
+        onExportLighterPackCsv = { shareCsvArtifact(context, scope, state, onExportError) },
+        onExportVisualPng = { shareVisualPngArtifact(context, scope, viewModel, state, onExportError) },
+        onExportPdfManifest = { sharePdfArtifact(context, scope, viewModel, onExportError) },
+    )
+}
+
 private fun shareCsvArtifact(context: Context, scope: CoroutineScope, state: TripsUiState, onError: (String) -> Unit) {
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
+        runCatchingCancellable {
             val csv = LighterPackCsvCodec.exportCsv(state.allItems, state.preferences.preferredWeightUnit)
             val file =
                 withContext(Dispatchers.IO) {
-                    TripManifestRenderer.writeTextArtifact(context, "packstride-lighterpack.csv", csv)
+                    TripManifestRenderer.writeTextArtifact(appContext, "packstride-lighterpack.csv", csv)
                 }
             TripManifestRenderer.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_chooser))
         }.onFailure { onError(context.getString(R.string.error_export_csv)) }
@@ -402,11 +468,12 @@ private fun shareVisualPngArtifact(
     onError: (String) -> Unit,
 ) {
     val model = viewModel.buildManifestModel() ?: return
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
+        runCatchingCancellable {
             val file =
                 withContext(Dispatchers.IO) {
-                    TripManifestRenderer.renderVisualGridPng(context, model, state.summary.categorySlices)
+                    TripManifestRenderer.renderVisualGridPng(appContext, model, state.summary.categorySlices)
                 }
             TripManifestRenderer.shareFile(context, file, "image/png", context.getString(R.string.share_png_chooser))
         }.onFailure { onError(context.getString(R.string.error_export_png)) }
@@ -420,9 +487,10 @@ private fun sharePdfArtifact(
     onError: (String) -> Unit,
 ) {
     val model = viewModel.buildManifestModel() ?: return
+    val appContext = context.applicationContext
     scope.launch {
-        runCatching {
-            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(context, model) }
+        runCatchingCancellable {
+            val file = withContext(Dispatchers.IO) { TripManifestRenderer.renderPdfManifest(appContext, model) }
             TripManifestRenderer.shareFile(
                 context,
                 file,

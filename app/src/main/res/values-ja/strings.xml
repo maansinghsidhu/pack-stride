@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">パスワードをリセット</string>
     <string name="auth_reset_dialog_body">PackStrideアカウントのメールアドレスを入力すると、リセット用リンクを送信します。</string>
     <string name="auth_btn_send_reset">リセットリンク送信</string>
+    <string name="legal_btn_privacy_web">プライバシーポリシー全文を開く</string>
+    <string name="legal_btn_delete_portal">アカウント削除ポータル</string>
 </resources>

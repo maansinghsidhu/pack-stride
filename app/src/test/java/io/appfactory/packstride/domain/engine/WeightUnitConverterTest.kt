@@ -43,4 +43,24 @@ class WeightUnitConverterTest {
         assertEquals(WeightUnit.KILOGRAMS, WeightUnitConverter.parseUnit("Kilogram"))
         assertNull(WeightUnitConverter.parseUnit("stones"))
     }
+
+    @Test
+    fun `handles non-finite and extreme numbers safely without crashing`() {
+        assertEquals("0 g", WeightUnitConverter.format(Double.NaN, WeightUnit.GRAMS))
+        assertEquals("0.00 oz", WeightUnitConverter.format(Double.POSITIVE_INFINITY, WeightUnit.OUNCES))
+        assertEquals("0.00 kg", WeightUnitConverter.format(Double.NEGATIVE_INFINITY, WeightUnit.KILOGRAMS))
+        assertEquals("0 g", WeightUnitConverter.formatDelta(Double.NaN, WeightUnit.GRAMS))
+        assertEquals("0 lb", WeightUnitConverter.formatDelta(Double.POSITIVE_INFINITY, WeightUnit.POUNDS))
+        assertEquals(0.0, WeightUnitConverter.toGrams(Double.NaN, WeightUnit.GRAMS), 0.0)
+        assertEquals(
+            WeightUnitConverter.MAX_WEIGHT_GRAMS,
+            WeightUnitConverter.toGrams(Double.POSITIVE_INFINITY, WeightUnit.KILOGRAMS),
+            0.0,
+        )
+        assertEquals(
+            WeightUnitConverter.MAX_WEIGHT_GRAMS,
+            WeightUnitConverter.toGrams(1e12, WeightUnit.KILOGRAMS),
+            0.0,
+        )
+    }
 }

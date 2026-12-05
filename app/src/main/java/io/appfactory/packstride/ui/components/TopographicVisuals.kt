@@ -117,8 +117,9 @@ fun TopographicContourCard(modifier: Modifier = Modifier, content: @Composable (
 
 @Composable
 fun PackProgressRing(progress: Float, packedLabel: String, modifier: Modifier = Modifier) {
+    val safeProgress = if (progress.isFinite()) progress.coerceIn(0f, 1f) else 0f
     val animatedProgress by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
+        targetValue = safeProgress,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "packProgress",
     )
@@ -131,6 +132,7 @@ fun PackProgressRing(progress: Float, packedLabel: String, modifier: Modifier = 
     Box(modifier = modifier.size(ringSize), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 7.dp.toPx()
+            if (size.width <= stroke || size.height <= stroke) return@Canvas
             val inset = stroke / 2f
             val arcSize = Size(size.width - stroke, size.height - stroke)
             drawArc(
@@ -202,17 +204,20 @@ fun CategoryStackedBarChart(
                         val usableWidth = (size.width - gap * (slices.size - 1)).coerceAtLeast(1f)
                         slices.forEach { slice ->
                             val remaining = (size.width - startX).coerceAtLeast(0f)
-                            val w = (slice.fractionOfSkinOut.coerceAtLeast(0.02f) * usableWidth)
+                            val safeFrac = if (slice.fractionOfSkinOut.isFinite()) slice.fractionOfSkinOut else 0f
+                            val w = (safeFrac.coerceIn(0f, 1f).coerceAtLeast(0.02f) * usableWidth)
                                 .coerceAtMost(remaining)
                             val isDimmed = selectedCategory != null && selectedCategory != slice.category
                             val baseColor = sliceColors.getValue(slice.category)
                             val color = baseColor.copy(alpha = if (isDimmed) 0.35f else 1f)
-                            drawRoundRect(
-                                color = color,
-                                topLeft = Offset(startX, 0f),
-                                size = Size(w, size.height),
-                                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
-                            )
+                            if (w > 0f) {
+                                drawRoundRect(
+                                    color = color,
+                                    topLeft = Offset(startX, 0f),
+                                    size = Size(w, size.height),
+                                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                                )
+                            }
                             startX += w + gap
                         }
                     }
@@ -246,7 +251,8 @@ private fun CategorySliceLegendChip(
     unit: WeightUnit,
     onClick: () -> Unit,
 ) {
-    val pct = (slice.fractionOfSkinOut * 100f).toInt()
+    val safeFrac = if (slice.fractionOfSkinOut.isFinite()) slice.fractionOfSkinOut.coerceIn(0f, 1f) else 0f
+    val pct = (safeFrac * 100f).toInt()
     val weightText = WeightUnitConverter.format(slice.totalGrams, unit)
     Box(
         modifier =
@@ -290,8 +296,9 @@ private fun CategorySliceLegendChip(
 
 @Composable
 fun AirlineScaleGauge(utilizationFraction: Float, status: AirlineValidationStatus, modifier: Modifier = Modifier) {
+    val safeUtilization = if (utilizationFraction.isFinite()) utilizationFraction.coerceIn(0f, 1.25f) else 0f
     val animatedFill by animateFloatAsState(
-        targetValue = utilizationFraction.coerceIn(0f, 1.25f),
+        targetValue = safeUtilization,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "airlineScale",
     )
@@ -320,7 +327,8 @@ fun AirlineScaleGauge(utilizationFraction: Float, status: AirlineValidationStatu
                 size = Size(size.width, barHeight),
                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
             )
-            val fillWidth = ((animatedFill / maxScale) * size.width).coerceIn(0f, size.width)
+            val fillWidth =
+                ((animatedFill / maxScale) * size.width).takeIf { it.isFinite() }?.coerceIn(0f, size.width) ?: 0f
             drawRoundRect(
                 color = fillColor,
                 topLeft = Offset(0f, top),

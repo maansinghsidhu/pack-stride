@@ -21,3 +21,7 @@ Vous gardez le contrôle total à tout moment : exportez et restaurez vos donné
 
 ## 6. Avertissement bagages aériens
 Les règles des compagnies évoluent fréquemment selon le tarif et la ligne. Les 42+ compagnies intégrées servent d'aide à la planification : vérifiez toujours les franchises officielles auprès de votre compagnie avant le départ.
+
+## 7. Politique de l'éditeur et portail de suppression de compte
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

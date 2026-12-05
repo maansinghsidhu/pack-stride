@@ -7,6 +7,7 @@ import io.appfactory.packstride.data.local.TripItemEntity
 import io.appfactory.packstride.domain.engine.CsvImportResult
 import io.appfactory.packstride.domain.engine.GroupGearSplitEngine
 import io.appfactory.packstride.domain.engine.LighterPackCsvCodec
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.TripItem
 import kotlinx.coroutines.flow.Flow
@@ -45,25 +46,34 @@ class RoomTripChecklistRepository(private val database: PackStrideDatabase) : Tr
         tripItemDao.observeTripItems(tripId).map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun addGearToTrip(tripId: Long, gearItem: GearItem, quantity: Int, isShared: Boolean): Long {
-        val current = tripItemDao.getTripItemsOnce(tripId)
-        val nextOrder = (current.maxOfOrNull { it.sortOrder } ?: -1) + 1
-        return tripItemDao.insertTripItem(
-            TripItemEntity(
-                tripId = tripId,
-                gearItemId = gearItem.id.takeIf { it > 0L },
-                name = gearItem.name,
-                brand = gearItem.brand,
-                category = gearItem.category,
-                weightGrams = gearItem.weightGrams.coerceAtLeast(0.0),
-                classification = gearItem.classification,
-                quantity = quantity.coerceAtLeast(1),
-                isPacked = false,
-                isShared = isShared,
-                assignedMemberId = null,
-                notes = gearItem.notes,
-                sortOrder = nextOrder,
-            ),
-        )
+        val safeWeight =
+            gearItem.weightGrams
+                .takeIf { it.isFinite() }
+                ?.coerceIn(0.0, WeightUnitConverter.MAX_WEIGHT_GRAMS)
+                ?: 0.0
+        val safeQty = quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY)
+        return database.withTransaction {
+            if (tripDao.getTripOnce(tripId) == null) return@withTransaction 0L
+            val current = tripItemDao.getTripItemsOnce(tripId)
+            val nextOrder = (current.maxOfOrNull { it.sortOrder } ?: -1) + 1
+            tripItemDao.insertTripItem(
+                TripItemEntity(
+                    tripId = tripId,
+                    gearItemId = gearItem.id.takeIf { it > 0L },
+                    name = gearItem.name,
+                    brand = gearItem.brand,
+                    category = gearItem.category,
+                    weightGrams = safeWeight,
+                    classification = gearItem.classification,
+                    quantity = safeQty,
+                    isPacked = false,
+                    isShared = isShared,
+                    assignedMemberId = null,
+                    notes = gearItem.notes,
+                    sortOrder = nextOrder,
+                ),
+            )
+        }
     }
 
     override suspend fun updateTripItem(item: TripItem) {
@@ -75,7 +85,7 @@ class RoomTripChecklistRepository(private val database: PackStrideDatabase) : Tr
     }
 
     override suspend fun updateTripItemQuantity(itemId: Long, quantity: Int) {
-        tripItemDao.updateQuantity(itemId, quantity.coerceAtLeast(1))
+        tripItemDao.updateQuantity(itemId, quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY))
     }
 
     override suspend fun deleteTripItem(itemId: Long) {
@@ -91,6 +101,7 @@ class RoomTripChecklistRepository(private val database: PackStrideDatabase) : Tr
         if (result.items.isEmpty()) return result
 
         database.withTransaction {
+            if (tripDao.getTripOnce(tripId) == null) return@withTransaction
             val now = System.currentTimeMillis()
             val existing = tripItemDao.getTripItemsOnce(tripId)
             var sortOrder = (existing.maxOfOrNull { it.sortOrder } ?: -1) + 1

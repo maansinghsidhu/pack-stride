@@ -17,8 +17,9 @@ object WeightMatrixEngine {
         var packedLines = 0
 
         items.forEach { item ->
-            val qty = item.quantity.coerceAtLeast(1)
-            val lineWeight = item.lineWeightGrams
+            val qty = item.quantity.coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY)
+            val rawLine = item.lineWeightGrams
+            val lineWeight = if (rawLine.isFinite()) rawLine.coerceAtLeast(0.0) else 0.0
             when (item.classification) {
                 CarryClassification.BASE -> baseGrams += lineWeight
                 CarryClassification.WORN -> wornGrams += lineWeight
@@ -35,6 +36,7 @@ object WeightMatrixEngine {
         val totalPackGrams = baseGrams + consumableGrams
         val skinOutGrams = baseGrams + wornGrams + consumableGrams
         val progress = if (totalUnits == 0) 0f else (packedUnits.toFloat() / totalUnits).coerceIn(0f, 1f)
+        val safeTarget = targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }
         val slices = buildCategorySlices(items, baseGrams, skinOutGrams)
 
         return PackWeightSummary(
@@ -49,8 +51,8 @@ object WeightMatrixEngine {
             packedLineCount = packedLines,
             totalLineCount = items.size,
             packProgressFraction = progress,
-            targetBaseWeightGrams = targetBaseWeightGrams,
-            baseWeightDeltaFromTargetGrams = targetBaseWeightGrams?.let { baseGrams - it },
+            targetBaseWeightGrams = safeTarget,
+            baseWeightDeltaFromTargetGrams = safeTarget?.let { baseGrams - it },
             categorySlices = slices,
         )
     }
@@ -76,7 +78,8 @@ object WeightMatrixEngine {
         var worn = 0.0
         var consumable = 0.0
         group.forEach { item ->
-            val w = item.lineWeightGrams
+            val rawW = item.lineWeightGrams
+            val w = if (rawW.isFinite()) rawW.coerceAtLeast(0.0) else 0.0
             when (item.classification) {
                 CarryClassification.BASE -> base += w
                 CarryClassification.WORN -> worn += w
@@ -84,6 +87,18 @@ object WeightMatrixEngine {
             }
         }
         val total = base + worn + consumable
+        val skinOutFraction =
+            if (totalSkinOutGrams > 0.0 && totalSkinOutGrams.isFinite()) {
+                (total / totalSkinOutGrams).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+            } else {
+                0f
+            }
+        val baseFraction =
+            if (totalBaseGrams > 0.0 && totalBaseGrams.isFinite()) {
+                (base / totalBaseGrams).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+            } else {
+                0f
+            }
         return CategoryWeightSlice(
             category = category,
             baseGrams = base,
@@ -91,8 +106,8 @@ object WeightMatrixEngine {
             consumableGrams = consumable,
             totalGrams = total,
             itemCount = group.size,
-            fractionOfSkinOut = if (totalSkinOutGrams > 0.0) (total / totalSkinOutGrams).toFloat() else 0f,
-            fractionOfBase = if (totalBaseGrams > 0.0) (base / totalBaseGrams).toFloat() else 0f,
+            fractionOfSkinOut = skinOutFraction,
+            fractionOfBase = baseFraction,
         )
     }
 }

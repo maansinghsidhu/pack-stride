@@ -161,7 +161,7 @@ private fun AuthScreenBody(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var mode by rememberSaveable { mutableStateOf(AuthMode.SIGN_IN) }
+    val mode = state.mode
     var displayName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -190,10 +190,7 @@ private fun AuthScreenBody(
 
         AuthModeSelector(
             mode = mode,
-            onSelectMode = {
-                mode = it
-                viewModel.clearMessages()
-            },
+            onSelectMode = { viewModel.selectMode(it) },
         )
         GoogleSignInButton(
             isLoading = state.isLoading,

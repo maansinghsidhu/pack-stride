@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">Reset Kata Sandi</string>
     <string name="auth_reset_dialog_body">Masukkan alamat email akun PackStride Anda dan kami akan mengirimkan tautan reset.</string>
     <string name="auth_btn_send_reset">Kirim Tautan Reset</string>
+    <string name="legal_btn_privacy_web">Buka Kebijakan Privasi Lengkap</string>
+    <string name="legal_btn_delete_portal">Portal Penghapusan Akun</string>
 </resources>

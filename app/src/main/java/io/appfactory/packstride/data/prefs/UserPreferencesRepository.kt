@@ -2,19 +2,27 @@ package io.appfactory.packstride.data.prefs
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.domain.model.ThemeMode
 import io.appfactory.packstride.domain.model.WeightUnit
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-private val Context.packStridePrefsDataStore by preferencesDataStore(name = "packstride_user_prefs")
+private val Context.packStridePrefsDataStore by preferencesDataStore(
+    name = "packstride_user_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 data class UserPreferences(
     val preferredWeightUnit: WeightUnit = WeightUnit.GRAMS,
@@ -63,18 +71,32 @@ class DataStoreUserPreferencesRepository(context: Context, overrideDataStore: Da
     }
 
     override val preferences: Flow<UserPreferences> =
-        dataStore.data.map { prefs ->
-            UserPreferences(
-                preferredWeightUnit = parseEnum(prefs[Keys.PRIMARY_UNIT], WeightUnit.GRAMS),
-                secondaryWeightUnit = parseEnum(prefs[Keys.SECONDARY_UNIT], WeightUnit.POUNDS),
-                themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
-                useDynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
-                defaultTargetBaseWeightGrams = prefs[Keys.TARGET_BASE_GRAMS] ?: 4536.0,
-                activeTripId = prefs[Keys.ACTIVE_TRIP_ID],
-                hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
-                hasSeededStarterData = prefs[Keys.STARTER_SEEDED] ?: false,
-            )
-        }
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }
+            .map { prefs ->
+                val rawTarget = prefs[Keys.TARGET_BASE_GRAMS]
+                val safeTarget =
+                    rawTarget
+                        ?.takeIf { it.isFinite() && it >= 100.0 }
+                        ?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS)
+                        ?: 4536.0
+                UserPreferences(
+                    preferredWeightUnit = parseEnum(prefs[Keys.PRIMARY_UNIT], WeightUnit.GRAMS),
+                    secondaryWeightUnit = parseEnum(prefs[Keys.SECONDARY_UNIT], WeightUnit.POUNDS),
+                    themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
+                    useDynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
+                    defaultTargetBaseWeightGrams = safeTarget,
+                    activeTripId = prefs[Keys.ACTIVE_TRIP_ID],
+                    hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
+                    hasSeededStarterData = prefs[Keys.STARTER_SEEDED] ?: false,
+                )
+            }
 
     override suspend fun setPreferredWeightUnit(unit: WeightUnit) {
         dataStore.edit { it[Keys.PRIMARY_UNIT] = unit.name }
@@ -93,7 +115,13 @@ class DataStoreUserPreferencesRepository(context: Context, overrideDataStore: Da
     }
 
     override suspend fun setDefaultTargetBaseWeightGrams(grams: Double) {
-        dataStore.edit { it[Keys.TARGET_BASE_GRAMS] = grams.coerceAtLeast(100.0) }
+        val safeGrams =
+            if (grams.isFinite()) {
+                grams.coerceIn(100.0, WeightUnitConverter.MAX_WEIGHT_GRAMS)
+            } else {
+                4536.0
+            }
+        dataStore.edit { it[Keys.TARGET_BASE_GRAMS] = safeGrams }
     }
 
     override suspend fun setActiveTripId(tripId: Long?) {

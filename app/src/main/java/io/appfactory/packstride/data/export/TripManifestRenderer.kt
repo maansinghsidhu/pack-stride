@@ -18,30 +18,36 @@ object TripManifestRenderer {
         val width = 1080
         val height = 1440
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawPngManifest(canvas, width, height, model, slices)
+        return try {
+            val canvas = Canvas(bitmap)
+            drawPngManifest(canvas, width, height, model, slices)
 
-        val file = exportFile(context, "${sanitizeName(model.tripName)}-gear-grid.png")
-        FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            val file = exportFile(context, "${sanitizeName(model.tripName)}-gear-grid.png")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            file
+        } finally {
+            bitmap.recycle()
         }
-        bitmap.recycle()
-        return file
     }
 
     fun renderPdfManifest(context: Context, model: TripManifestModel): File {
         val doc = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-        val page = doc.startPage(pageInfo)
-        drawPdfPage(page.canvas, model)
-        doc.finishPage(page)
+        return try {
+            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+            val page = doc.startPage(pageInfo)
+            drawPdfPage(page.canvas, model)
+            doc.finishPage(page)
 
-        val file = exportFile(context, "${sanitizeName(model.tripName)}-manifest.pdf")
-        FileOutputStream(file).use { out ->
-            doc.writeTo(out)
+            val file = exportFile(context, "${sanitizeName(model.tripName)}-manifest.pdf")
+            FileOutputStream(file).use { out ->
+                doc.writeTo(out)
+            }
+            file
+        } finally {
+            doc.close()
         }
-        doc.close()
-        return file
     }
 
     fun writeTextArtifact(context: Context, filename: String, content: String): File {

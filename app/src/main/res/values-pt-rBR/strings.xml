@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">Redefinir senha</string>
     <string name="auth_reset_dialog_body">Digite o e-mail da sua conta PackStride e enviaremos um link de redefinição.</string>
     <string name="auth_btn_send_reset">Enviar link</string>
+    <string name="legal_btn_privacy_web">Abrir política de privacidade completa</string>
+    <string name="legal_btn_delete_portal">Portal de exclusão de conta</string>
 </resources>

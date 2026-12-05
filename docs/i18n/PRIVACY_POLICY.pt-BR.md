@@ -21,3 +21,7 @@ Você mantém controle total dos dados: exporte e restaure todo o depósito e vi
 
 ## 6. Aviso sobre bagagem aérea
 Regras de bagagem mudam frequentemente conforme tarifa e rota. As mais de 42 companhias pré-configuradas são para planejamento — confirme sempre os limites oficiais diretamente com sua companhia aérea.
+
+## 7. Política do editor e portal de exclusão de conta
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

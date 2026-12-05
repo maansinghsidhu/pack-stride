@@ -111,7 +111,15 @@ fun CreateTripDialog(
                         if (trimmedTarget.isBlank()) {
                             null
                         } else {
-                            trimmedTarget.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+                            trimmedTarget
+                                .replace(',', '.')
+                                .toDoubleOrNull()
+                                ?.takeIf {
+                                    it.isFinite() &&
+                                        it > 0.0 &&
+                                        WeightUnitConverter.toGrams(it, preferredUnit) <=
+                                        WeightUnitConverter.MAX_WEIGHT_GRAMS
+                                }
                                 ?: run {
                                     validationError = context.getString(R.string.error_positive_target_weight)
                                     return@Button
@@ -308,7 +316,11 @@ private fun AddTripItemModeRow(modeQuick: Boolean, onModeChange: (Boolean) -> Un
 }
 
 private fun parseNonNegativeWeight(raw: String): Double? =
-    raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    raw
+        .trim()
+        .replace(',', '.')
+        .toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
 
 private fun convertWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
     val cur = if (fromUnit == toUnit) null else parseNonNegativeWeight(weightText)

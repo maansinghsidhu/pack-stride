@@ -425,8 +425,26 @@ private data class SwapDraft(
 )
 
 private fun buildValidatedPair(draft: SwapDraft, unit: WeightUnit): KitSwapPair? {
-    val aVal = draft.weightA.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
-    val bVal = draft.weightB.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    val aVal =
+        draft.weightA
+            .trim()
+            .replace(',', '.')
+            .toDoubleOrNull()
+            ?.takeIf {
+                it.isFinite() &&
+                    it >= 0.0 &&
+                    WeightUnitConverter.toGrams(it, unit) <= WeightUnitConverter.MAX_WEIGHT_GRAMS
+            }
+    val bVal =
+        draft.weightB
+            .trim()
+            .replace(',', '.')
+            .toDoubleOrNull()
+            ?.takeIf {
+                it.isFinite() &&
+                    it >= 0.0 &&
+                    WeightUnitConverter.toGrams(it, unit) <= WeightUnitConverter.MAX_WEIGHT_GRAMS
+            }
     val validNames = listOf(draft.title, draft.itemA, draft.itemB).all { it.isNotBlank() }
     return if (validNames && aVal != null && bVal != null) {
         KitSwapPair(
@@ -639,22 +657,24 @@ private fun GroupItemAssignRow(item: TripItem, ownerName: String, unit: WeightUn
 
 @Composable
 fun CsvAndManifestSection(
+    csvText: String,
+    onCsvTextChange: (String) -> Unit,
     onPickCsvFile: () -> Unit,
     onImportCsv: (String) -> Unit,
     onExportCsv: () -> Unit,
     onExportPng: () -> Unit,
     onExportPdf: () -> Unit,
 ) {
-    var csvText by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.csv_section_title), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {
-                    csvText =
+                    onCsvTextChange(
                         "Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable\n" +
-                        "Carbon Trekking Poles,Misc,Pair,1,285,gram,,,,\n" +
-                        "Titanium Spork,Kitchen,Long handle,1,16,gram,,,,"
+                            "Carbon Trekking Poles,Misc,Pair,1,285,gram,,,,\n" +
+                            "Titanium Spork,Kitchen,Long handle,1,16,gram,,,,",
+                    )
                 },
                 modifier = Modifier.weight(1f).testTag("btn_load_sample_csv"),
             ) { Text(stringResource(R.string.csv_btn_load_sample), maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -664,7 +684,7 @@ fun CsvAndManifestSection(
         }
         OutlinedTextField(
             value = csvText,
-            onValueChange = { csvText = it },
+            onValueChange = onCsvTextChange,
             label = { Text(stringResource(R.string.csv_paste_label)) },
             minLines = 4,
             maxLines = 8,

@@ -24,3 +24,7 @@ You retain full ownership and control over your data at all times:
 
 ## 6. Airline Baggage Disclaimer
 Airline carry-on and checked weight rules change frequently by fare class and route. PackStride's 42+ bundled airline presets are provided for planning convenience — always confirm official baggage allowances directly with your airline before departure.
+
+## 7. Publisher Policy & Account Deletion Portal
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

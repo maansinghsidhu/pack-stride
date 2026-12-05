@@ -1,9 +1,14 @@
 package io.appfactory.packstride.ui.screens.toolbox
 
+import android.content.Context
+import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
@@ -32,6 +37,9 @@ import io.appfactory.packstride.domain.model.TripItem
 import io.appfactory.packstride.domain.model.TripManifestModel
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.EntitlementRepository
+import io.appfactory.packstride.platform.readBoundedUtf8Text
+import io.appfactory.packstride.platform.runCatchingCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +49,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class ToolboxTab(val label: String) {
     AIRLINE("Airline"),
@@ -74,6 +83,7 @@ data class ToolboxUiState(
     val groupSplitSummary: GroupSplitSummary = GroupGearSplitEngine.analyze(emptyList(), emptyList()),
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
+    val csvDraftText: String = "",
     val statusMessage: String? = null,
     val isLoaded: Boolean = false,
 )
@@ -82,6 +92,8 @@ sealed interface ToolboxAction {
     data class SelectTab(val tab: ToolboxTab) : ToolboxAction
 
     data class SetAirlineSearch(val query: String) : ToolboxAction
+
+    data class SetCsvDraft(val csvText: String) : ToolboxAction
 
     data class ShowStatus(val message: String) : ToolboxAction
 
@@ -116,9 +128,11 @@ class ToolboxViewModel(
     preferencesRepository: UserPreferencesRepository,
     private val entitlementRepository: EntitlementRepository,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val selectedTab = MutableStateFlow(ToolboxTab.AIRLINE)
-    private val airlineSearch = MutableStateFlow("")
+    private val selectedTab = MutableStateFlow(restoreTab(savedStateHandle))
+    private val airlineSearch = MutableStateFlow(savedStateHandle.get<String>(KEY_AIRLINE_SEARCH).orEmpty())
+    private val csvDraftText = MutableStateFlow("")
     private val statusMessage = MutableStateFlow<String?>(null)
 
     private val activeTripFlow =
@@ -134,13 +148,18 @@ class ToolboxViewModel(
     private val swapsFlow =
         activeTripFlow.flatMapLatest { (trip, _) -> kitSwapRepository.observeKitSwaps(trip?.id) }
 
+    private val controlsFlow =
+        combine(selectedTab, airlineSearch, csvDraftText, statusMessage) { tab, query, csvDraft, msg ->
+            ToolboxControls(tab = tab, airlineSearch = query, csvDraftText = csvDraft, statusMessage = msg)
+        }
+
     val uiState: StateFlow<ToolboxUiState> =
         combine(
             activeTripFlow,
             tripItemsFlow,
             swapsFlow,
             entitlementRepository.tier,
-            combine(selectedTab, airlineSearch, statusMessage, ::Triple),
+            controlsFlow,
         ) { tripAndPrefs, items, swaps, tier, controls ->
             buildToolboxUiState(tripAndPrefs, items, swaps, tier, controls)
         }.stateIn(
@@ -151,14 +170,39 @@ class ToolboxViewModel(
 
     fun dispatch(action: ToolboxAction) {
         when (action) {
-            is ToolboxAction.SelectTab -> selectedTab.value = action.tab
-            is ToolboxAction.SetAirlineSearch -> airlineSearch.value = action.query
+            is ToolboxAction.SelectTab -> {
+                selectedTab.value = action.tab
+                savedStateHandle[KEY_SELECTED_TAB] = action.tab.name
+            }
+            is ToolboxAction.SetAirlineSearch -> {
+                airlineSearch.value = action.query
+                savedStateHandle[KEY_AIRLINE_SEARCH] = action.query
+            }
+            is ToolboxAction.SetCsvDraft -> csvDraftText.value = action.csvText.take(MAX_CSV_PASTE_CHARS)
             is ToolboxAction.ShowStatus -> statusMessage.value = action.message
             is ToolboxAction.ClearStatus -> statusMessage.value = null
             is ToolboxAction.EnableProPreview -> viewModelScope.launch {
                 entitlementRepository.setPreviewTier(AppTier.PRO)
             }
             else -> dispatchToolAction(action)
+        }
+    }
+
+    fun importCsvFromUri(context: Context, uri: Uri) {
+        val appContext = context.applicationContext
+        viewModelScope.launch {
+            val contentResult =
+                runCatchingCancellable {
+                    withContext(Dispatchers.IO) {
+                        readBoundedUtf8Text(appContext.contentResolver, uri)
+                    }
+                }
+            val content = contentResult.getOrNull()
+            if (!content.isNullOrBlank()) {
+                importCsv(content)
+            } else {
+                statusMessage.value = appContext.getString(R.string.error_read_csv_file)
+            }
         }
     }
 
@@ -261,34 +305,53 @@ class ToolboxViewModel(
     }
 
     companion object {
+        private const val KEY_SELECTED_TAB = "toolbox_selected_tab"
+        private const val KEY_AIRLINE_SEARCH = "toolbox_airline_search"
+        private const val MAX_CSV_PASTE_CHARS = 2_000_000
+
+        private fun restoreTab(savedStateHandle: SavedStateHandle): ToolboxTab {
+            val name = savedStateHandle.get<String>(KEY_SELECTED_TAB) ?: return ToolboxTab.AIRLINE
+            return runCatching { ToolboxTab.valueOf(name) }.getOrDefault(ToolboxTab.AIRLINE)
+        }
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = ToolboxViewModel(
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = ToolboxViewModel(
                 tripRepository = container.tripRepository,
                 checklistRepository = container.tripChecklistRepository,
                 kitSwapRepository = container.kitSwapRepository,
                 preferencesRepository = container.preferencesRepository,
                 entitlementRepository = container.entitlementRepository,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
+                savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
+
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                create(modelClass, CreationExtras.Empty)
         }
     }
 }
+
+private data class ToolboxControls(
+    val tab: ToolboxTab,
+    val airlineSearch: String,
+    val csvDraftText: String,
+    val statusMessage: String?,
+)
 
 private fun buildToolboxUiState(
     tripAndPrefs: Pair<Trip?, UserPreferences>,
     items: List<TripItem>,
     swaps: List<KitSwapPair>,
     tier: AppTier,
-    controls: Triple<ToolboxTab, String, String?>,
+    controls: ToolboxControls,
 ): ToolboxUiState {
     val (trip, prefs) = tripAndPrefs
-    val (tab, query, message) = controls
     val summary = WeightMatrixEngine.summarize(items, trip?.targetBaseWeightGrams)
     val airline = AirlineCatalog.findById(trip?.airlinePresetId)
     val mode = trip?.bagMode ?: AirlineBagMode.CARRY_ON
     val validation = AirlineWeightValidator.validate(summary.totalPackWeightGrams, airline, mode, items)
-    val q = query.trim().lowercase()
+    val q = controls.airlineSearch.trim().lowercase()
     val matching =
         AirlineCatalog.ALL.filter {
             q.isBlank() ||
@@ -298,7 +361,7 @@ private fun buildToolboxUiState(
         }
     val members = trip?.groupMembers ?: listOf(GroupMember("self", "Me"))
     return ToolboxUiState(
-        selectedTab = tab,
+        selectedTab = controls.tab,
         activeTrip = trip,
         tripItems = items,
         weightSummary = summary,
@@ -306,12 +369,13 @@ private fun buildToolboxUiState(
         bagMode = mode,
         airlineValidation = validation,
         fleetResults = AirlineWeightValidator.validateFleet(summary.totalPackWeightGrams, mode, matching),
-        airlineSearch = query,
+        airlineSearch = controls.airlineSearch,
         kitSwapSummary = KitSwapSimulator.simulate(summary.baseWeightGrams, swaps),
         groupSplitSummary = GroupGearSplitEngine.analyze(items, members),
         preferences = prefs,
         tier = tier,
-        statusMessage = message,
+        csvDraftText = controls.csvDraftText,
+        statusMessage = controls.statusMessage,
         isLoaded = true,
     )
 }

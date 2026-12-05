@@ -1,9 +1,12 @@
 package io.appfactory.packstride.ui.screens.auth
 
 import android.app.Activity
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.AccountState
@@ -19,6 +22,7 @@ enum class AuthMode {
 }
 
 data class AuthUiState(
+    val mode: AuthMode = AuthMode.SIGN_IN,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val statusMessage: String? = null,
@@ -27,16 +31,25 @@ data class AuthUiState(
     val supportsCloudAccount: Boolean = true,
 )
 
-class AuthViewModel(private val accountAuthRepository: AccountAuthRepository) : ViewModel() {
+class AuthViewModel(
+    private val accountAuthRepository: AccountAuthRepository,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
     private val _uiState =
         MutableStateFlow(
             AuthUiState(
+                mode = restoreMode(savedStateHandle),
                 isFirebaseConfigured = accountAuthRepository.isFirebaseConfigured,
                 supportsCloudAccount = accountAuthRepository.supportsCloudAccount,
                 isSuccess = accountAuthRepository.accountState.value is AccountState.SignedIn,
             ),
         )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    fun selectMode(mode: AuthMode) {
+        savedStateHandle[KEY_AUTH_MODE] = mode.name
+        _uiState.update { it.copy(mode = mode, errorMessage = null, statusMessage = null) }
+    }
 
     fun signInWithGoogle(activity: Activity?) {
         if (_uiState.value.isLoading) return
@@ -152,11 +165,22 @@ class AuthViewModel(private val accountAuthRepository: AccountAuthRepository) : 
 
     companion object {
         private const val MIN_PASSWORD_LENGTH = 6
+        private const val KEY_AUTH_MODE = "auth_mode"
+
+        private fun restoreMode(savedStateHandle: SavedStateHandle): AuthMode {
+            val name = savedStateHandle.get<String>(KEY_AUTH_MODE) ?: return AuthMode.SIGN_IN
+            return runCatching { AuthMode.valueOf(name) }.getOrDefault(AuthMode.SIGN_IN)
+        }
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = AuthViewModel(
+                accountAuthRepository = container.accountAuthRepository,
+                savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
+            ) as T
+
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                AuthViewModel(accountAuthRepository = container.accountAuthRepository) as T
+                create(modelClass, CreationExtras.Empty)
         }
     }
 }

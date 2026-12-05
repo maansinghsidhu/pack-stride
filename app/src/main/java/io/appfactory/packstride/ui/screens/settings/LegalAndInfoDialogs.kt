@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.R
@@ -41,6 +43,9 @@ fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit) {
 
 @Composable
 private fun PrivacyPolicyCopy() {
+    val context = LocalContext.current
+    val privacyUrl = stringResource(R.string.url_privacy_policy)
+    val deleteAccountUrl = stringResource(R.string.url_delete_account)
     Text(stringResource(R.string.legal_privacy_offline_title), style = MaterialTheme.typography.titleSmall)
     Text(
         stringResource(R.string.legal_privacy_offline_body),
@@ -56,6 +61,20 @@ private fun PrivacyPolicyCopy() {
         ),
         style = MaterialTheme.typography.bodySmall,
     )
+    TextButton(
+        onClick = { openExternalUrl(context, privacyUrl) },
+        modifier = Modifier.testTag("btn_open_privacy_web"),
+    ) {
+        Text(stringResource(R.string.legal_btn_privacy_web))
+    }
+    if (!DistributionInfo.IS_FOSS) {
+        TextButton(
+            onClick = { openExternalUrl(context, deleteAccountUrl) },
+            modifier = Modifier.testTag("btn_open_delete_portal_privacy"),
+        ) {
+            Text(stringResource(R.string.legal_btn_delete_portal))
+        }
+    }
 }
 
 @Composable

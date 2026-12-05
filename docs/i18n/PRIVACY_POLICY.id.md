@@ -21,3 +21,7 @@ Anda memegang kendali penuh atas data Anda: ekspor/pulihkan seluruh loker dan pe
 
 ## 6. Penafian Bagasi Maskapai
 Aturan berat bagasi berubah sesuai kelas tarif dan rute. 42+ preset maskapai disediakan untuk kenyamanan perencanaan — selalu konfirmasi batas resmi langsung ke maskapai sebelum berangkat.
+
+## 7. Kebijakan Penerbit & Portal Penghapusan Akun
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Alpine mountain silhouette -->
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M24,74 L46,36 L58,55 L68,41 L84,74 Z" />
+    <!-- Luminous ridge highlight -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M46,36 L58,55 L52,58 L46,45 L34,74 L24,74 Z" />
+    <!-- Ultralight pack body centered in safe zone -->
+    <path
+        android:fillColor="#F5F4F0"
+        android:pathData="M43,52 L65,52 C67.2,52 69,53.8 69,56 L69,72 C69,74.2 67.2,76 65,76 L43,76 C40.8,76 39,74.2 39,72 L39,56 C39,53.8 40.8,52 43,52 Z" />
+    <!-- Top roll-top collar -->
+    <path
+        android:fillColor="#CCFBF1"
+        android:pathData="M42,46 L66,46 C67.1,46 68,46.9 68,48 L68,52 L40,52 L40,48 C40,46.9 40.9,46 42,46 Z" />
+    <!-- Signal rescue-yellow trail compression strap & buckle -->
+    <path
+        android:fillColor="#EAB308"
+        android:pathData="M39,60 L69,60 L69,64 L39,64 Z" />
+    <path
+        android:fillColor="#0C1012"
+        android:pathData="M51,58.5 L57,58.5 L57,65.5 L51,65.5 Z" />
+</vector>

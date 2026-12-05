@@ -21,3 +21,7 @@ PackStride 不包含任何**广告 SDK**、**行为分析工具**或**第三方�
 
 ## 6. 航司行李限额免责声明
 随身与托运行李规则常随票价等级和航线变化。内置 42+ 家航司预设仅作规划参考，出行前请务必直接向承运航司核实最新官方限额。
+
+## 7. 发布者隐私政策与账号删除门户
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

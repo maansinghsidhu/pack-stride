@@ -73,4 +73,42 @@ class LighterPackCsvCodecTest {
         assertEquals(CarryClassification.WORN, parsed.items[1].classification)
         assertEquals(340.19, parsed.items[1].weightGrams, 0.1)
     }
+
+    @Test
+    fun `rejects non-finite and oversized weights while capping quantity`() {
+        val malformedCsv =
+            """
+            Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable
+            NaN Item,Misc,,1,NaN,gram,,,,
+            Inf Item,Misc,,1,Infinity,gram,,,,
+            Neg Inf Item,Misc,,1,-Infinity,gram,,,,
+            Too Heavy,Misc,,1,5000000,gram,,,,
+            Capped Qty,Misc,,999999,50,gram,,,,
+            Overflow Qty,Misc,,999999999999,25,gram,,,,
+            """.trimIndent()
+
+        val result = LighterPackCsvCodec.importCsv(malformedCsv)
+        assertEquals(4, result.skippedRows)
+        assertEquals(2, result.items.size)
+        assertEquals("Capped Qty", result.items[0].name)
+        assertEquals(LighterPackCsvCodec.MAX_ITEM_QUANTITY, result.items[0].quantity)
+        assertEquals("Overflow Qty", result.items[1].name)
+        assertEquals(1, result.items[1].quantity)
+    }
+
+    @Test
+    fun `enforces max row cap and byte size cap`() {
+        val sb = StringBuilder("Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable\n")
+        repeat(LighterPackCsvCodec.MAX_CSV_ROWS + 5) { idx ->
+            sb.append("Item $idx,Misc,,1,10,gram,,,,\n")
+        }
+        val capped = LighterPackCsvCodec.importCsv(sb.toString())
+        assertEquals(LighterPackCsvCodec.MAX_CSV_ROWS, capped.items.size)
+        assertTrue(capped.warnings.any { it.contains(LighterPackCsvCodec.MAX_CSV_ROWS.toString()) })
+
+        val oversized = "A".repeat(LighterPackCsvCodec.MAX_CSV_BYTES + 64)
+        val rejected = LighterPackCsvCodec.importCsv(oversized)
+        assertTrue(rejected.items.isEmpty())
+        assertTrue(rejected.warnings.isNotEmpty())
+    }
 }

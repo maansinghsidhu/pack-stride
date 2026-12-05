@@ -21,3 +21,7 @@ Mantieni sempre la piena proprietà dei tuoi dati: esporta e ripristina tutto in
 
 ## 6. Avviso sui limiti bagaglio aereo
 Le regole di imbarco cambiano spesso per tariffa e rotta. Le oltre 42 compagnie incluse sono a supporto della pianificazione: verifica sempre le franchigie ufficiali con la compagnia aerea prima della partenza.
+
+## 7. Informativa dell'editore e portale di eliminazione account
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

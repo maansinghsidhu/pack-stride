@@ -21,3 +21,7 @@ Verilerinizin tam mülkiyeti her zaman sizdedir: **Ayarlar**'dan tam JSON yedekl
 
 ## 6. Havayolu Bagaj Sorumluluk Reddi
 Bagaj kuralları ücret sınıfına ve rotaya göre sık değişir. Dahili 42+ havayolu ayarı planlama kolaylığı içindir — kalkıştan önce resmi sınırları daima havayolunuzla doğrulayın.
+
+## 7. Yayıncı Politikası ve Hesap Silme Portalı
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

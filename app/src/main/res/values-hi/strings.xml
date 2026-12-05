@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">पासवर्ड रीसेट करें</string>
     <string name="auth_reset_dialog_body">अपने PackStride खाते का ईमेल पता दर्ज करें और हम रीसेट लिंक भेजेंगे।</string>
     <string name="auth_btn_send_reset">रीसेट लिंक भेजें</string>
+    <string name="legal_btn_privacy_web">पूर्ण गोपनीयता नीति खोलें</string>
+    <string name="legal_btn_delete_portal">खाता हटाने का पोर्टल</string>
 </resources>

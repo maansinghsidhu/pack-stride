@@ -1,10 +1,15 @@
 package io.appfactory.packstride.ui.screens.settings
 
 import android.app.Activity
+import android.content.Context
+import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
@@ -21,6 +26,9 @@ import io.appfactory.packstride.platform.CloudSyncStatus
 import io.appfactory.packstride.platform.DeleteAccountResult
 import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.EntitlementSource
+import io.appfactory.packstride.platform.readBoundedUtf8Text
+import io.appfactory.packstride.platform.runCatchingCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +36,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 enum class LegalDocType(val title: String) {
     PRIVACY("Privacy Policy"),
@@ -58,6 +68,7 @@ data class SettingsUiState(
     val supportsCloudAccount: Boolean = false,
     val isAccountBusy: Boolean = false,
     val reauthPrompt: ReauthPromptState? = null,
+    val restoreJsonDraft: String = "",
     val statusMessage: String? = null,
 )
 
@@ -92,6 +103,8 @@ sealed interface SettingsAction {
 
     data object DismissReauthPrompt : SettingsAction
 
+    data class SetRestoreJsonDraft(val jsonText: String) : SettingsAction
+
     data class RestoreBackup(val jsonText: String) : SettingsAction
 
     data class ShowStatus(val message: String) : SettingsAction
@@ -105,10 +118,12 @@ class SettingsViewModel(
     private val accountAuthRepository: AccountAuthRepository,
     private val backupService: PackStrideBackupService,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val statusMessage = MutableStateFlow<String?>(null)
     private val isAccountBusy = MutableStateFlow(false)
-    private val reauthPrompt = MutableStateFlow<ReauthPromptState?>(null)
+    private val restoreJsonDraft = MutableStateFlow("")
+    private val reauthPrompt = MutableStateFlow(restoreReauthPrompt(savedStateHandle))
 
     private val accountMetaFlow =
         combine(
@@ -120,14 +135,17 @@ class SettingsViewModel(
             AccountMeta(account = account, sync = sync, busy = busy, reauth = reauth)
         }
 
+    private val uiFeedbackFlow =
+        combine(statusMessage, restoreJsonDraft, ::Pair)
+
     val uiState: StateFlow<SettingsUiState> =
         combine(
             preferencesRepository.preferences,
             entitlementRepository.tier,
             entitlementRepository.source,
             accountMetaFlow,
-            statusMessage,
-        ) { prefs, tier, source, meta, msg ->
+            uiFeedbackFlow,
+        ) { prefs, tier, source, meta, (msg, jsonDraft) ->
             SettingsUiState(
                 preferences = prefs,
                 tier = tier,
@@ -139,6 +157,7 @@ class SettingsViewModel(
                 supportsCloudAccount = accountAuthRepository.supportsCloudAccount,
                 isAccountBusy = meta.busy,
                 reauthPrompt = meta.reauth,
+                restoreJsonDraft = jsonDraft,
                 statusMessage = msg,
             )
         }.stateIn(
@@ -166,9 +185,51 @@ class SettingsViewModel(
             is SettingsAction.ReauthenticatePassword,
             is SettingsAction.DismissReauthPrompt,
             -> handleAccountAction(action)
-            is SettingsAction.RestoreBackup -> restoreBackup(action.jsonText)
+            is SettingsAction.SetRestoreJsonDraft ->
+                restoreJsonDraft.value = action.jsonText.take(MAX_PASTE_CHARS)
+            is SettingsAction.RestoreBackup -> {
+                restoreJsonDraft.value = ""
+                restoreBackup(action.jsonText)
+            }
             is SettingsAction.ShowStatus -> statusMessage.value = action.message
             is SettingsAction.ClearStatus -> statusMessage.value = null
+        }
+    }
+
+    fun importBackupFromUri(context: Context, uri: Uri) {
+        val appContext = context.applicationContext
+        viewModelScope.launch {
+            val contentResult =
+                runCatchingCancellable {
+                    withContext(Dispatchers.IO) {
+                        readBoundedUtf8Text(appContext.contentResolver, uri)
+                    }
+                }
+            val content = contentResult.getOrNull()
+            if (!content.isNullOrBlank()) {
+                restoreBackup(content)
+            } else {
+                statusMessage.value = appContext.getString(R.string.error_read_backup_file)
+            }
+        }
+    }
+
+    fun clearExportCache(context: Context) {
+        val appContext = context.applicationContext
+        viewModelScope.launch {
+            val removed =
+                withContext(Dispatchers.IO) {
+                    var count = 0
+                    listOf(File(appContext.cacheDir, "exports"), File(appContext.filesDir, "exports")).forEach { dir ->
+                        if (dir.exists()) {
+                            dir.listFiles()?.forEach { file ->
+                                if (file.delete()) count++
+                            }
+                        }
+                    }
+                    count
+                }
+            statusMessage.value = appContext.getString(R.string.status_cleared_export_cache, removed)
         }
     }
 
@@ -207,6 +268,7 @@ class SettingsViewModel(
             is SettingsAction.RestoreFromCloud -> restoreFromCloud()
             is SettingsAction.SignOut -> viewModelScope.launch {
                 accountAuthRepository.signOut()
+                setReauthPrompt(null)
                 statusMessage.value = "Signed out. Local trips and gear remain saved on this device."
             }
             is SettingsAction.ConfirmDeleteAccount -> deleteAccount()
@@ -216,12 +278,23 @@ class SettingsViewModel(
             is SettingsAction.ReauthenticatePassword -> reauthAndDelete {
                 accountAuthRepository.reauthenticateWithPassword(action.password)
             }
-            is SettingsAction.DismissReauthPrompt -> reauthPrompt.value = null
+            is SettingsAction.DismissReauthPrompt -> setReauthPrompt(null)
             else -> Unit
         }
     }
 
     suspend fun exportBackupJson(): String = backupService.exportBackupJson()
+
+    private fun setReauthPrompt(prompt: ReauthPromptState?) {
+        reauthPrompt.value = prompt
+        if (prompt == null) {
+            savedStateHandle.remove<String>(KEY_REAUTH_PROVIDER)
+            savedStateHandle.remove<String>(KEY_REAUTH_EMAIL)
+        } else {
+            savedStateHandle[KEY_REAUTH_PROVIDER] = prompt.providerType.name
+            savedStateHandle[KEY_REAUTH_EMAIL] = prompt.email
+        }
+    }
 
     private fun restorePurchases() {
         viewModelScope.launch {
@@ -243,82 +316,94 @@ class SettingsViewModel(
     private fun syncNow() {
         viewModelScope.launch {
             isAccountBusy.value = true
-            val snapshot = backupService.exportBackupSnapshot()
-            val prefs = preferencesRepository.preferences.first()
-            val prefsMap =
-                mapOf(
-                    "preferredWeightUnit" to prefs.preferredWeightUnit.name,
-                    "secondaryWeightUnit" to prefs.secondaryWeightUnit.name,
-                    "themeMode" to prefs.themeMode.name,
-                    "useDynamicColor" to prefs.useDynamicColor,
-                    "defaultTargetBaseWeightGrams" to prefs.defaultTargetBaseWeightGrams,
-                    "hapticsEnabled" to prefs.hapticsEnabled,
-                )
-            val result = accountAuthRepository.syncNow(snapshot.json, snapshot.itemCount, prefsMap)
-            isAccountBusy.value = false
-            statusMessage.value =
-                result.fold(
-                    onSuccess = { "Cloud sync complete (${snapshot.itemCount} records)." },
-                    onFailure = { it.message ?: "Cloud sync paused — check your connection." },
-                )
+            try {
+                val snapshot = backupService.exportBackupSnapshot()
+                val prefs = preferencesRepository.preferences.first()
+                val prefsMap =
+                    mapOf(
+                        "preferredWeightUnit" to prefs.preferredWeightUnit.name,
+                        "secondaryWeightUnit" to prefs.secondaryWeightUnit.name,
+                        "themeMode" to prefs.themeMode.name,
+                        "useDynamicColor" to prefs.useDynamicColor,
+                        "defaultTargetBaseWeightGrams" to prefs.defaultTargetBaseWeightGrams,
+                        "hapticsEnabled" to prefs.hapticsEnabled,
+                    )
+                val result = accountAuthRepository.syncNow(snapshot.json, snapshot.itemCount, prefsMap)
+                statusMessage.value =
+                    result.fold(
+                        onSuccess = { "Cloud sync complete (${snapshot.itemCount} records)." },
+                        onFailure = { it.message ?: "Cloud sync paused — check your connection." },
+                    )
+            } finally {
+                isAccountBusy.value = false
+            }
         }
     }
 
     private fun restoreFromCloud() {
         viewModelScope.launch {
             isAccountBusy.value = true
-            val cloudRes = accountAuthRepository.fetchLatestCloudBackup()
-            isAccountBusy.value = false
-            cloudRes.fold(
-                onSuccess = { json ->
-                    if (json.isNullOrBlank()) {
-                        statusMessage.value = "No cloud backup snapshot found yet. Tap Sync Now to upload."
-                    } else {
-                        restoreBackup(json)
-                    }
-                },
-                onFailure = { err ->
-                    statusMessage.value = err.message ?: "Could not load cloud backup."
-                },
-            )
+            try {
+                val cloudRes = accountAuthRepository.fetchLatestCloudBackup()
+                cloudRes.fold(
+                    onSuccess = { json ->
+                        if (json.isNullOrBlank()) {
+                            statusMessage.value = "No cloud backup snapshot found yet. Tap Sync Now to upload."
+                        } else {
+                            restoreBackup(json)
+                        }
+                    },
+                    onFailure = { err ->
+                        statusMessage.value = err.message ?: "Could not load cloud backup."
+                    },
+                )
+            } finally {
+                isAccountBusy.value = false
+            }
         }
     }
 
     private fun deleteAccount() {
         viewModelScope.launch {
             isAccountBusy.value = true
-            val res = accountAuthRepository.deleteAccount()
-            isAccountBusy.value = false
-            res.fold(
-                onSuccess = { outcome ->
-                    when (outcome) {
-                        is DeleteAccountResult.Deleted -> {
-                            reauthPrompt.value = null
-                            statusMessage.value = "Account and cloud backups permanently deleted."
+            try {
+                val res = accountAuthRepository.deleteAccount()
+                res.fold(
+                    onSuccess = { outcome ->
+                        when (outcome) {
+                            is DeleteAccountResult.Deleted -> {
+                                setReauthPrompt(null)
+                                statusMessage.value = "Account and cloud backups permanently deleted."
+                            }
+                            is DeleteAccountResult.RequiresRecentLogin -> {
+                                setReauthPrompt(ReauthPromptState(outcome.providerType, outcome.email))
+                            }
                         }
-                        is DeleteAccountResult.RequiresRecentLogin -> {
-                            reauthPrompt.value = ReauthPromptState(outcome.providerType, outcome.email)
-                        }
-                    }
-                },
-                onFailure = { err ->
-                    statusMessage.value = err.message ?: "Unable to delete account right now."
-                },
-            )
+                    },
+                    onFailure = { err ->
+                        statusMessage.value = err.message ?: "Unable to delete account right now."
+                    },
+                )
+            } finally {
+                isAccountBusy.value = false
+            }
         }
     }
 
     private fun reauthAndDelete(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             isAccountBusy.value = true
-            val reauth = block()
+            val reauth =
+                try {
+                    block()
+                } finally {
+                    isAccountBusy.value = false
+                }
             if (reauth.isFailure) {
-                isAccountBusy.value = false
                 statusMessage.value = reauth.exceptionOrNull()?.message ?: "Identity verification failed."
                 return@launch
             }
-            reauthPrompt.value = null
-            isAccountBusy.value = false
+            setReauthPrompt(null)
             deleteAccount()
         }
     }
@@ -343,15 +428,30 @@ class SettingsViewModel(
     )
 
     companion object {
+        private const val KEY_REAUTH_PROVIDER = "settings_reauth_provider"
+        private const val KEY_REAUTH_EMAIL = "settings_reauth_email"
+        private const val MAX_PASTE_CHARS = 2_000_000
+
+        private fun restoreReauthPrompt(savedStateHandle: SavedStateHandle): ReauthPromptState? {
+            val providerName = savedStateHandle.get<String>(KEY_REAUTH_PROVIDER) ?: return null
+            val providerType = runCatching { AuthProviderType.valueOf(providerName) }.getOrNull() ?: return null
+            val email = savedStateHandle.get<String>(KEY_REAUTH_EMAIL).orEmpty()
+            return ReauthPromptState(providerType = providerType, email = email)
+        }
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = SettingsViewModel(
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = SettingsViewModel(
                 preferencesRepository = container.preferencesRepository,
                 entitlementRepository = container.entitlementRepository,
                 accountAuthRepository = container.accountAuthRepository,
                 backupService = container.backupService,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
+                savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
+
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                create(modelClass, CreationExtras.Empty)
         }
     }
 }

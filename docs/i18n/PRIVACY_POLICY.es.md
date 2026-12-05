@@ -21,3 +21,7 @@ Conservas la propiedad total de tus datos en todo momento: exporta y restaura to
 
 ## 6. Aviso sobre equipaje de aerolíneas
 Las normas de equipaje de mano y facturado cambian con frecuencia según tarifa y ruta. Las más de 42 aerolíneas incluidas son solo orientativas: confirma siempre las franquicias oficiales directamente con tu aerolínea antes de viajar.
+
+## 7. Política del editor y portal de eliminación de cuenta
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

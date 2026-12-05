@@ -21,3 +21,7 @@ PackStride には **広告SDK**、**行動解析**、**サードパーティ製�
 
 ## 6. 航空会社手荷物制限に関する免責
 機内持込・受託手荷物の規定は運賃クラスや路線により頻繁に変更されます。収録されている42社以上のデータは計画用の目安であり、ご出発前に必ず航空会社公式情報をご確認ください。
+
+## 7. 公開者ポリシーとアカウント削除ポータル
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pack-stride)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride)

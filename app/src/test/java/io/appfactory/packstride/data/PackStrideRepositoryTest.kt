@@ -6,21 +6,28 @@ import androidx.test.core.app.ApplicationProvider
 import io.appfactory.packstride.data.catalog.StarterCatalog
 import io.appfactory.packstride.data.local.PackStrideDatabase
 import io.appfactory.packstride.data.prefs.DataStoreUserPreferencesRepository
+import io.appfactory.packstride.data.repository.PackStrideBackup
 import io.appfactory.packstride.data.repository.RoomGearLockerRepository
 import io.appfactory.packstride.data.repository.RoomKitSwapRepository
 import io.appfactory.packstride.data.repository.RoomPackStrideBackupService
 import io.appfactory.packstride.data.repository.RoomTripChecklistRepository
 import io.appfactory.packstride.data.repository.RoomTripRepository
+import io.appfactory.packstride.domain.model.AirlineBagMode
 import io.appfactory.packstride.domain.model.CarryClassification
 import io.appfactory.packstride.domain.model.GearCategory
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.GroupMember
+import io.appfactory.packstride.domain.model.KitSwapPair
+import io.appfactory.packstride.domain.model.Trip
+import io.appfactory.packstride.domain.model.TripItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -170,5 +177,116 @@ class PackStrideRepositoryTest {
         val items = checklistRepo.observeTripItems(trip.id).first()
         val sharedAssigned = items.filter { it.isShared }.mapNotNull { it.assignedMemberId }
         assertTrue(sharedAssigned.contains("m1") && sharedAssigned.contains("m2"))
+    }
+
+    @Test
+    fun `restoreBackupJson rejects invalid version without wiping existing data`() = runTest {
+        backupService.ensureStarterDataSeeded()
+        val initialTrips = tripRepo.observeTrips().first()
+        val initialGear = gearRepo.observeMasterGear().first()
+        assertTrue(initialTrips.isNotEmpty() && initialGear.isNotEmpty())
+
+        val badBackup =
+            Json.encodeToString(
+                PackStrideBackup(
+                    version = 99,
+                    exportedAtEpochMs = 1_700_000_000_000L,
+                    gearItems = emptyList(),
+                    trips = emptyList(),
+                    tripItems = emptyList(),
+                    kitSwaps = emptyList(),
+                ),
+            )
+        val result = backupService.restoreBackupJson(badBackup)
+        assertTrue(result.isFailure)
+        assertEquals(initialTrips.size, tripRepo.observeTrips().first().size)
+        assertEquals(initialGear.size, gearRepo.observeMasterGear().first().size)
+    }
+
+    @Test
+    fun `restoreBackupJson remaps non-positive trip ids and filters orphan trip items`() = runTest {
+        val backup =
+            PackStrideBackup(
+                version = 1,
+                exportedAtEpochMs = 1_700_000_000_000L,
+                gearItems = listOf(GearItem(id = 0L, name = "Alpha Quilt", weightGrams = 510.0)),
+                trips = listOf(Trip(id = 0L, name = "Remapped Trip")),
+                tripItems =
+                listOf(
+                    TripItem(id = 0L, tripId = 0L, gearItemId = 0L, name = "Alpha Quilt", weightGrams = 510.0),
+                    TripItem(id = 0L, tripId = 9999L, name = "Orphan Item", weightGrams = 100.0),
+                ),
+                kitSwaps =
+                listOf(
+                    KitSwapPair(
+                        id = 0L,
+                        tripId = 0L,
+                        name = "Valid Swap",
+                        kitAName = "A",
+                        kitAGrams = 300.0,
+                        kitBName = "B",
+                        kitBGrams = 200.0,
+                    ),
+                    KitSwapPair(
+                        id = 0L,
+                        tripId = 9999L,
+                        name = "Orphan Swap",
+                        kitAName = "C",
+                        kitAGrams = 400.0,
+                        kitBName = "D",
+                        kitBGrams = 250.0,
+                    ),
+                ),
+            )
+
+        val result = backupService.restoreBackupJson(Json.encodeToString(backup))
+        assertTrue(result.isSuccess)
+
+        val restoredTrips = tripRepo.observeTrips().first()
+        assertEquals(1, restoredTrips.size)
+        val restoredTrip = restoredTrips.first()
+        assertTrue(restoredTrip.id > 0L)
+        assertEquals("Remapped Trip", restoredTrip.name)
+
+        val restoredItems = checklistRepo.observeTripItems(restoredTrip.id).first()
+        assertEquals(1, restoredItems.size)
+        assertEquals("Alpha Quilt", restoredItems.first().name)
+        assertEquals(1, db.tripItemDao().getAllTripItemsOnce().size)
+
+        val allSwaps = db.kitSwapDao().getAllOnce()
+        assertEquals(1, allSwaps.size)
+        assertEquals("Valid Swap", allSwaps.first().name)
+        assertEquals(restoredTrip.id, allSwaps.first().tripId)
+    }
+
+    @Test
+    fun `deleteTrip cleans up trip kit swaps while preserving global swaps`() = runTest {
+        val tripId = tripRepo.createTrip("Alpine Loop", "", 4000.0, null, AirlineBagMode.CARRY_ON)
+        kitSwapRepo.upsertKitSwap(
+            KitSwapPair(
+                tripId = null,
+                name = "Global Swap",
+                kitAName = "Heavy",
+                kitAGrams = 500.0,
+                kitBName = "Light",
+                kitBGrams = 250.0,
+            ),
+        )
+        kitSwapRepo.upsertKitSwap(
+            KitSwapPair(
+                tripId = tripId,
+                name = "Trip Swap",
+                kitAName = "Heavy",
+                kitAGrams = 600.0,
+                kitBName = "Light",
+                kitBGrams = 300.0,
+            ),
+        )
+
+        tripRepo.deleteTrip(tripId)
+
+        val remainingSwaps = db.kitSwapDao().getAllOnce()
+        assertEquals(1, remainingSwaps.size)
+        assertEquals("Global Swap", remainingSwaps.first().name)
     }
 }

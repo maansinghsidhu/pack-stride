@@ -419,4 +419,6 @@
     <string name="auth_reset_dialog_title">إعادة تعيين كلمة المرور</string>
     <string name="auth_reset_dialog_body">أدخل البريد الإلكتروني لحسابك في PackStride وسنرسل رابط إعادة التعيين.</string>
     <string name="auth_btn_send_reset">إرسال رابط التعيين</string>
+    <string name="legal_btn_privacy_web">فتح سياسة الخصوصية الكاملة</string>
+    <string name="legal_btn_delete_portal">بوابة حذف الحساب</string>
 </resources>
