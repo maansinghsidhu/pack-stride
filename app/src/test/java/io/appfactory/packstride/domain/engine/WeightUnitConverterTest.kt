@@ -53,7 +53,7 @@ class WeightUnitConverterTest {
         assertEquals("0 lb", WeightUnitConverter.formatDelta(Double.POSITIVE_INFINITY, WeightUnit.POUNDS))
         assertEquals(0.0, WeightUnitConverter.toGrams(Double.NaN, WeightUnit.GRAMS), 0.0)
         assertEquals(
-            WeightUnitConverter.MAX_WEIGHT_GRAMS,
+            0.0,
             WeightUnitConverter.toGrams(Double.POSITIVE_INFINITY, WeightUnit.KILOGRAMS),
             0.0,
         )
