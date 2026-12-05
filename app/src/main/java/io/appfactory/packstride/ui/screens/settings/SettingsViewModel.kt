@@ -178,11 +178,14 @@ class SettingsViewModel(
             is SettingsAction.SetHaptics,
             -> dispatchPreferenceAction(
                 action = action,
-                scope = viewModelScope,
-                preferencesRepository = preferencesRepository,
-                entitlementRepository = entitlementRepository,
-                widgetRefreshTrigger = widgetRefreshTrigger,
-                onStatus = { statusMessage.value = it },
+                ctx =
+                PreferenceDispatchContext(
+                    scope = viewModelScope,
+                    preferencesRepository = preferencesRepository,
+                    entitlementRepository = entitlementRepository,
+                    widgetRefreshTrigger = widgetRefreshTrigger,
+                    onStatus = { statusMessage.value = it },
+                ),
             )
             is SettingsAction.SyncNow,
             is SettingsAction.RestoreFromCloud,
@@ -196,7 +199,9 @@ class SettingsViewModel(
                 restoreJsonDraft.value = action.jsonText.take(MAX_PASTE_CHARS)
             is SettingsAction.RestoreBackup -> {
                 restoreJsonDraft.value = ""
-                restoreBackup(action.jsonText)
+                restoreBackupSnapshot(viewModelScope, backupService, widgetRefreshTrigger, action.jsonText) {
+                    statusMessage.value = it
+                }
             }
             is SettingsAction.ShowStatus -> statusMessage.value = action.message
             is SettingsAction.ClearStatus -> statusMessage.value = null
@@ -214,7 +219,9 @@ class SettingsViewModel(
                 }
             val content = contentResult.getOrNull()
             if (!content.isNullOrBlank()) {
-                restoreBackup(content)
+                restoreBackupSnapshot(viewModelScope, backupService, widgetRefreshTrigger, content) {
+                    statusMessage.value = it
+                }
             } else {
                 statusMessage.value = appContext.getString(R.string.error_read_backup_file)
             }
@@ -295,7 +302,9 @@ class SettingsViewModel(
                         if (json.isNullOrBlank()) {
                             statusMessage.value = "No cloud backup snapshot found yet. Tap Sync Now to upload."
                         } else {
-                            restoreBackup(json)
+                            restoreBackupSnapshot(viewModelScope, backupService, widgetRefreshTrigger, json) {
+                                statusMessage.value = it
+                            }
                         }
                     },
                     onFailure = { err ->
@@ -352,18 +361,6 @@ class SettingsViewModel(
         }
     }
 
-    private fun restoreBackup(jsonText: String) {
-        viewModelScope.launch {
-            val res = backupService.restoreBackupJson(jsonText)
-            widgetRefreshTrigger.refresh()
-            statusMessage.value =
-                res.fold(
-                    onSuccess = { count -> "Restored $count records from JSON backup" },
-                    onFailure = { "Invalid PackStride JSON backup" },
-                )
-        }
-    }
-
     private data class AccountMeta(
         val account: AccountState,
         val sync: CloudSyncStatus,
@@ -405,21 +402,41 @@ class SettingsViewModel(
     }
 }
 
-private fun dispatchPreferenceAction(
-    action: SettingsAction,
+private data class PreferenceDispatchContext(
+    val scope: CoroutineScope,
+    val preferencesRepository: UserPreferencesRepository,
+    val entitlementRepository: EntitlementRepository,
+    val widgetRefreshTrigger: WidgetRefreshTrigger,
+    val onStatus: (String) -> Unit,
+)
+
+private fun restoreBackupSnapshot(
     scope: CoroutineScope,
-    preferencesRepository: UserPreferencesRepository,
-    entitlementRepository: EntitlementRepository,
+    backupService: PackStrideBackupService,
     widgetRefreshTrigger: WidgetRefreshTrigger,
+    jsonText: String,
     onStatus: (String) -> Unit,
 ) {
     scope.launch {
+        val res = backupService.restoreBackupJson(jsonText)
+        widgetRefreshTrigger.refresh()
+        onStatus(
+            res.fold(
+                onSuccess = { count -> "Restored $count records from JSON backup" },
+                onFailure = { "Invalid PackStride JSON backup" },
+            ),
+        )
+    }
+}
+
+private fun dispatchPreferenceAction(action: SettingsAction, ctx: PreferenceDispatchContext) {
+    ctx.scope.launch {
         when (action) {
             is SettingsAction.ToggleProPreview ->
-                entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
+                ctx.entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
             is SettingsAction.RestorePurchases -> {
-                val res = entitlementRepository.restorePurchases()
-                onStatus(
+                val res = ctx.entitlementRepository.restorePurchases()
+                ctx.onStatus(
                     res.fold(
                         onSuccess = { tier ->
                             if (tier == AppTier.PRO) {
@@ -433,15 +450,15 @@ private fun dispatchPreferenceAction(
                 )
             }
             is SettingsAction.SetPrimaryUnit -> {
-                preferencesRepository.setPreferredWeightUnit(action.unit)
-                widgetRefreshTrigger.refresh()
+                ctx.preferencesRepository.setPreferredWeightUnit(action.unit)
+                ctx.widgetRefreshTrigger.refresh()
             }
-            is SettingsAction.SetSecondaryUnit -> preferencesRepository.setSecondaryWeightUnit(action.unit)
+            is SettingsAction.SetSecondaryUnit -> ctx.preferencesRepository.setSecondaryWeightUnit(action.unit)
             is SettingsAction.SetDefaultTargetBaseGrams ->
-                preferencesRepository.setDefaultTargetBaseWeightGrams(action.grams)
-            is SettingsAction.SetThemeMode -> preferencesRepository.setThemeMode(action.mode)
-            is SettingsAction.SetDynamicColor -> preferencesRepository.setUseDynamicColor(action.enabled)
-            is SettingsAction.SetHaptics -> preferencesRepository.setHapticsEnabled(action.enabled)
+                ctx.preferencesRepository.setDefaultTargetBaseWeightGrams(action.grams)
+            is SettingsAction.SetThemeMode -> ctx.preferencesRepository.setThemeMode(action.mode)
+            is SettingsAction.SetDynamicColor -> ctx.preferencesRepository.setUseDynamicColor(action.enabled)
+            is SettingsAction.SetHaptics -> ctx.preferencesRepository.setHapticsEnabled(action.enabled)
             else -> Unit
         }
     }
