@@ -39,6 +39,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.packstride"
             buildConfigField(
                 "String",
                 "GOOGLE_WEB_CLIENT_ID",
