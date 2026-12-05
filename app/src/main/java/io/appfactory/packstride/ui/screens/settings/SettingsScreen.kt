@@ -134,6 +134,45 @@ fun SettingsScreen(
         )
     }
 
+    SettingsScreenDialogs(
+        state = state,
+        viewModel = viewModel,
+        context = context,
+        showRestoreDialog = showRestoreDialog,
+        showLogoutDialog = showLogoutDialog,
+        deleteConfirmStep = deleteConfirmStep,
+        showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
+        legalDoc = legalDoc,
+        onShowRestore = { showRestoreDialog = it },
+        onShowLogout = { showLogoutDialog = it },
+        onDeleteStep = { deleteConfirmStep = it },
+        onShowClearCache = { showClearCacheDialog = it },
+        onShowLanguage = { showLanguageDialog = it },
+        onLegalDoc = { legalDoc = it },
+        onPickBackupFile = { jsonPicker.launch(arrayOf("application/json", "text/plain")) },
+    )
+}
+
+@Composable
+private fun SettingsScreenDialogs(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    context: Context,
+    showRestoreDialog: Boolean,
+    showLogoutDialog: Boolean,
+    deleteConfirmStep: Int,
+    showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
+    legalDoc: LegalDocType?,
+    onShowRestore: (Boolean) -> Unit,
+    onShowLogout: (Boolean) -> Unit,
+    onDeleteStep: (Int) -> Unit,
+    onShowClearCache: (Boolean) -> Unit,
+    onShowLanguage: (Boolean) -> Unit,
+    onLegalDoc: (LegalDocType?) -> Unit,
+    onPickBackupFile: () -> Unit,
+) {
     SettingsDialogsHost(
         state = state,
         showRestoreDialog = showRestoreDialog,
@@ -144,34 +183,34 @@ fun SettingsScreen(
         legalDoc = legalDoc,
         onDismissRestore = {
             viewModel.onAction(SettingsAction.SetRestoreJsonDraft(""))
-            showRestoreDialog = false
+            onShowRestore(false)
         },
         onPickBackupFile = {
-            showRestoreDialog = false
-            jsonPicker.launch(arrayOf("application/json", "text/plain"))
+            onShowRestore(false)
+            onPickBackupFile()
         },
         onRestoreDraftChange = { viewModel.onAction(SettingsAction.SetRestoreJsonDraft(it)) },
         onRestoreBackupText = { json ->
             viewModel.onAction(SettingsAction.RestoreBackup(json))
-            showRestoreDialog = false
+            onShowRestore(false)
         },
-        onDismissLogout = { showLogoutDialog = false },
+        onDismissLogout = { onShowLogout(false) },
         onConfirmLogout = {
-            showLogoutDialog = false
+            onShowLogout(false)
             viewModel.onAction(SettingsAction.SignOut)
         },
-        onAdvanceDeleteStep = { deleteConfirmStep = it },
+        onAdvanceDeleteStep = onDeleteStep,
         onConfirmFinalDelete = {
-            deleteConfirmStep = 0
+            onDeleteStep(0)
             viewModel.onAction(SettingsAction.ConfirmDeleteAccount)
         },
-        onDismissClearCache = { showClearCacheDialog = false },
+        onDismissClearCache = { onShowClearCache(false) },
         onConfirmClearCache = {
-            showClearCacheDialog = false
+            onShowClearCache(false)
             viewModel.clearExportCache(context)
         },
-        onDismissLanguage = { showLanguageDialog = false },
-        onDismissLegal = { legalDoc = null },
+        onDismissLanguage = { onShowLanguage(false) },
+        onDismissLegal = { onLegalDoc(null) },
         onReauthGoogle = { viewModel.onAction(SettingsAction.ReauthenticateGoogle(context as? Activity)) },
         onReauthPassword = { viewModel.onAction(SettingsAction.ReauthenticatePassword(it)) },
         onDismissReauth = { viewModel.onAction(SettingsAction.DismissReauthPrompt) },

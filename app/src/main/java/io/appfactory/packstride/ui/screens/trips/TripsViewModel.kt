@@ -106,13 +106,17 @@ sealed interface TripsAction {
     ) : TripsAction
 }
 
+data class TripsRepos(
+    val tripRepository: TripRepository,
+    val checklistRepository: TripChecklistRepository,
+    val gearLockerRepository: GearLockerRepository,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TripsViewModel(
-    private val tripRepository: TripRepository,
-    private val checklistRepository: TripChecklistRepository,
-    private val gearLockerRepository: GearLockerRepository,
+    private val repos: TripsRepos,
     private val preferencesRepository: UserPreferencesRepository,
-    private val entitlementRepository: EntitlementRepository,
+    entitlementRepository: EntitlementRepository,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
@@ -121,7 +125,7 @@ class TripsViewModel(
 
     private val activeTripFlow =
         combine(
-            tripRepository.observeTrips(),
+            repos.tripRepository.observeTrips(),
             preferencesRepository.preferences,
         ) { trips, prefs ->
             val active = trips.firstOrNull { it.id == prefs.activeTripId } ?: trips.firstOrNull()
@@ -130,21 +134,21 @@ class TripsViewModel(
 
     private val activeItemsFlow =
         activeTripFlow.flatMapLatest { (_, active, _) ->
-            if (active == null) flowOf(emptyList()) else checklistRepository.observeTripItems(active.id)
+            if (active == null) flowOf(emptyList()) else repos.checklistRepository.observeTripItems(active.id)
         }
 
     val uiState: StateFlow<TripsUiState> =
         combine(
             activeTripFlow,
             activeItemsFlow,
-            gearLockerRepository.observeMasterGear(),
+            repos.gearLockerRepository.observeMasterGear(),
             combine(selectedCategory, selectedFilter, entitlementRepository.tier, ::Triple),
         ) { (trips, active, prefs), items, gear, (cat, filter, tier) ->
             TripsUiState(
                 trips = trips,
                 activeTrip = active,
                 allItems = items,
-                filteredItems = applyFilters(items, cat, filter),
+                filteredItems = applyTripFilters(items, cat, filter),
                 masterGear = gear,
                 summary = WeightMatrixEngine.summarize(items, active?.targetBaseWeightGrams),
                 selectedCategory = cat,
@@ -165,16 +169,18 @@ class TripsViewModel(
             is TripsAction.SelectCategory -> setCategory(action.category)
             is TripsAction.SelectFilter -> setFilter(action.filter)
             is TripsAction.TogglePacked ->
-                launchAndRefresh { checklistRepository.toggleTripItemPacked(action.item.id, !action.item.isPacked) }
+                launchAndRefresh {
+                    repos.checklistRepository.toggleTripItemPacked(action.item.id, !action.item.isPacked)
+                }
             is TripsAction.UpdateQuantity -> {
                 val next = (action.item.quantity + action.delta).coerceIn(1, LighterPackCsvCodec.MAX_ITEM_QUANTITY)
-                launchAndRefresh { checklistRepository.updateTripItemQuantity(action.item.id, next) }
+                launchAndRefresh { repos.checklistRepository.updateTripItemQuantity(action.item.id, next) }
             }
             is TripsAction.DeleteTripItem ->
-                launchAndRefresh { checklistRepository.deleteTripItem(action.itemId) }
+                launchAndRefresh { repos.checklistRepository.deleteTripItem(action.itemId) }
             is TripsAction.CreateBlankTrip ->
                 launchAndRefresh {
-                    tripRepository.createTrip(
+                    repos.tripRepository.createTrip(
                         name = action.name,
                         subtitle = action.subtitle,
                         targetBaseWeightGrams = action.targetBaseGrams,
@@ -183,14 +189,14 @@ class TripsViewModel(
                     )
                 }
             is TripsAction.CreateFromTemplate ->
-                launchAndRefresh { tripRepository.createTripFromTemplate(action.template) }
+                launchAndRefresh { repos.tripRepository.createTripFromTemplate(action.template) }
             is TripsAction.DeleteActiveTrip -> {
                 val id = uiState.value.activeTrip?.id ?: return
-                launchAndRefresh { tripRepository.deleteTrip(id) }
+                launchAndRefresh { repos.tripRepository.deleteTrip(id) }
             }
             is TripsAction.AddLockerItem -> {
                 val tripId = uiState.value.activeTrip?.id ?: return
-                launchAndRefresh { checklistRepository.addGearToTrip(tripId = tripId, gearItem = action.gear) }
+                launchAndRefresh { repos.checklistRepository.addGearToTrip(tripId = tripId, gearItem = action.gear) }
             }
             is TripsAction.QuickAddNewItem -> quickAdd(action)
         }
@@ -269,8 +275,8 @@ class TripsViewModel(
                     weightGrams = safeWeight,
                     classification = action.classification,
                 )
-            val savedId = gearLockerRepository.upsertGearItem(gear)
-            checklistRepository.addGearToTrip(tripId, gear.copy(id = savedId), isShared = action.isShared)
+            val savedId = repos.gearLockerRepository.upsertGearItem(gear)
+            repos.checklistRepository.addGearToTrip(tripId, gear.copy(id = savedId), isShared = action.isShared)
         }
     }
 
@@ -280,20 +286,6 @@ class TripsViewModel(
             widgetRefreshTrigger.refresh()
         }
     }
-
-    private fun applyFilters(items: List<TripItem>, category: GearCategory?, filter: ChecklistFilter): List<TripItem> =
-        items.filter { item ->
-            val catMatch = category == null || item.category == category
-            val statusMatch =
-                when (filter) {
-                    ChecklistFilter.ALL -> true
-                    ChecklistFilter.UNPACKED -> !item.isPacked
-                    ChecklistFilter.BASE -> item.classification == CarryClassification.BASE
-                    ChecklistFilter.WORN -> item.classification == CarryClassification.WORN
-                    ChecklistFilter.CONSUMABLE -> item.classification == CarryClassification.CONSUMABLE
-                }
-            catMatch && statusMatch
-        }
 
     companion object {
         private const val KEY_SELECTED_CATEGORY = "trips_selected_category"
@@ -312,9 +304,12 @@ class TripsViewModel(
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = TripsViewModel(
-                tripRepository = container.tripRepository,
-                checklistRepository = container.tripChecklistRepository,
-                gearLockerRepository = container.gearLockerRepository,
+                repos =
+                TripsRepos(
+                    tripRepository = container.tripRepository,
+                    checklistRepository = container.tripChecklistRepository,
+                    gearLockerRepository = container.gearLockerRepository,
+                ),
                 preferencesRepository = container.preferencesRepository,
                 entitlementRepository = container.entitlementRepository,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
@@ -325,4 +320,21 @@ class TripsViewModel(
                 create(modelClass, CreationExtras.Empty)
         }
     }
+}
+
+private fun applyTripFilters(
+    items: List<TripItem>,
+    category: GearCategory?,
+    filter: ChecklistFilter,
+): List<TripItem> = items.filter { item ->
+    val catMatch = category == null || item.category == category
+    val statusMatch =
+        when (filter) {
+            ChecklistFilter.ALL -> true
+            ChecklistFilter.UNPACKED -> !item.isPacked
+            ChecklistFilter.BASE -> item.classification == CarryClassification.BASE
+            ChecklistFilter.WORN -> item.classification == CarryClassification.WORN
+            ChecklistFilter.CONSUMABLE -> item.classification == CarryClassification.CONSUMABLE
+        }
+    catMatch && statusMatch
 }

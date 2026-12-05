@@ -28,6 +28,7 @@ import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.EntitlementSource
 import io.appfactory.packstride.platform.readBoundedUtf8Text
 import io.appfactory.packstride.platform.runCatchingCancellable
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -135,8 +136,7 @@ class SettingsViewModel(
             AccountMeta(account = account, sync = sync, busy = busy, reauth = reauth)
         }
 
-    private val uiFeedbackFlow =
-        combine(statusMessage, restoreJsonDraft, ::Pair)
+    private val uiFeedbackFlow = combine(statusMessage, restoreJsonDraft, ::Pair)
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -176,7 +176,14 @@ class SettingsViewModel(
             is SettingsAction.SetThemeMode,
             is SettingsAction.SetDynamicColor,
             is SettingsAction.SetHaptics,
-            -> handlePreferenceAction(action)
+            -> dispatchPreferenceAction(
+                action = action,
+                scope = viewModelScope,
+                preferencesRepository = preferencesRepository,
+                entitlementRepository = entitlementRepository,
+                widgetRefreshTrigger = widgetRefreshTrigger,
+                onStatus = { statusMessage.value = it },
+            )
             is SettingsAction.SyncNow,
             is SettingsAction.RestoreFromCloud,
             is SettingsAction.SignOut,
@@ -217,50 +224,12 @@ class SettingsViewModel(
     fun clearExportCache(context: Context) {
         val appContext = context.applicationContext
         viewModelScope.launch {
-            val removed =
-                withContext(Dispatchers.IO) {
-                    var count = 0
-                    listOf(File(appContext.cacheDir, "exports"), File(appContext.filesDir, "exports")).forEach { dir ->
-                        if (dir.exists()) {
-                            dir.listFiles()?.forEach { file ->
-                                if (file.delete()) count++
-                            }
-                        }
-                    }
-                    count
-                }
+            val removed = withContext(Dispatchers.IO) { deleteExportDirs(appContext) }
             statusMessage.value = appContext.getString(R.string.status_cleared_export_cache, removed)
         }
     }
 
-    private fun handlePreferenceAction(action: SettingsAction) {
-        when (action) {
-            is SettingsAction.ToggleProPreview -> viewModelScope.launch {
-                entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
-            }
-            is SettingsAction.RestorePurchases -> restorePurchases()
-            is SettingsAction.SetPrimaryUnit -> viewModelScope.launch {
-                preferencesRepository.setPreferredWeightUnit(action.unit)
-                widgetRefreshTrigger.refresh()
-            }
-            is SettingsAction.SetSecondaryUnit -> viewModelScope.launch {
-                preferencesRepository.setSecondaryWeightUnit(action.unit)
-            }
-            is SettingsAction.SetDefaultTargetBaseGrams -> viewModelScope.launch {
-                preferencesRepository.setDefaultTargetBaseWeightGrams(action.grams)
-            }
-            is SettingsAction.SetThemeMode -> viewModelScope.launch {
-                preferencesRepository.setThemeMode(action.mode)
-            }
-            is SettingsAction.SetDynamicColor -> viewModelScope.launch {
-                preferencesRepository.setUseDynamicColor(action.enabled)
-            }
-            is SettingsAction.SetHaptics -> viewModelScope.launch {
-                preferencesRepository.setHapticsEnabled(action.enabled)
-            }
-            else -> Unit
-        }
-    }
+    suspend fun exportBackupJson(): String = backupService.exportBackupJson()
 
     private fun handleAccountAction(action: SettingsAction) {
         when (action) {
@@ -283,8 +252,6 @@ class SettingsViewModel(
         }
     }
 
-    suspend fun exportBackupJson(): String = backupService.exportBackupJson()
-
     private fun setReauthPrompt(prompt: ReauthPromptState?) {
         reauthPrompt.value = prompt
         if (prompt == null) {
@@ -296,39 +263,18 @@ class SettingsViewModel(
         }
     }
 
-    private fun restorePurchases() {
-        viewModelScope.launch {
-            val res = entitlementRepository.restorePurchases()
-            statusMessage.value =
-                res.fold(
-                    onSuccess = { tier ->
-                        if (tier == AppTier.PRO) {
-                            "PackStride Pro plan restored."
-                        } else {
-                            "No active Play subscription found. You are on the Free plan."
-                        }
-                    },
-                    onFailure = { "Unable to check purchases right now." },
-                )
-        }
-    }
-
     private fun syncNow() {
         viewModelScope.launch {
             isAccountBusy.value = true
             try {
                 val snapshot = backupService.exportBackupSnapshot()
                 val prefs = preferencesRepository.preferences.first()
-                val prefsMap =
-                    mapOf(
-                        "preferredWeightUnit" to prefs.preferredWeightUnit.name,
-                        "secondaryWeightUnit" to prefs.secondaryWeightUnit.name,
-                        "themeMode" to prefs.themeMode.name,
-                        "useDynamicColor" to prefs.useDynamicColor,
-                        "defaultTargetBaseWeightGrams" to prefs.defaultTargetBaseWeightGrams,
-                        "hapticsEnabled" to prefs.hapticsEnabled,
+                val result =
+                    accountAuthRepository.syncNow(
+                        snapshot.json,
+                        snapshot.itemCount,
+                        buildSyncedPrefsMap(prefs),
                     )
-                val result = accountAuthRepository.syncNow(snapshot.json, snapshot.itemCount, prefsMap)
                 statusMessage.value =
                     result.fold(
                         onSuccess = { "Cloud sync complete (${snapshot.itemCount} records)." },
@@ -344,8 +290,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             isAccountBusy.value = true
             try {
-                val cloudRes = accountAuthRepository.fetchLatestCloudBackup()
-                cloudRes.fold(
+                accountAuthRepository.fetchLatestCloudBackup().fold(
                     onSuccess = { json ->
                         if (json.isNullOrBlank()) {
                             statusMessage.value = "No cloud backup snapshot found yet. Tap Sync Now to upload."
@@ -367,8 +312,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             isAccountBusy.value = true
             try {
-                val res = accountAuthRepository.deleteAccount()
-                res.fold(
+                accountAuthRepository.deleteAccount().fold(
                     onSuccess = { outcome ->
                         when (outcome) {
                             is DeleteAccountResult.Deleted -> {
@@ -433,10 +377,15 @@ class SettingsViewModel(
         private const val MAX_PASTE_CHARS = 2_000_000
 
         private fun restoreReauthPrompt(savedStateHandle: SavedStateHandle): ReauthPromptState? {
-            val providerName = savedStateHandle.get<String>(KEY_REAUTH_PROVIDER) ?: return null
-            val providerType = runCatching { AuthProviderType.valueOf(providerName) }.getOrNull() ?: return null
-            val email = savedStateHandle.get<String>(KEY_REAUTH_EMAIL).orEmpty()
-            return ReauthPromptState(providerType = providerType, email = email)
+            val providerName = savedStateHandle.get<String>(KEY_REAUTH_PROVIDER)
+            val providerType =
+                providerName?.let { name -> runCatching { AuthProviderType.valueOf(name) }.getOrNull() }
+            return providerType?.let { type ->
+                ReauthPromptState(
+                    providerType = type,
+                    email = savedStateHandle.get<String>(KEY_REAUTH_EMAIL).orEmpty(),
+                )
+            }
         }
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
@@ -454,4 +403,65 @@ class SettingsViewModel(
                 create(modelClass, CreationExtras.Empty)
         }
     }
+}
+
+private fun dispatchPreferenceAction(
+    action: SettingsAction,
+    scope: CoroutineScope,
+    preferencesRepository: UserPreferencesRepository,
+    entitlementRepository: EntitlementRepository,
+    widgetRefreshTrigger: WidgetRefreshTrigger,
+    onStatus: (String) -> Unit,
+) {
+    scope.launch {
+        when (action) {
+            is SettingsAction.ToggleProPreview ->
+                entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
+            is SettingsAction.RestorePurchases -> {
+                val res = entitlementRepository.restorePurchases()
+                onStatus(
+                    res.fold(
+                        onSuccess = { tier ->
+                            if (tier == AppTier.PRO) {
+                                "PackStride Pro plan restored."
+                            } else {
+                                "No active Play subscription found. You are on the Free plan."
+                            }
+                        },
+                        onFailure = { "Unable to check purchases right now." },
+                    ),
+                )
+            }
+            is SettingsAction.SetPrimaryUnit -> {
+                preferencesRepository.setPreferredWeightUnit(action.unit)
+                widgetRefreshTrigger.refresh()
+            }
+            is SettingsAction.SetSecondaryUnit -> preferencesRepository.setSecondaryWeightUnit(action.unit)
+            is SettingsAction.SetDefaultTargetBaseGrams ->
+                preferencesRepository.setDefaultTargetBaseWeightGrams(action.grams)
+            is SettingsAction.SetThemeMode -> preferencesRepository.setThemeMode(action.mode)
+            is SettingsAction.SetDynamicColor -> preferencesRepository.setUseDynamicColor(action.enabled)
+            is SettingsAction.SetHaptics -> preferencesRepository.setHapticsEnabled(action.enabled)
+            else -> Unit
+        }
+    }
+}
+
+private fun buildSyncedPrefsMap(prefs: UserPreferences): Map<String, Any> = mapOf(
+    "preferredWeightUnit" to prefs.preferredWeightUnit.name,
+    "secondaryWeightUnit" to prefs.secondaryWeightUnit.name,
+    "themeMode" to prefs.themeMode.name,
+    "useDynamicColor" to prefs.useDynamicColor,
+    "defaultTargetBaseWeightGrams" to prefs.defaultTargetBaseWeightGrams,
+    "hapticsEnabled" to prefs.hapticsEnabled,
+)
+
+private fun deleteExportDirs(appContext: Context): Int {
+    var count = 0
+    listOf(File(appContext.cacheDir, "exports"), File(appContext.filesDir, "exports")).forEach { dir ->
+        dir.listFiles()?.forEach { file ->
+            if (file.delete()) count++
+        }
+    }
+    return count
 }

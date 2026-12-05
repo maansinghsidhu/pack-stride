@@ -57,14 +57,15 @@ object WeightUnitConverter {
             return if (unit == WeightUnit.GRAMS) "0" else "0.00"
         }
         val clamped = value.coerceIn(-MAX_DISPLAY_VALUE, MAX_DISPLAY_VALUE)
-        if (unit == WeightUnit.GRAMS) {
+        return if (unit == WeightUnit.GRAMS) {
             val rounded = clamped.roundToLong().toDouble()
-            return if (abs(clamped - rounded) < 0.05 || abs(clamped) >= 10.0) {
+            if (abs(clamped - rounded) < 0.05 || abs(clamped) >= 10.0) {
                 clamped.roundToLong().toString()
             } else {
                 String.format(Locale.US, "%.1f", clamped)
             }
+        } else {
+            String.format(Locale.US, "%.2f", clamped)
         }
-        return String.format(Locale.US, "%.2f", clamped)
     }
 }

@@ -120,11 +120,15 @@ sealed interface ToolboxAction {
     data class ImportCsv(val csvText: String) : ToolboxAction
 }
 
+data class ToolboxRepos(
+    val tripRepository: TripRepository,
+    val checklistRepository: TripChecklistRepository,
+    val kitSwapRepository: KitSwapRepository,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ToolboxViewModel(
-    private val tripRepository: TripRepository,
-    private val checklistRepository: TripChecklistRepository,
-    private val kitSwapRepository: KitSwapRepository,
+    private val repos: ToolboxRepos,
     preferencesRepository: UserPreferencesRepository,
     private val entitlementRepository: EntitlementRepository,
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
@@ -136,17 +140,17 @@ class ToolboxViewModel(
     private val statusMessage = MutableStateFlow<String?>(null)
 
     private val activeTripFlow =
-        combine(tripRepository.observeTrips(), preferencesRepository.preferences) { trips, prefs ->
+        combine(repos.tripRepository.observeTrips(), preferencesRepository.preferences) { trips, prefs ->
             (trips.firstOrNull { it.id == prefs.activeTripId } ?: trips.firstOrNull()) to prefs
         }
 
     private val tripItemsFlow =
         activeTripFlow.flatMapLatest { (trip, _) ->
-            if (trip == null) flowOf(emptyList()) else checklistRepository.observeTripItems(trip.id)
+            if (trip == null) flowOf(emptyList()) else repos.checklistRepository.observeTripItems(trip.id)
         }
 
     private val swapsFlow =
-        activeTripFlow.flatMapLatest { (trip, _) -> kitSwapRepository.observeKitSwaps(trip?.id) }
+        activeTripFlow.flatMapLatest { (trip, _) -> repos.kitSwapRepository.observeKitSwaps(trip?.id) }
 
     private val controlsFlow =
         combine(selectedTab, airlineSearch, csvDraftText, statusMessage) { tab, query, csvDraft, msg ->
@@ -206,29 +210,6 @@ class ToolboxViewModel(
         }
     }
 
-    private fun dispatchToolAction(action: ToolboxAction) {
-        when (action) {
-            is ToolboxAction.BindAirline -> bindAirline(action.preset)
-            is ToolboxAction.SetBagMode -> setBagMode(action.mode)
-            is ToolboxAction.ToggleKitSwap -> viewModelScope.launch {
-                kitSwapRepository.toggleKitSwapEnabled(action.pairId, action.enabled)
-            }
-            is ToolboxAction.AddCustomSwap -> viewModelScope.launch {
-                kitSwapRepository.upsertKitSwap(action.pair.copy(tripId = uiState.value.activeTrip?.id))
-                statusMessage.value = "Added swap \"${action.pair.name}\""
-            }
-            is ToolboxAction.AddMember -> addGroupMember(action.name)
-            is ToolboxAction.RemoveMember -> removeGroupMember(action.memberId)
-            is ToolboxAction.AutoBalanceGroup -> autoBalanceGroup()
-            is ToolboxAction.ToggleSharedItem -> viewModelScope.launch {
-                val targetMember = if (action.isShared) action.memberId else null
-                checklistRepository.assignTripItemMember(action.item.id, targetMember, action.isShared)
-            }
-            is ToolboxAction.ImportCsv -> importCsv(action.csvText)
-            else -> Unit
-        }
-    }
-
     fun buildLighterPackCsv(): String {
         val state = uiState.value
         return LighterPackCsvCodec.exportCsv(state.tripItems, state.preferences.preferredWeightUnit)
@@ -246,27 +227,52 @@ class ToolboxViewModel(
         )
     }
 
-    private fun bindAirline(preset: AirlinePreset) {
-        val trip = uiState.value.activeTrip ?: return
-        viewModelScope.launch {
-            tripRepository.updateTrip(trip.copy(airlinePresetId = preset.id))
-            statusMessage.value = "Validator set to ${preset.airlineName} (${preset.iataCode})"
+    private fun dispatchToolAction(action: ToolboxAction) {
+        when (action) {
+            is ToolboxAction.BindAirline ->
+                updateActiveTrip("Validator set to ${action.preset.airlineName} (${action.preset.iataCode})") {
+                    it.copy(airlinePresetId = action.preset.id)
+                }
+            is ToolboxAction.SetBagMode -> updateActiveTrip { it.copy(bagMode = action.mode) }
+            is ToolboxAction.ToggleKitSwap -> viewModelScope.launch {
+                repos.kitSwapRepository.toggleKitSwapEnabled(action.pairId, action.enabled)
+            }
+            is ToolboxAction.AddCustomSwap -> viewModelScope.launch {
+                repos.kitSwapRepository.upsertKitSwap(action.pair.copy(tripId = uiState.value.activeTrip?.id))
+                statusMessage.value = "Added swap \"${action.pair.name}\""
+            }
+            is ToolboxAction.AddMember -> addGroupMember(action.name)
+            is ToolboxAction.RemoveMember -> removeGroupMember(action.memberId)
+            is ToolboxAction.AutoBalanceGroup -> {
+                val trip = uiState.value.activeTrip ?: return
+                viewModelScope.launch {
+                    repos.checklistRepository.autoBalanceGroupSplit(trip.id)
+                    statusMessage.value = "Auto-balanced shared gear across ${trip.groupMembers.size} hikers"
+                }
+            }
+            is ToolboxAction.ToggleSharedItem -> viewModelScope.launch {
+                val targetMember = if (action.isShared) action.memberId else null
+                repos.checklistRepository.assignTripItemMember(action.item.id, targetMember, action.isShared)
+            }
+            is ToolboxAction.ImportCsv -> importCsv(action.csvText)
+            else -> Unit
         }
     }
 
-    private fun setBagMode(mode: AirlineBagMode) {
+    private fun updateActiveTrip(status: String? = null, transform: (Trip) -> Trip) {
         val trip = uiState.value.activeTrip ?: return
-        viewModelScope.launch { tripRepository.updateTrip(trip.copy(bagMode = mode)) }
+        viewModelScope.launch {
+            repos.tripRepository.updateTrip(transform(trip))
+            if (status != null) statusMessage.value = status
+        }
     }
 
     private fun addGroupMember(name: String) {
-        val trip = uiState.value.activeTrip ?: return
         val clean = name.trim()
         if (clean.isBlank()) return
         val member = GroupMember(id = "hiker_${System.currentTimeMillis()}", name = clean)
-        viewModelScope.launch {
-            tripRepository.updateTrip(trip.copy(groupMembers = trip.groupMembers + member))
-            statusMessage.value = "Added $clean to group split"
+        updateActiveTrip("Added $clean to group split") { trip ->
+            trip.copy(groupMembers = trip.groupMembers + member)
         }
     }
 
@@ -277,23 +283,22 @@ class ToolboxViewModel(
         viewModelScope.launch {
             state.tripItems
                 .filter { it.assignedMemberId == memberId }
-                .forEach { checklistRepository.assignTripItemMember(it.id, null, it.isShared) }
-            tripRepository.updateTrip(trip.copy(groupMembers = trip.groupMembers.filterNot { it.id == memberId }))
-        }
-    }
-
-    private fun autoBalanceGroup() {
-        val trip = uiState.value.activeTrip ?: return
-        viewModelScope.launch {
-            checklistRepository.autoBalanceGroupSplit(trip.id)
-            statusMessage.value = "Auto-balanced shared gear across ${trip.groupMembers.size} hikers"
+                .forEach { repos.checklistRepository.assignTripItemMember(it.id, null, it.isShared) }
+            repos.tripRepository.updateTrip(
+                trip.copy(groupMembers = trip.groupMembers.filterNot { it.id == memberId }),
+            )
         }
     }
 
     private fun importCsv(csvText: String) {
         val trip = uiState.value.activeTrip ?: return
         viewModelScope.launch {
-            val result = checklistRepository.importLighterPackCsvIntoTrip(trip.id, csvText, alsoAddToLocker = true)
+            val result =
+                repos.checklistRepository.importLighterPackCsvIntoTrip(
+                    tripId = trip.id,
+                    csvText = csvText,
+                    alsoAddToLocker = true,
+                )
             widgetRefreshTrigger.refresh()
             statusMessage.value =
                 if (result.items.isEmpty()) {
@@ -317,9 +322,12 @@ class ToolboxViewModel(
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = ToolboxViewModel(
-                tripRepository = container.tripRepository,
-                checklistRepository = container.tripChecklistRepository,
-                kitSwapRepository = container.kitSwapRepository,
+                repos =
+                ToolboxRepos(
+                    tripRepository = container.tripRepository,
+                    checklistRepository = container.tripChecklistRepository,
+                    kitSwapRepository = container.kitSwapRepository,
+                ),
                 preferencesRepository = container.preferencesRepository,
                 entitlementRepository = container.entitlementRepository,
                 widgetRefreshTrigger = container.widgetRefreshTrigger,
