@@ -48,7 +48,7 @@ internal fun TripEntity.toDomain(): Trip = Trip(
     subtitle = subtitle,
     templateKey = templateKey,
     targetBaseWeightGrams =
-        targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
+    targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
     airlinePresetId = airlinePresetId,
     bagMode = bagMode,
     groupMembers = groupMembers,
@@ -62,7 +62,7 @@ internal fun Trip.toEntity(now: Long): TripEntity = TripEntity(
     subtitle = subtitle,
     templateKey = templateKey,
     targetBaseWeightGrams =
-        targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
+    targetBaseWeightGrams?.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(WeightUnitConverter.MAX_WEIGHT_GRAMS),
     airlinePresetId = airlinePresetId,
     bagMode = bagMode,
     groupMembers = groupMembers,

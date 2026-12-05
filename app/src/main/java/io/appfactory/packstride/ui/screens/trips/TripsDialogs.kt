@@ -315,12 +315,11 @@ private fun AddTripItemModeRow(modeQuick: Boolean, onModeChange: (Boolean) -> Un
     }
 }
 
-private fun parseNonNegativeWeight(raw: String): Double? =
-    raw
-        .trim()
-        .replace(',', '.')
-        .toDoubleOrNull()
-        ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
+private fun parseNonNegativeWeight(raw: String): Double? = raw
+    .trim()
+    .replace(',', '.')
+    .toDoubleOrNull()
+    ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
 
 private fun convertWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
     val cur = if (fromUnit == toUnit) null else parseNonNegativeWeight(weightText)

@@ -586,12 +586,11 @@ private fun buildValidatedGearItem(draft: GearEditorDraft): GearItem? {
     }
 }
 
-private fun parseGearWeight(raw: String): Double? =
-    raw
-        .trim()
-        .replace(',', '.')
-        .toDoubleOrNull()
-        ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
+private fun parseGearWeight(raw: String): Double? = raw
+    .trim()
+    .replace(',', '.')
+    .toDoubleOrNull()
+    ?.takeIf { it.isFinite() && it >= 0.0 && it <= WeightUnitConverter.MAX_WEIGHT_GRAMS }
 
 private fun convertGearWeightInput(weightText: String, fromUnit: WeightUnit, toUnit: WeightUnit): String {
     val cur = if (fromUnit == toUnit) null else parseGearWeight(weightText)

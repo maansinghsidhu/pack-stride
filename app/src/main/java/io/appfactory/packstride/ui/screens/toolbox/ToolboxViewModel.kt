@@ -334,8 +334,7 @@ class ToolboxViewModel(
                 savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
 
-            override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                create(modelClass, CreationExtras.Empty)
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = create(modelClass, CreationExtras.Empty)
         }
     }
 }

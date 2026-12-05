@@ -316,25 +316,21 @@ class TripsViewModel(
                 savedStateHandle = runCatching { extras.createSavedStateHandle() }.getOrElse { SavedStateHandle() },
             ) as T
 
-            override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                create(modelClass, CreationExtras.Empty)
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = create(modelClass, CreationExtras.Empty)
         }
     }
 }
 
-private fun applyTripFilters(
-    items: List<TripItem>,
-    category: GearCategory?,
-    filter: ChecklistFilter,
-): List<TripItem> = items.filter { item ->
-    val catMatch = category == null || item.category == category
-    val statusMatch =
-        when (filter) {
-            ChecklistFilter.ALL -> true
-            ChecklistFilter.UNPACKED -> !item.isPacked
-            ChecklistFilter.BASE -> item.classification == CarryClassification.BASE
-            ChecklistFilter.WORN -> item.classification == CarryClassification.WORN
-            ChecklistFilter.CONSUMABLE -> item.classification == CarryClassification.CONSUMABLE
-        }
-    catMatch && statusMatch
-}
+private fun applyTripFilters(items: List<TripItem>, category: GearCategory?, filter: ChecklistFilter): List<TripItem> =
+    items.filter { item ->
+        val catMatch = category == null || item.category == category
+        val statusMatch =
+            when (filter) {
+                ChecklistFilter.ALL -> true
+                ChecklistFilter.UNPACKED -> !item.isPacked
+                ChecklistFilter.BASE -> item.classification == CarryClassification.BASE
+                ChecklistFilter.WORN -> item.classification == CarryClassification.WORN
+                ChecklistFilter.CONSUMABLE -> item.classification == CarryClassification.CONSUMABLE
+            }
+        catMatch && statusMatch
+    }
