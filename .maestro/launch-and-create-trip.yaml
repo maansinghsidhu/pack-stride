@@ -51,8 +51,7 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "filter_chip_ALL"
 - scrollUntilVisible:
-    element:
-      id: "qty_plus_8"
+    element: "Trail Rations (Daily Bag)"
     direction: DOWN
 - takeScreenshot: "maestro-artifacts/buttons/05_trips_toggle_packed"
 

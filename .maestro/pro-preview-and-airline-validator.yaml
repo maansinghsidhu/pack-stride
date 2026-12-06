@@ -112,6 +112,10 @@ appId: io.appfactory.packstride
 - takeScreenshot: "maestro-artifacts/buttons/27_toolbox_custom_swap_added"
 
 # Group Gear Split
+- scrollUntilVisible:
+    element:
+      id: "tool_tab_group"
+    direction: UP
 - tapOn:
     id: "tool_tab_group"
 - extendedWaitUntil:
@@ -135,6 +139,10 @@ appId: io.appfactory.packstride
 - takeScreenshot: "maestro-artifacts/buttons/29_toolbox_group_balanced"
 
 # CSV Import & Printable Manifests
+- scrollUntilVisible:
+    element:
+      id: "tool_tab_csv"
+    direction: UP
 - tapOn:
     id: "tool_tab_csv"
 - extendedWaitUntil:

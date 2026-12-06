@@ -90,11 +90,16 @@ appId: io.appfactory.packstride
     timeout: 5000
 - tapOn:
     id: "btn_confirm_delete_gear"
+- assertNotVisible: "Titanium Trowel"
+- takeScreenshot: "maestro-artifacts/buttons/19_locker_deleted"
+- tapOn:
+    id: "input_locker_search"
+- inputText: "zzzz"
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       id: "btn_reset_locker_filters"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/19_locker_deleted"
 - tapOn:
     id: "btn_reset_locker_filters"
 - extendedWaitUntil:
