@@ -13,6 +13,45 @@ APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
 echo "Installing $APK..."
 adb install -r "$APK"
 
+dismiss_system_dialogs() {
+  adb shell settings put secure anr_show_background 0 >/dev/null 2>&1 || true
+  for _ in 1 2 3; do
+    adb shell uiautomator dump /sdcard/sys_ui.xml >/dev/null 2>&1 || return 0
+    local coords
+    coords=$(adb shell cat /sdcard/sys_ui.xml | python3 -c "
+import re, sys, xml.etree.ElementTree as ET
+xml_text = sys.stdin.read()
+root = ET.fromstring(xml_text)
+for target_id in ('android:id/aerr_wait', 'android:id/aerr_close', 'android:id/button1'):
+    for node in root.iter('node'):
+        rid = node.attrib.get('resource-id', '')
+        text = node.attrib.get('text', '')
+        if rid == target_id or (rid == 'android:id/aerr_wait') or ('isn\'t responding' in xml_text and text in ('Wait', 'Close app')):
+            if rid in ('android:id/aerr_wait', 'android:id/aerr_close') or text in ('Wait', 'Close app'):
+                m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.attrib.get('bounds', ''))
+                if m:
+                    x1, y1, x2, y2 = map(int, m.groups())
+                    print((x1 + x2) // 2, (y1 + y2) // 2)
+                    sys.exit(0)
+sys.exit(1)
+" 2>/dev/null || true)
+    if [ -n "$coords" ]; then
+      local x y
+      read -r x y <<< "$coords"
+      echo "Dismissing System ANR dialog at ($x, $y)..."
+      adb shell input tap "$x" "$y"
+      sleep 2
+    else
+      break
+    fi
+  done
+}
+
+# Unlock & dismiss any boot-time System UI ANR dialog before Maestro runs
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+sleep 3
+dismiss_system_dialogs
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
@@ -69,10 +108,12 @@ echo "Running 13-language visual & crash sweep..."
 for LOCALE in "${LOCALES[@]}"; do
   echo "=== Locale: $LOCALE ==="
   adb logcat -c
+  dismiss_system_dialogs
   adb shell am force-stop "$APP_ID"
   adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
   adb shell am start -W -n "$APP_ID/.MainActivity" >/dev/null
   sleep 4
+  dismiss_system_dialogs
 
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
 
@@ -80,8 +121,14 @@ for LOCALE in "${LOCALES[@]}"; do
     sleep 2
     adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
   else
-    echo "WARN: Could not locate nav_settings for $LOCALE"
-    I18N_FAIL=1
+    dismiss_system_dialogs
+    if tap_resource_id "nav_settings"; then
+      sleep 2
+      adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+    else
+      echo "WARN: Could not locate nav_settings for $LOCALE"
+      I18N_FAIL=1
+    fi
   fi
 
   if adb logcat -d | grep -q "FATAL EXCEPTION"; then
