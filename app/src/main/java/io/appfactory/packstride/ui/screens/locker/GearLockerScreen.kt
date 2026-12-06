@@ -80,6 +80,7 @@ import io.appfactory.packstride.ui.theme.categoryColor
 @Composable
 fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var editingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showEditor by rememberSaveable { mutableStateOf(false) }
@@ -97,8 +98,8 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
     LaunchedEffect(state.statusBanner) {
         val msg = state.statusBanner
         if (msg != null) {
-            snackbarHostState.showSnackbar(msg)
             viewModel.clearBanner()
+            snackbarHostState.showSnackbar(msg.asString(context))
         }
     }
 
@@ -226,19 +227,26 @@ private fun LoadingWaitDialog(onDismiss: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun DeleteGearConfirmDialog(itemName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.locker_delete_title)) },
         text = { Text(stringResource(R.string.locker_delete_message, itemName)) },
         confirmButton = {
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.testTag("btn_confirm_delete_gear"),
             ) { Text(stringResource(R.string.action_delete)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_delete_gear")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }
 
@@ -303,7 +311,9 @@ private fun LockerEmptyState(hasActiveFilters: Boolean, onReset: () -> Unit) {
         )
         if (hasActiveFilters) {
             Spacer(modifier = Modifier.height(10.dp))
-            OutlinedButton(onClick = onReset) { Text(stringResource(R.string.locker_reset_filters)) }
+            OutlinedButton(onClick = onReset, modifier = Modifier.testTag("btn_reset_locker_filters")) {
+                Text(stringResource(R.string.locker_reset_filters))
+            }
         }
     }
 }
@@ -341,17 +351,20 @@ private fun LockerHeader(
                 selected = state.favoritesOnly,
                 onClick = onToggleFavorites,
                 label = { Text(stringResource(R.string.filter_favorites)) },
+                modifier = Modifier.testTag("chip_locker_favorites"),
             )
             FilterChip(
                 selected = state.selectedCategory == null,
                 onClick = { onSelectCategory(null) },
                 label = { Text(stringResource(R.string.filter_all)) },
+                modifier = Modifier.testTag("chip_locker_all"),
             )
             GearCategory.entries.forEach { cat ->
                 FilterChip(
                     selected = state.selectedCategory == cat,
                     onClick = { onSelectCategory(if (state.selectedCategory == cat) null else cat) },
                     label = { Text(stringResource(cat.shortNameRes)) },
+                    modifier = Modifier.testTag("chip_locker_cat_${cat.name}"),
                 )
             }
         }
@@ -417,7 +430,10 @@ private fun GearCardHeader(item: GearItem, onToggleFavorite: () -> Unit) {
                 ).joinToString(" · ")
             Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
+        IconButton(
+            onClick = onToggleFavorite,
+            modifier = Modifier.size(48.dp).testTag("btn_favorite_gear_${item.id}"),
+        ) {
             Icon(
                 imageVector = if (item.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                 contentDescription = stringResource(R.string.cd_toggle_favorite),
@@ -456,10 +472,10 @@ private fun GearCardFooter(
             modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(48.dp).testTag("btn_edit_gear_${item.id}")) {
                 Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_edit_gear))
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp).testTag("btn_delete_gear_${item.id}")) {
                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete_gear))
             }
             OutlinedButton(
@@ -552,7 +568,11 @@ private fun GearEditorDialog(
                 modifier = Modifier.testTag("btn_save_gear"),
             ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_gear")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }
 
@@ -635,7 +655,7 @@ private fun GearEditorForm(
             onValueChange = onBrandChange,
             label = { Text(stringResource(R.string.label_brand_optional)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_gear_brand"),
         )
         OutlinedTextField(
             value = weightText,
@@ -653,7 +673,11 @@ private fun GearEditorForm(
             modifier = Modifier.fillMaxWidth(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = favorite, onCheckedChange = onFavoriteChange)
+            Checkbox(
+                checked = favorite,
+                onCheckedChange = onFavoriteChange,
+                modifier = Modifier.testTag("checkbox_gear_favorite"),
+            )
             Text(stringResource(R.string.label_pin_favorites))
         }
         errorText?.let {

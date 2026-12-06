@@ -102,6 +102,9 @@ class SettingsAndAuthViewModelTest {
         widgetRefreshTrigger = WidgetRefreshTrigger { widgetRefreshCount++ },
     )
 
+    private fun resolve(text: io.appfactory.packstride.ui.common.UiText?): String? =
+        text?.asString(RuntimeEnvironment.getApplication())
+
     @Test
     fun `authViewModel validates invalid email, short password, and mismatched confirmPassword`() {
         val vm = AuthViewModel(fakeAuthRepository)
@@ -113,7 +116,7 @@ class SettingsAndAuthViewModelTest {
             password = "secret123",
             confirmPassword = "",
         )
-        assertEquals("Enter a valid email address.", vm.uiState.value.errorMessage)
+        assertEquals("Enter a valid email address.", resolve(vm.uiState.value.errorMessage))
         assertFalse(vm.uiState.value.isSuccess)
 
         vm.submitEmailAuth(
@@ -123,7 +126,7 @@ class SettingsAndAuthViewModelTest {
             password = "123",
             confirmPassword = "",
         )
-        assertEquals("Password must be at least 6 characters.", vm.uiState.value.errorMessage)
+        assertEquals("Password must be at least 6 characters.", resolve(vm.uiState.value.errorMessage))
         assertFalse(vm.uiState.value.isSuccess)
 
         vm.submitEmailAuth(
@@ -133,7 +136,7 @@ class SettingsAndAuthViewModelTest {
             password = "secret123",
             confirmPassword = "different123",
         )
-        assertEquals("Passwords do not match.", vm.uiState.value.errorMessage)
+        assertEquals("Passwords do not match.", resolve(vm.uiState.value.errorMessage))
         assertFalse(vm.uiState.value.isSuccess)
     }
 
@@ -147,7 +150,7 @@ class SettingsAndAuthViewModelTest {
         assertTrue(state.isSuccess)
         assertFalse(state.isLoading)
         assertNull(state.errorMessage)
-        assertEquals("Welcome, Trail Google", state.statusMessage)
+        assertEquals("Welcome, Trail Google", resolve(state.statusMessage))
     }
 
     @Test
@@ -159,7 +162,7 @@ class SettingsAndAuthViewModelTest {
             Result.failure(IllegalArgumentException("Incorrect email or password."))
         vm.submitEmailAuth(AuthMode.SIGN_IN, "", "hiker@trail.org", "wrongpass", "")
         assertFalse(vm.uiState.value.isSuccess)
-        assertEquals("Incorrect email or password.", vm.uiState.value.errorMessage)
+        assertEquals("Incorrect email or password.", resolve(vm.uiState.value.errorMessage))
 
         // SIGN_IN success
         val signedInUser =
@@ -173,7 +176,7 @@ class SettingsAndAuthViewModelTest {
         fakeAuthRepository.emailSignInResult = Result.success(signedInUser)
         vm.submitEmailAuth(AuthMode.SIGN_IN, "", "hiker@trail.org", "secret123", "")
         assertTrue(vm.uiState.value.isSuccess)
-        assertEquals("Signed in as Trail SignIn", vm.uiState.value.statusMessage)
+        assertEquals("Signed in as Trail SignIn", resolve(vm.uiState.value.statusMessage))
 
         // CREATE_ACCOUNT failure
         vm.resetSuccessFlag()
@@ -181,7 +184,7 @@ class SettingsAndAuthViewModelTest {
             Result.failure(IllegalStateException("Email already registered."))
         vm.submitEmailAuth(AuthMode.CREATE_ACCOUNT, "Maya", "maya@trail.org", "secret123", "secret123")
         assertFalse(vm.uiState.value.isSuccess)
-        assertEquals("Email already registered.", vm.uiState.value.errorMessage)
+        assertEquals("Email already registered.", resolve(vm.uiState.value.errorMessage))
 
         // CREATE_ACCOUNT success
         val createdUser =
@@ -195,7 +198,7 @@ class SettingsAndAuthViewModelTest {
         fakeAuthRepository.createAccountResult = Result.success(createdUser)
         vm.submitEmailAuth(AuthMode.CREATE_ACCOUNT, "Maya", "maya@trail.org", "secret123", "secret123")
         assertTrue(vm.uiState.value.isSuccess)
-        assertEquals("Signed in as Maya", vm.uiState.value.statusMessage)
+        assertEquals("Signed in as Maya", resolve(vm.uiState.value.statusMessage))
     }
 
     @Test
@@ -207,7 +210,7 @@ class SettingsAndAuthViewModelTest {
         assertEquals("hiker@trail.org", fakeAuthRepository.lastPasswordResetEmail)
         assertEquals(
             "Password reset link sent if an account exists for hiker@trail.org.",
-            vm.uiState.value.statusMessage,
+            resolve(vm.uiState.value.statusMessage),
         )
         assertNull(vm.uiState.value.errorMessage)
     }
@@ -238,7 +241,7 @@ class SettingsAndAuthViewModelTest {
         assertEquals(false, syncedPrefs["useDynamicColor"])
         assertEquals(4536.0, syncedPrefs["defaultTargetBaseWeightGrams"])
         assertEquals(true, syncedPrefs["hapticsEnabled"])
-        assertEquals("Cloud sync complete (42 records).", vm.uiState.value.statusMessage)
+        assertEquals("Cloud sync complete (42 records).", resolve(vm.uiState.value.statusMessage))
     }
 
     @Test
@@ -263,7 +266,7 @@ class SettingsAndAuthViewModelTest {
         assertEquals(AccountState.SignedOut, vm.uiState.value.accountState)
         assertEquals(
             "Signed out. Local trips and gear remain saved on this device.",
-            vm.uiState.value.statusMessage,
+            resolve(vm.uiState.value.statusMessage),
         )
     }
 
@@ -297,7 +300,7 @@ class SettingsAndAuthViewModelTest {
         assertEquals(2, fakeAuthRepository.deleteAccountCallCount)
         assertNull(vm.uiState.value.reauthPrompt)
         assertEquals(AccountState.SignedOut, vm.uiState.value.accountState)
-        assertEquals("Account and cloud backups permanently deleted.", vm.uiState.value.statusMessage)
+        assertEquals("Account and cloud backups permanently deleted.", resolve(vm.uiState.value.statusMessage))
     }
 
     @Test
@@ -310,7 +313,7 @@ class SettingsAndAuthViewModelTest {
         assertEquals(AppTier.FREE, vm.uiState.value.tier)
         assertEquals(
             "No active Play subscription found. You are on the Free plan.",
-            vm.uiState.value.statusMessage,
+            resolve(vm.uiState.value.statusMessage),
         )
 
         vm.onAction(SettingsAction.ToggleProPreview(true))
@@ -319,7 +322,7 @@ class SettingsAndAuthViewModelTest {
 
         vm.onAction(SettingsAction.RestorePurchases)
         assertEquals(AppTier.PRO, vm.uiState.value.tier)
-        assertEquals("PackStride Pro plan restored.", vm.uiState.value.statusMessage)
+        assertEquals("PackStride Pro plan restored.", resolve(vm.uiState.value.statusMessage))
 
         vm.onAction(SettingsAction.ToggleProPreview(false))
         assertEquals(AppTier.FREE, vm.uiState.value.tier)

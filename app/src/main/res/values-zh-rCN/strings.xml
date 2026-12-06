@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">发送重置链接</string>
     <string name="legal_btn_privacy_web">打开完整隐私政策</string>
     <string name="legal_btn_delete_portal">账号删除门户</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">已将“%1$s”保存至主装备库</string>
+    <string name="status_added_to_trip">已将“%1$s”添加到 %2$s</string>
+    <string name="status_airline_bound">航司校验已设为 %1$s (%2$s)</string>
+    <string name="status_added_swap">已添加替换组合“%1$s”</string>
+    <string name="status_auto_balanced_group">已在 %1$d 名徒步者间自动均衡共享装备</string>
+    <string name="status_added_hiker">已将 %1$s 添加到团队分摊</string>
+    <string name="status_csv_no_rows">CSV 中未找到有效的装备行</string>
+    <string name="status_csv_imported">已将 %1$d 项装备导入 %2$s</string>
+    <string name="status_signed_out_local_kept">已退出登录。本地行程和装备仍保存在此设备上。</string>
+    <string name="status_cloud_sync_complete">云端同步完成（%1$d 条记录）。</string>
+    <string name="status_cloud_sync_paused">云端同步已暂停 — 请检查网络连接。</string>
+    <string name="status_cloud_no_backup">尚未找到云端备份快照。请点击“立即同步”上传。</string>
+    <string name="status_cloud_restore_failed">无法加载云端备份。</string>
+    <string name="status_account_deleted">账号及云端备份已永久删除。</string>
+    <string name="status_account_delete_failed">当前无法删除账号。</string>
+    <string name="status_reauth_failed">身份验证失败。</string>
+    <string name="status_json_restored">已从 JSON 备份恢复 %1$d 条记录</string>
+    <string name="status_json_invalid">无效的 PackStride JSON 备份</string>
+    <string name="status_pro_plan_restored">PackStride Pro 方案已恢复。</string>
+    <string name="status_free_plan_no_sub">未找到有效的 Play 订阅。您当前处于免费版。</string>
+    <string name="status_restore_purchases_failed">当前无法检查购买记录。</string>
+    <string name="auth_status_welcome">欢迎，%1$s</string>
+    <string name="auth_error_google_signin">无法完成 Google 登录。</string>
+    <string name="auth_error_invalid_email">请输入有效的邮箱地址。</string>
+    <string name="auth_error_password_length">密码长度至少需要 %1$d 个字符。</string>
+    <string name="auth_error_password_mismatch">两次输入的密码不一致。</string>
+    <string name="auth_status_signed_in_as">已登录为 %1$s</string>
+    <string name="auth_error_generic">当前无法完成身份验证。</string>
+    <string name="auth_status_reset_sent">如果 %1$s 存在对应账号，重置链接已发送。</string>
+    <string name="auth_error_reset_failed">无法发送密码重置邮件。</string>
 </resources>
+

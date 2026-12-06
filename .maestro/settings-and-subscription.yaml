@@ -5,36 +5,180 @@ appId: io.appfactory.packstride
 - extendedWaitUntil:
     visible: "3-Season Overnight Hike"
     timeout: 10000
+
 - tapOn:
     id: "nav_settings"
 - extendedWaitUntil:
     visible: "Offline-First FOSS Edition"
     timeout: 5000
-- assertVisible: "Offline-First FOSS Edition"
 - assertVisible: "PackStride Free"
+- takeScreenshot: "maestro-artifacts/buttons/32_settings_home"
+
+# Subscription & Plans from Settings
 - tapOn:
     id: "btn_manage_plan"
 - extendedWaitUntil:
     visible: "Annual Thru-Hiker"
     timeout: 5000
-- assertVisible: "Annual Thru-Hiker"
 - scrollUntilVisible:
     element: "Included in Free Forever"
     direction: DOWN
 - assertVisible: "Included in Free Forever"
-- takeScreenshot: "09-subscription-plans"
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_subscription_plans"
 - tapOn:
     id: "btn_subscription_back"
 - extendedWaitUntil:
     visible: "App Preferences"
     timeout: 5000
+
+# Units, Target Weight & Theme preferences
 - scrollUntilVisible:
-    element: "Privacy Policy"
+    element:
+      id: "unit_chip_OUNCES"
+    direction: DOWN
+- tapOn:
+    id: "unit_chip_OUNCES"
+- tapOn:
+    id: "secondary_unit_chip_GRAMS"
+- scrollUntilVisible:
+    element:
+      id: "target_weight_chip_6000"
+    direction: DOWN
+- tapOn:
+    id: "target_weight_chip_6000"
+- scrollUntilVisible:
+    element:
+      id: "theme_chip_DARK"
+    direction: DOWN
+- tapOn:
+    id: "theme_chip_DARK"
+- takeScreenshot: "maestro-artifacts/buttons/34_settings_prefs_dark_oz"
+- tapOn:
+    id: "theme_chip_SYSTEM"
+- scrollUntilVisible:
+    element:
+      id: "unit_chip_GRAMS"
+    direction: UP
+- tapOn:
+    id: "unit_chip_GRAMS"
+- tapOn:
+    id: "secondary_unit_chip_POUNDS"
+
+# Dynamic Color & Haptics switches
+- scrollUntilVisible:
+    element:
+      id: "switch_haptics"
+    direction: DOWN
+- tapOn:
+    id: "switch_dynamic_color"
+- tapOn:
+    id: "switch_haptics"
+- takeScreenshot: "maestro-artifacts/buttons/35_settings_switches"
+
+# Language Picker Dialog
+- scrollUntilVisible:
+    element:
+      id: "card_language_picker"
+    direction: DOWN
+- tapOn:
+    id: "card_language_picker"
+- extendedWaitUntil:
+    visible: "Select App Language"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/36_settings_language_dialog"
+- tapOn:
+    id: "btn_cancel_language"
+
+# Restore JSON Backup Dialog
+- scrollUntilVisible:
+    element:
+      id: "btn_restore_backup"
+    direction: DOWN
+- tapOn:
+    id: "btn_restore_backup"
+- extendedWaitUntil:
+    visible: "Restore JSON Backup"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/37_settings_restore_dialog"
+- tapOn:
+    id: "btn_cancel_restore_json"
+
+# Clear Export Cache confirmation
+- scrollUntilVisible:
+    element:
+      id: "btn_clear_cache"
+    direction: DOWN
+- tapOn:
+    id: "btn_clear_cache"
+- extendedWaitUntil:
+    visible:
+      id: "btn_confirm_clear_cache"
+    timeout: 5000
+- tapOn:
+    id: "btn_confirm_clear_cache"
+- extendedWaitUntil:
+    visible: "Cleared"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/38_settings_cache_cleared"
+
+# Legal dialogs (Privacy Policy, Terms of Service, Open-Source Licenses)
+- scrollUntilVisible:
+    element:
+      id: "btn_privacy_policy"
     direction: DOWN
 - tapOn:
     id: "btn_privacy_policy"
 - extendedWaitUntil:
     visible: "Offline-First Guarantee"
     timeout: 5000
-- assertVisible: "Offline-First Guarantee"
-- tapOn: "Close"
+- takeScreenshot: "maestro-artifacts/buttons/39_settings_privacy_dialog"
+- tapOn:
+    id: "btn_close_legal"
+
+- tapOn:
+    id: "btn_terms_of_service"
+- extendedWaitUntil:
+    visible: "Using PackStride"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/40_settings_terms_dialog"
+- tapOn:
+    id: "btn_close_legal"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_open_licenses"
+    direction: DOWN
+- tapOn:
+    id: "btn_open_licenses"
+- extendedWaitUntil:
+    visible: "Apache License"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/41_settings_licenses_dialog"
+- tapOn:
+    id: "btn_close_legal"
+
+# Developer Preview Free <-> Pro toggle
+- scrollUntilVisible:
+    element:
+      id: "section_developer_preview"
+    direction: DOWN
+- tapOn:
+    id: "section_developer_preview"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: "Pro Preview Active"
+    timeout: 5000
+- assertVisible: "PRO"
+- takeScreenshot: "maestro-artifacts/buttons/42_settings_dev_pro_on"
+- tapOn:
+    id: "switch_pro_preview"
+- extendedWaitUntil:
+    visible: "Free Tier Active"
+    timeout: 5000
+- assertVisible: "FREE"
+- takeScreenshot: "maestro-artifacts/buttons/43_settings_dev_pro_off"

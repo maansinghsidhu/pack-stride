@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">リセットリンク送信</string>
     <string name="legal_btn_privacy_web">プライバシーポリシー全文を開く</string>
     <string name="legal_btn_delete_portal">アカウント削除ポータル</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">「%1$s」をマスターロッカーに保存しました</string>
+    <string name="status_added_to_trip">「%1$s」を %2$s に追加しました</string>
+    <string name="status_airline_bound">航空会社チェッカーを %1$s (%2$s) に設定しました</string>
+    <string name="status_added_swap">交換ペア「%1$s」を追加しました</string>
+    <string name="status_auto_balanced_group">共同装備を %1$d 人のメンバーに自動配分しました</string>
+    <string name="status_added_hiker">%1$s をグループ配分に追加しました</string>
+    <string name="status_csv_no_rows">CSVに有効な装備データが見つかりませんでした</string>
+    <string name="status_csv_imported">%1$d 件の装備を %2$s にインポートしました</string>
+    <string name="status_signed_out_local_kept">サインアウトしました。ローカルのトリップと装備はこの端末に保持されます。</string>
+    <string name="status_cloud_sync_complete">クラウド同期が完了しました（%1$d 件）。</string>
+    <string name="status_cloud_sync_paused">クラウド同期が一時停止中です — 接続を確認してください。</string>
+    <string name="status_cloud_no_backup">クラウドバックアップがまだありません。「今すぐ同期」をタップしてください。</string>
+    <string name="status_cloud_restore_failed">クラウドバックアップを読み込めませんでした。</string>
+    <string name="status_account_deleted">アカウントとクラウドバックアップを完全に削除しました。</string>
+    <string name="status_account_delete_failed">現在アカウントを削除できません。</string>
+    <string name="status_reauth_failed">本人確認に失敗しました。</string>
+    <string name="status_json_restored">JSONバックアップから %1$d 件を復元しました</string>
+    <string name="status_json_invalid">無効なPackStride JSONバックアップです</string>
+    <string name="status_pro_plan_restored">PackStride Pro プランを復元しました。</string>
+    <string name="status_free_plan_no_sub">有効なPlay定期購入が見つかりません。無料プランが有効です。</string>
+    <string name="status_restore_purchases_failed">現在購入状況を確認できません。</string>
+    <string name="auth_status_welcome">ようこそ、%1$s さん</string>
+    <string name="auth_error_google_signin">Google サインインを完了できませんでした。</string>
+    <string name="auth_error_invalid_email">有効なメールアドレスを入力してください。</string>
+    <string name="auth_error_password_length">パスワードは %1$d 文字以上である必要があります。</string>
+    <string name="auth_error_password_mismatch">パスワードが一致しません。</string>
+    <string name="auth_status_signed_in_as">%1$s としてサインインしました</string>
+    <string name="auth_error_generic">現在認証できません。</string>
+    <string name="auth_status_reset_sent">%1$s のアカウントが存在する場合、リセットリンクを送信しました。</string>
+    <string name="auth_error_reset_failed">パスワードリセットメールを送信できませんでした。</string>
 </resources>
+

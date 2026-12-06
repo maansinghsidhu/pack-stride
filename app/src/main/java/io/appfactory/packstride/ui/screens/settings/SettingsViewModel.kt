@@ -28,6 +28,7 @@ import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.EntitlementSource
 import io.appfactory.packstride.platform.readBoundedUtf8Text
 import io.appfactory.packstride.platform.runCatchingCancellable
+import io.appfactory.packstride.ui.common.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,7 +71,7 @@ data class SettingsUiState(
     val isAccountBusy: Boolean = false,
     val reauthPrompt: ReauthPromptState? = null,
     val restoreJsonDraft: String = "",
-    val statusMessage: String? = null,
+    val statusMessage: UiText? = null,
 )
 
 sealed interface SettingsAction {
@@ -108,7 +109,7 @@ sealed interface SettingsAction {
 
     data class RestoreBackup(val jsonText: String) : SettingsAction
 
-    data class ShowStatus(val message: String) : SettingsAction
+    data class ShowStatus(val message: UiText) : SettingsAction
 
     data object ClearStatus : SettingsAction
 }
@@ -121,7 +122,7 @@ class SettingsViewModel(
     private val widgetRefreshTrigger: WidgetRefreshTrigger,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val statusMessage = MutableStateFlow<UiText?>(null)
     private val isAccountBusy = MutableStateFlow(false)
     private val restoreJsonDraft = MutableStateFlow("")
     private val reauthPrompt = MutableStateFlow(restoreReauthPrompt(savedStateHandle))
@@ -223,7 +224,7 @@ class SettingsViewModel(
                     statusMessage.value = it
                 }
             } else {
-                statusMessage.value = appContext.getString(R.string.error_read_backup_file)
+                statusMessage.value = UiText.Resource(R.string.error_read_backup_file)
             }
         }
     }
@@ -232,7 +233,7 @@ class SettingsViewModel(
         val appContext = context.applicationContext
         viewModelScope.launch {
             val removed = withContext(Dispatchers.IO) { deleteExportDirs(appContext) }
-            statusMessage.value = appContext.getString(R.string.status_cleared_export_cache, removed)
+            statusMessage.value = UiText.Resource(R.string.status_cleared_export_cache, removed)
         }
     }
 
@@ -245,7 +246,7 @@ class SettingsViewModel(
             is SettingsAction.SignOut -> viewModelScope.launch {
                 accountAuthRepository.signOut()
                 setReauthPrompt(null)
-                statusMessage.value = "Signed out. Local trips and gear remain saved on this device."
+                statusMessage.value = UiText.Resource(R.string.status_signed_out_local_kept)
             }
             is SettingsAction.ConfirmDeleteAccount -> deleteAccount()
             is SettingsAction.ReauthenticateGoogle -> reauthAndDelete {
@@ -284,8 +285,11 @@ class SettingsViewModel(
                     )
                 statusMessage.value =
                     result.fold(
-                        onSuccess = { "Cloud sync complete (${snapshot.itemCount} records)." },
-                        onFailure = { it.message ?: "Cloud sync paused — check your connection." },
+                        onSuccess = { UiText.Resource(R.string.status_cloud_sync_complete, snapshot.itemCount) },
+                        onFailure = { err ->
+                            err.message?.let { UiText.Plain(it) }
+                                ?: UiText.Resource(R.string.status_cloud_sync_paused)
+                        },
                     )
             } finally {
                 isAccountBusy.value = false
@@ -300,7 +304,7 @@ class SettingsViewModel(
                 accountAuthRepository.fetchLatestCloudBackup().fold(
                     onSuccess = { json ->
                         if (json.isNullOrBlank()) {
-                            statusMessage.value = "No cloud backup snapshot found yet. Tap Sync Now to upload."
+                            statusMessage.value = UiText.Resource(R.string.status_cloud_no_backup)
                         } else {
                             restoreBackupSnapshot(viewModelScope, backupService, widgetRefreshTrigger, json) {
                                 statusMessage.value = it
@@ -308,7 +312,9 @@ class SettingsViewModel(
                         }
                     },
                     onFailure = { err ->
-                        statusMessage.value = err.message ?: "Could not load cloud backup."
+                        statusMessage.value =
+                            err.message?.let { UiText.Plain(it) }
+                                ?: UiText.Resource(R.string.status_cloud_restore_failed)
                     },
                 )
             } finally {
@@ -326,7 +332,7 @@ class SettingsViewModel(
                         when (outcome) {
                             is DeleteAccountResult.Deleted -> {
                                 setReauthPrompt(null)
-                                statusMessage.value = "Account and cloud backups permanently deleted."
+                                statusMessage.value = UiText.Resource(R.string.status_account_deleted)
                             }
                             is DeleteAccountResult.RequiresRecentLogin -> {
                                 setReauthPrompt(ReauthPromptState(outcome.providerType, outcome.email))
@@ -334,7 +340,9 @@ class SettingsViewModel(
                         }
                     },
                     onFailure = { err ->
-                        statusMessage.value = err.message ?: "Unable to delete account right now."
+                        statusMessage.value =
+                            err.message?.let { UiText.Plain(it) }
+                                ?: UiText.Resource(R.string.status_account_delete_failed)
                     },
                 )
             } finally {
@@ -353,7 +361,9 @@ class SettingsViewModel(
                     isAccountBusy.value = false
                 }
             if (reauth.isFailure) {
-                statusMessage.value = reauth.exceptionOrNull()?.message ?: "Identity verification failed."
+                statusMessage.value =
+                    reauth.exceptionOrNull()?.message?.let { UiText.Plain(it) }
+                        ?: UiText.Resource(R.string.status_reauth_failed)
                 return@launch
             }
             setReauthPrompt(null)
@@ -406,7 +416,7 @@ private data class PreferenceDispatchContext(
     val preferencesRepository: UserPreferencesRepository,
     val entitlementRepository: EntitlementRepository,
     val widgetRefreshTrigger: WidgetRefreshTrigger,
-    val onStatus: (String) -> Unit,
+    val onStatus: (UiText) -> Unit,
 )
 
 private fun restoreBackupSnapshot(
@@ -414,15 +424,15 @@ private fun restoreBackupSnapshot(
     backupService: PackStrideBackupService,
     widgetRefreshTrigger: WidgetRefreshTrigger,
     jsonText: String,
-    onStatus: (String) -> Unit,
+    onStatus: (UiText) -> Unit,
 ) {
     scope.launch {
         val res = backupService.restoreBackupJson(jsonText)
         widgetRefreshTrigger.refresh()
         onStatus(
             res.fold(
-                onSuccess = { count -> "Restored $count records from JSON backup" },
-                onFailure = { "Invalid PackStride JSON backup" },
+                onSuccess = { count -> UiText.Resource(R.string.status_json_restored, count) },
+                onFailure = { UiText.Resource(R.string.status_json_invalid) },
             ),
         )
     }
@@ -439,12 +449,12 @@ private fun dispatchPreferenceAction(action: SettingsAction, ctx: PreferenceDisp
                     res.fold(
                         onSuccess = { tier ->
                             if (tier == AppTier.PRO) {
-                                "PackStride Pro plan restored."
+                                UiText.Resource(R.string.status_pro_plan_restored)
                             } else {
-                                "No active Play subscription found. You are on the Free plan."
+                                UiText.Resource(R.string.status_free_plan_no_sub)
                             }
                         },
-                        onFailure = { "Unable to check purchases right now." },
+                        onFailure = { UiText.Resource(R.string.status_restore_purchases_failed) },
                     ),
                 )
             }

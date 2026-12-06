@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">Sıfırlama Bağlantısı Gönder</string>
     <string name="legal_btn_privacy_web">Tam Gizlilik Politikasını Aç</string>
     <string name="legal_btn_delete_portal">Hesap Silme Portalı</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">\"%1$s\" Ana Dolaba kaydedildi</string>
+    <string name="status_added_to_trip">\"%1$s\" %2$s gezisine eklendi</string>
+    <string name="status_airline_bound">Doğrulayıcı %1$s (%2$s) olarak ayarlandı</string>
+    <string name="status_added_swap">\"%1$s\" değişimi eklendi</string>
+    <string name="status_auto_balanced_group">Paylaşılan ekipman %1$d yürüyüşçü arasında dengelendi</string>
+    <string name="status_added_hiker">%1$s grup paylaşımına eklendi</string>
+    <string name="status_csv_no_rows">CSV dosyasında geçerli ekipman satırı bulunamadı</string>
+    <string name="status_csv_imported">%2$s gezisine %1$d öğe aktarıldı</string>
+    <string name="status_signed_out_local_kept">Çıkış yapıldı. Yerel geziler ve ekipman bu cihazda kayıtlı kalır.</string>
+    <string name="status_cloud_sync_complete">Bulut eşitlemesi tamamlandı (%1$d kayıt).</string>
+    <string name="status_cloud_sync_paused">Bulut eşitlemesi duraklatıldı — bağlantınızı kontrol edin.</string>
+    <string name="status_cloud_no_backup">Henüz bulut yedeği bulunamadı. Yüklemek için Şimdi Eşitle\'ye dokunun.</string>
+    <string name="status_cloud_restore_failed">Bulut yedeği yüklenemedi.</string>
+    <string name="status_account_deleted">Hesap ve bulut yedekleri kalıcı olarak silindi.</string>
+    <string name="status_account_delete_failed">Hesap şu anda silinemiyor.</string>
+    <string name="status_reauth_failed">Kimlik doğrulaması başarısız oldu.</string>
+    <string name="status_json_restored">JSON yedeğinden %1$d kayıt geri yüklendi</string>
+    <string name="status_json_invalid">Geçersiz PackStride JSON yedeği</string>
+    <string name="status_pro_plan_restored">PackStride Pro planı geri yüklendi.</string>
+    <string name="status_free_plan_no_sub">Etkin Play aboneliği bulunamadı. Ücretsiz plandasınız.</string>
+    <string name="status_restore_purchases_failed">Satın alımlar şu anda kontrol edilemiyor.</string>
+    <string name="auth_status_welcome">Hoş geldiniz, %1$s</string>
+    <string name="auth_error_google_signin">Google ile oturum açılamadı.</string>
+    <string name="auth_error_invalid_email">Geçerli bir e-posta adresi girin.</string>
+    <string name="auth_error_password_length">Şifre en az %1$d karakter olmalıdır.</string>
+    <string name="auth_error_password_mismatch">Şifreler eşleşmiyor.</string>
+    <string name="auth_status_signed_in_as">%1$s olarak oturum açıldı</string>
+    <string name="auth_error_generic">Şu anda kimlik doğrulaması yapılamıyor.</string>
+    <string name="auth_status_reset_sent">%1$s için bir hesap varsa sıfırlama bağlantısı gönderildi.</string>
+    <string name="auth_error_reset_failed">Şifre sıfırlama e-postası gönderilemedi.</string>
 </resources>
+

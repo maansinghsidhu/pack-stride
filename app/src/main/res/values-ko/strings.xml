@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">재설정 링크 보내기</string>
     <string name="legal_btn_privacy_web">전체 개인정보 처리방침 열기</string>
     <string name="legal_btn_delete_portal">계정 삭제 포털</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">\"%1$s\" 항목을 마스터 보관함에 저장했습니다</string>
+    <string name="status_added_to_trip">\"%1$s\" 항목을 %2$s에 추가했습니다</string>
+    <string name="status_airline_bound">항공사 검증기를 %1$s (%2$s)(으)로 설정했습니다</string>
+    <string name="status_added_swap">교체 조합 \"%1$s\" 추가됨</string>
+    <string name="status_auto_balanced_group">공용 장비를 %1$d명의 하이커에게 자동 균형 배분했습니다</string>
+    <string name="status_added_hiker">%1$s님을 그룹 분배에 추가했습니다</string>
+    <string name="status_csv_no_rows">CSV에서 유효한 장비 행을 찾을 수 없습니다</string>
+    <string name="status_csv_imported">%1$d개 항목을 %2$s로 가져왔습니다</string>
+    <string name="status_signed_out_local_kept">로그아웃되었습니다. 로컬 여행 및 장비는 이 기기에 안전하게 보관됩니다.</string>
+    <string name="status_cloud_sync_complete">클라우드 동기화 완료 (%1$d개 기록).</string>
+    <string name="status_cloud_sync_paused">클라우드 동기화가 일시 중지되었습니다 — 연결을 확인하세요.</string>
+    <string name="status_cloud_no_backup">아직 클라우드 백업이 없습니다. 지금 동기화를 눌러 업로드하세요.</string>
+    <string name="status_cloud_restore_failed">클라우드 백업을 불러올 수 없습니다.</string>
+    <string name="status_account_deleted">계정과 클라우드 백업이 영구 삭제되었습니다.</string>
+    <string name="status_account_delete_failed">지금은 계정을 삭제할 수 없습니다.</string>
+    <string name="status_reauth_failed">본인 인증에 실패했습니다.</string>
+    <string name="status_json_restored">JSON 백업에서 %1$d개 기록을 복원했습니다</string>
+    <string name="status_json_invalid">잘못된 PackStride JSON 백업입니다</string>
+    <string name="status_pro_plan_restored">PackStride Pro 플랜이 복원되었습니다.</string>
+    <string name="status_free_plan_no_sub">활성화된 Play 구독을 찾을 수 없습니다. 무료 플랜을 사용 중입니다.</string>
+    <string name="status_restore_purchases_failed">지금은 구매 내역을 확인할 수 없습니다.</string>
+    <string name="auth_status_welcome">환영합니다, %1$s님</string>
+    <string name="auth_error_google_signin">Google 로그인을 완료할 수 없습니다.</string>
+    <string name="auth_error_invalid_email">유효한 이메일 주소를 입력하세요.</string>
+    <string name="auth_error_password_length">비밀번호는 %1$d자 이상이어야 합니다.</string>
+    <string name="auth_error_password_mismatch">비밀번호가 일치하지 않습니다.</string>
+    <string name="auth_status_signed_in_as">%1$s(으)로 로그인됨</string>
+    <string name="auth_error_generic">지금은 인증할 수 없습니다.</string>
+    <string name="auth_status_reset_sent">%1$s 계정이 존재하면 재설정 링크를 전송했습니다.</string>
+    <string name="auth_error_reset_failed">비밀번호 재설정 이메일을 보낼 수 없습니다.</string>
 </resources>
+

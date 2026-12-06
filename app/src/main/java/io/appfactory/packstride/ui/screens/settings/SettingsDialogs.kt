@@ -28,11 +28,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.R
@@ -104,6 +107,7 @@ fun SettingsDialogsHost(
     legalDoc?.let { LegalDocumentDialog(docType = it, onDismiss = onDismissLegal) }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -114,16 +118,19 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.settings_language_dialog_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 for ((tag, label) in options) {
                     val selected = currentTag.equals(tag, ignoreCase = true)
+                    val tagSuffix = tag.ifEmpty { "system" }
                     Row(
                         modifier =
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
+                            .testTag("lang_option_$tagSuffix")
                             .selectable(
                                 selected = selected,
                                 role = Role.RadioButton,
@@ -144,7 +151,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_cancel_language"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -211,10 +221,12 @@ private fun DeleteAccountWarningDialog(onDismiss: () -> Unit, onContinue: () -> 
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ClearCacheConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_clear_cache_title)) },
         text = {
             Text(
@@ -227,7 +239,11 @@ private fun ClearCacheConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                 Text(stringResource(R.string.action_clear_cache))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_clear_cache")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }
 
@@ -310,6 +326,7 @@ private fun ReauthenticateBeforeDeleteDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun RestoreBackupDialog(
     jsonInput: String,
@@ -320,10 +337,14 @@ private fun RestoreBackupDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_restore_json_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPickFile, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = onPickFile,
+                    modifier = Modifier.fillMaxWidth().testTag("btn_pick_json_file"),
+                ) {
                     Text(stringResource(R.string.btn_pick_json_file))
                 }
                 OutlinedTextField(
@@ -332,15 +353,23 @@ private fun RestoreBackupDialog(
                     label = { Text(stringResource(R.string.label_paste_json)) },
                     minLines = 3,
                     maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("input_restore_json"),
                 )
             }
         },
         confirmButton = {
-            Button(onClick = { onRestoreText(jsonInput) }, enabled = jsonInput.isNotBlank()) {
+            Button(
+                onClick = { onRestoreText(jsonInput) },
+                enabled = jsonInput.isNotBlank(),
+                modifier = Modifier.testTag("btn_confirm_restore_json"),
+            ) {
                 Text(stringResource(R.string.action_restore))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_restore_json")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }

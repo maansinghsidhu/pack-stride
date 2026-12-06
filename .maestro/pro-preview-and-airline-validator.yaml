@@ -5,19 +5,25 @@ appId: io.appfactory.packstride
 - extendedWaitUntil:
     visible: "3-Season Overnight Hike"
     timeout: 10000
+
+# Toolbox Pro Gate in Free tier
 - tapOn:
     id: "nav_toolbox"
 - extendedWaitUntil:
     visible:
       id: "btn_unlock_pro_preview"
     timeout: 5000
-- takeScreenshot: "04-pro-gate-free"
+- takeScreenshot: "maestro-artifacts/buttons/20_toolbox_pro_gate_free"
+
+# Open Subscription Screen, select Lifetime, activate Pro
 - tapOn:
     id: "btn_unlock_pro_preview"
 - extendedWaitUntil:
     visible: "Subscription & Plan"
     timeout: 5000
-- assertVisible: "Subscription & Plan"
+- tapOn:
+    id: "plan_card_LIFETIME"
+- takeScreenshot: "maestro-artifacts/buttons/21_subscription_lifetime_selected"
 - scrollUntilVisible:
     element:
       id: "btn_activate_pro_plan"
@@ -27,56 +33,127 @@ appId: io.appfactory.packstride
 - extendedWaitUntil:
     visible: "ACTIVE"
     timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/22_subscription_pro_active"
+- scrollUntilVisible:
+    element:
+      id: "btn_restore_purchases"
+    direction: DOWN
+- tapOn:
+    id: "btn_restore_purchases"
 - tapOn:
     id: "btn_subscription_back"
+
+# Airline Validator unlocked
 - extendedWaitUntil:
     visible: "Lufthansa (LH)"
     timeout: 5000
 - assertVisible: "PRO"
-- assertVisible: "Lufthansa (LH)"
+- tapOn:
+    id: "bag_mode_CHECKED"
+- extendedWaitUntil:
+    visible: "23000 g"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/23_toolbox_airline_checked"
+- tapOn:
+    id: "bag_mode_CARRY_ON"
 - tapOn:
     id: "input_airline_search"
 - inputText: "Singapore"
 - hideKeyboard
 - extendedWaitUntil:
-    visible: "SQ · Singapore Airlines"
+    visible:
+      id: "airline_card_SQ"
     timeout: 5000
-- takeScreenshot: "06-airline-validator-pro"
+- tapOn:
+    id: "airline_card_SQ"
+- extendedWaitUntil:
+    visible: "Singapore Airlines (SQ)"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/24_toolbox_airline_sq"
+
+# Shave Grams Kit Swap Simulator
 - tapOn:
     id: "tool_tab_swaps"
 - extendedWaitUntil:
     visible: "Kit A vs. Kit B Shave Simulator"
     timeout: 5000
-- takeScreenshot: "07-kit-swap-simulator"
+- takeScreenshot: "maestro-artifacts/buttons/25_toolbox_kit_swaps"
+- tapOn:
+    id: "swap_toggle_1"
+- takeScreenshot: "maestro-artifacts/buttons/26_toolbox_swap_toggled"
+- tapOn:
+    id: "btn_add_swap"
+- extendedWaitUntil:
+    visible:
+      id: "input_swap_title"
+    timeout: 5000
+- tapOn:
+    id: "input_swap_title"
+- inputText: "Pad Swap"
+- tapOn:
+    id: "input_swap_item_a"
+- inputText: "Heavy Pad"
+- tapOn:
+    id: "input_swap_weight_a"
+- inputText: "500"
+- tapOn:
+    id: "input_swap_item_b"
+- inputText: "UL Pad"
+- tapOn:
+    id: "input_swap_weight_b"
+- inputText: "250"
+- hideKeyboard
+- tapOn:
+    id: "btn_confirm_add_swap"
+- scrollUntilVisible:
+    element: "Pad Swap"
+    direction: DOWN
+- assertVisible: "Pad Swap"
+- takeScreenshot: "maestro-artifacts/buttons/27_toolbox_custom_swap_added"
+
+# Group Gear Split
 - tapOn:
     id: "tool_tab_group"
 - extendedWaitUntil:
     visible: "Group Load Balance"
     timeout: 5000
-- takeScreenshot: "08-group-split"
 - tapOn:
-    id: "nav_settings"
+    id: "input_hiker_name"
+- inputText: "Alex"
+- hideKeyboard
+- tapOn:
+    id: "btn_add_hiker"
 - extendedWaitUntil:
-    visible: "App Preferences"
+    visible: "Alex"
     timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/28_toolbox_hiker_added"
+- tapOn:
+    id: "btn_auto_balance"
+- extendedWaitUntil:
+    visible: "Auto-balanced"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/29_toolbox_group_balanced"
+
+# CSV Import & Printable Manifests
+- tapOn:
+    id: "tool_tab_csv"
+- extendedWaitUntil:
+    visible:
+      id: "btn_load_sample_csv"
+    timeout: 5000
+- tapOn:
+    id: "btn_load_sample_csv"
+- extendedWaitUntil:
+    visible: "Carbon Trekking Poles"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/30_toolbox_csv_sample_loaded"
 - scrollUntilVisible:
     element:
-      id: "section_developer_preview"
+      id: "btn_import_csv"
     direction: DOWN
 - tapOn:
-    id: "section_developer_preview"
+    id: "btn_import_csv"
 - extendedWaitUntil:
-    visible: "Pro Preview Active"
+    visible: "Imported 2 items"
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      id: "switch_pro_preview"
-    direction: DOWN
-- assertVisible: "Pro Preview Active"
-- takeScreenshot: "05-settings-pro-preview"
-- tapOn:
-    id: "switch_pro_preview"
-- extendedWaitUntil:
-    visible: "Free Tier Active"
-    timeout: 5000
-- assertVisible: "Free Tier Active"
+- takeScreenshot: "maestro-artifacts/buttons/31_toolbox_csv_imported"

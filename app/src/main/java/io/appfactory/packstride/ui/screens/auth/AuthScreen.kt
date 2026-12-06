@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.packstride.R
+import io.appfactory.packstride.ui.common.UiText
 
 @Composable
 fun AuthScreen(
@@ -85,6 +86,7 @@ fun AuthScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var showForgotDialog by rememberSaveable { mutableStateOf(false) }
     var resetPrefillEmail by rememberSaveable { mutableStateOf("") }
@@ -99,7 +101,7 @@ fun AuthScreen(
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
         viewModel.clearMessages()
-        snackbarHostState.showSnackbar(msg)
+        snackbarHostState.showSnackbar(msg.asString(context))
     }
 
     Scaffold(
@@ -462,7 +464,7 @@ private fun AuthEmailForm(
     confirmPassword: String,
     passwordVisible: Boolean,
     isLoading: Boolean,
-    errorMessage: String?,
+    errorMessage: UiText?,
     onDisplayNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -596,15 +598,16 @@ private fun AuthSecondaryFields(
 }
 
 @Composable
-private fun AuthErrorBanner(errorMessage: String?) {
-    if (errorMessage.isNullOrBlank()) return
+private fun AuthErrorBanner(errorMessage: UiText?) {
+    val text = errorMessage?.asString()
+    if (text.isNullOrBlank()) return
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = errorMessage,
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.padding(10.dp),

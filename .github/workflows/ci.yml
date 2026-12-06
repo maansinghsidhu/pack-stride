@@ -32,8 +32,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin compilePlayDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+      - name: Fast-fail static analysis, lint, compile & unit tests
+        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin compilePlayDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E
@@ -61,6 +61,35 @@ jobs:
 
       - name: Build Dual-Flavor Release APKs (R8 Check) & FossDebug APK
         run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: FOSS Binary Purity Check
+        run: |
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Checking FOSS APK purity: $FOSS_APK"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          if "$AAPT2" dump permissions "$FOSS_APK" | grep -q "android.permission.INTERNET"; then
+            echo "ERROR: FOSS APK declares INTERNET permission!"
+            exit 1
+          fi
+          python3 - "$FOSS_APK" <<'PY'
+          import sys, zipfile
+          apk_path = sys.argv[1]
+          forbidden = [
+              b"com/google/firebase/",
+              b"com/google/android/gms/",
+              b"com/google/android/play/",
+              b"com/android/billingclient/",
+              b"androidx/credentials/",
+          ]
+          with zipfile.ZipFile(apk_path, "r") as zf:
+              for name in zf.namelist():
+                  if name.endswith(".dex"):
+                      data = zf.read(name)
+                      for pat in forbidden:
+                          if pat in data:
+                              raise SystemExit(f"FOSS purity violation: found {pat!r} in {name}")
+          print("FOSS APK purity verified: zero proprietary SDKs and zero INTERNET permission.")
+          PY
 
       - name: Enable KVM hardware acceleration
         run: |
@@ -111,10 +140,10 @@ jobs:
 
           gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
           ### ${STATUS_EMOJI} 2-Stage KVM + Maestro CI Summary
-          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `compileFossDebugKotlin`, `testFossDebugUnitTest`)
+          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `lintFossDebug`, `compileFossDebugKotlin`, `compilePlayDebugKotlin`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`)
           - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
           - **Stage 2 (`Maestro E2E` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
-          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, 13-language screenshots, contact sheets, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
           EOF
           )"
 

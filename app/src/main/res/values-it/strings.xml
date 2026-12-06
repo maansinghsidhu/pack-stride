@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">Invia link</string>
     <string name="legal_btn_privacy_web">Apri informativa sulla privacy completa</string>
     <string name="legal_btn_delete_portal">Portale eliminazione account</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">\"%1$s\" salvato nel deposito principale</string>
+    <string name="status_added_to_trip">\"%1$s\" aggiunto a %2$s</string>
+    <string name="status_airline_bound">Validatore impostato su %1$s (%2$s)</string>
+    <string name="status_added_swap">Cambio \"%1$s\" aggiunto</string>
+    <string name="status_auto_balanced_group">Attrezzatura condivisa bilanciata tra %1$d escursionisti</string>
+    <string name="status_added_hiker">%1$s aggiunto alla divisione del gruppo</string>
+    <string name="status_csv_no_rows">Nessuna riga valida trovata nel file CSV</string>
+    <string name="status_csv_imported">%1$d articoli importati in %2$s</string>
+    <string name="status_signed_out_local_kept">Disconnesso. Viaggi e attrezzatura locali restano salvati su questo dispositivo.</string>
+    <string name="status_cloud_sync_complete">Sincronizzazione cloud completata (%1$d elementi).</string>
+    <string name="status_cloud_sync_paused">Sincronizzazione in pausa — controlla la connessione.</string>
+    <string name="status_cloud_no_backup">Nessun backup cloud trovato. Tocca Sincronizza ora per caricare.</string>
+    <string name="status_cloud_restore_failed">Impossibile caricare il backup cloud.</string>
+    <string name="status_account_deleted">Account e backup cloud eliminati definitivamente.</string>
+    <string name="status_account_delete_failed">Impossibile eliminare l\'account al momento.</string>
+    <string name="status_reauth_failed">Verifica dell\'identità non riuscita.</string>
+    <string name="status_json_restored">Ripristinati %1$d elementi dal backup JSON</string>
+    <string name="status_json_invalid">Backup JSON PackStride non valido</string>
+    <string name="status_pro_plan_restored">Piano PackStride Pro ripristinato.</string>
+    <string name="status_free_plan_no_sub">Nessun abbonamento Play attivo trovato. Sei sul piano Gratuito.</string>
+    <string name="status_restore_purchases_failed">Impossibile verificare gli acquisti al momento.</string>
+    <string name="auth_status_welcome">Benvenuto, %1$s</string>
+    <string name="auth_error_google_signin">Impossibile completare l\'accesso con Google.</string>
+    <string name="auth_error_invalid_email">Inserisci un indirizzo e-mail valido.</string>
+    <string name="auth_error_password_length">La password deve contenere almeno %1$d caratteri.</string>
+    <string name="auth_error_password_mismatch">Le password non coincidono.</string>
+    <string name="auth_status_signed_in_as">Accesso effettuato come %1$s</string>
+    <string name="auth_error_generic">Impossibile eseguire l\'autenticazione al momento.</string>
+    <string name="auth_status_reset_sent">Link di reimpostazione inviato se esiste un account per %1$s.</string>
+    <string name="auth_error_reset_failed">Impossibile inviare l\'e-mail di reimpostazione.</string>
 </resources>
+

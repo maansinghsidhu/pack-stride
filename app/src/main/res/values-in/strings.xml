@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">Kirim Tautan Reset</string>
     <string name="legal_btn_privacy_web">Buka Kebijakan Privasi Lengkap</string>
     <string name="legal_btn_delete_portal">Portal Penghapusan Akun</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">\"%1$s\" disimpan ke Loker Utama</string>
+    <string name="status_added_to_trip">\"%1$s\" ditambahkan ke %2$s</string>
+    <string name="status_airline_bound">Validator diatur ke %1$s (%2$s)</string>
+    <string name="status_added_swap">Tukar gear \"%1$s\" ditambahkan</string>
+    <string name="status_auto_balanced_group">Perlengkapan bersama diseimbangkan untuk %1$d pendaki</string>
+    <string name="status_added_hiker">%1$s ditambahkan ke pembagian grup</string>
+    <string name="status_csv_no_rows">Tidak ada baris perlengkapan yang valid di CSV</string>
+    <string name="status_csv_imported">%1$d item diimpor ke %2$s</string>
+    <string name="status_signed_out_local_kept">Keluar. Perjalanan dan perlengkapan lokal tetap tersimpan di perangkat ini.</string>
+    <string name="status_cloud_sync_complete">Sinkronisasi cloud selesai (%1$d data).</string>
+    <string name="status_cloud_sync_paused">Sinkronisasi cloud dijeda — periksa koneksi Anda.</string>
+    <string name="status_cloud_no_backup">Belum ada cadangan cloud. Ketuk Sinkronkan Sekarang untuk mengunggah.</string>
+    <string name="status_cloud_restore_failed">Tidak dapat memuat cadangan cloud.</string>
+    <string name="status_account_deleted">Akun dan cadangan cloud dihapus permanen.</string>
+    <string name="status_account_delete_failed">Tidak dapat menghapus akun saat ini.</string>
+    <string name="status_reauth_failed">Verifikasi identitas gagal.</string>
+    <string name="status_json_restored">Memulihkan %1$d data dari cadangan JSON</string>
+    <string name="status_json_invalid">Cadangan JSON PackStride tidak valid</string>
+    <string name="status_pro_plan_restored">Paket PackStride Pro dipulihkan.</string>
+    <string name="status_free_plan_no_sub">Tidak ada langganan Play aktif. Anda menggunakan paket Gratis.</string>
+    <string name="status_restore_purchases_failed">Tidak dapat memeriksa pembelian saat ini.</string>
+    <string name="auth_status_welcome">Selamat datang, %1$s</string>
+    <string name="auth_error_google_signin">Tidak dapat menyelesaikan login Google.</string>
+    <string name="auth_error_invalid_email">Masukkan alamat email yang valid.</string>
+    <string name="auth_error_password_length">Kata sandi minimal harus %1$d karakter.</string>
+    <string name="auth_error_password_mismatch">Kata sandi tidak cocok.</string>
+    <string name="auth_status_signed_in_as">Masuk sebagai %1$s</string>
+    <string name="auth_error_generic">Tidak dapat melakukan autentikasi saat ini.</string>
+    <string name="auth_status_reset_sent">Tautan reset dikirim jika akun untuk %1$s terdaftar.</string>
+    <string name="auth_error_reset_failed">Tidak dapat mengirim email reset kata sandi.</string>
 </resources>
+

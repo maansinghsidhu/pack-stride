@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">रीसेट लिंक भेजें</string>
     <string name="legal_btn_privacy_web">पूर्ण गोपनीयता नीति खोलें</string>
     <string name="legal_btn_delete_portal">खाता हटाने का पोर्टल</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">\"%1$s\" को मास्टर लॉकर में सहेजा गया</string>
+    <string name="status_added_to_trip">\"%1$s\" को %2$s में जोड़ा गया</string>
+    <string name="status_airline_bound">एयरलाइन जांच %1$s (%2$s) पर सेट की गई</string>
+    <string name="status_added_swap">स्वैप \"%1$s\" जोड़ा गया</string>
+    <string name="status_auto_balanced_group">%1$d यात्रियों के बीच साझा गियर संतुलित किया गया</string>
+    <string name="status_added_hiker">%1$s को समूह विभाजन में जोड़ा गया</string>
+    <string name="status_csv_no_rows">CSV में कोई मान्य गियर पंक्ति नहीं मिली</string>
+    <string name="status_csv_imported">%2$s में %1$d आइटम आयात किए गए</string>
+    <string name="status_signed_out_local_kept">साइन आउट हो गए। आपकी स्थानीय यात्राएं और गियर इस डिवाइस पर सुरक्षित हैं।</string>
+    <string name="status_cloud_sync_complete">क्लाउड सिंक पूर्ण (%1$d रिकॉर्ड)।</string>
+    <string name="status_cloud_sync_paused">क्लाउड सिंक रुका हुआ है — अपना कनेक्शन जांचें।</string>
+    <string name="status_cloud_no_backup">अभी कोई क्लाउड बैकअप नहीं मिला। अपलोड करने के लिए अभी सिंक करें पर टैप करें।</string>
+    <string name="status_cloud_restore_failed">क्लाउड बैकअप लोड नहीं हो सका।</string>
+    <string name="status_account_deleted">खाता और क्लाउड बैकअप स्थायी रूप से हटा दिए गए।</string>
+    <string name="status_account_delete_failed">अभी खाता हटाया नहीं जा सकता।</string>
+    <string name="status_reauth_failed">पहचान सत्यापन विफल रहा।</string>
+    <string name="status_json_restored">JSON बैकअप से %1$d रिकॉर्ड पुनर्स्थापित किए गए</string>
+    <string name="status_json_invalid">अमान्य PackStride JSON बैकअप</string>
+    <string name="status_pro_plan_restored">PackStride Pro प्लान पुनर्स्थापित हो गया।</string>
+    <string name="status_free_plan_no_sub">कोई सक्रिय Play सदस्यता नहीं मिली। आप मुफ़्त प्लान पर हैं।</string>
+    <string name="status_restore_purchases_failed">अभी खरीदारी की जांच नहीं हो सकी।</string>
+    <string name="auth_status_welcome">स्वागत है, %1$s</string>
+    <string name="auth_error_google_signin">Google साइन-इन पूरा नहीं हो सका।</string>
+    <string name="auth_error_invalid_email">कृपया मान्य ईमेल पता दर्ज करें।</string>
+    <string name="auth_error_password_length">पासवर्ड कम से कम %1$d अक्षरों का होना चाहिए।</string>
+    <string name="auth_error_password_mismatch">पासवर्ड मेल नहीं खाते।</string>
+    <string name="auth_status_signed_in_as">%1$s के रूप में साइन इन किया गया</string>
+    <string name="auth_error_generic">अभी प्रमाणित नहीं किया जा सका।</string>
+    <string name="auth_status_reset_sent">यदि %1$s के लिए खाता मौजूद है, तो रीसेट लिंक भेज दिया गया है।</string>
+    <string name="auth_error_reset_failed">पासवर्ड रीसेट ईमेल नहीं भेजा जा सका।</string>
 </resources>
+

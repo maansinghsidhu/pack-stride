@@ -6,15 +6,135 @@ appId: io.appfactory.packstride
     visible: "3-Season Overnight Hike"
     timeout: 10000
 - assertVisible: "PackStride"
-- takeScreenshot: "01-trips-home"
+- assertVisible: "FREE"
+- takeScreenshot: "maestro-artifacts/buttons/01_trips_home"
+
+# Switch between seeded trips
+- tapOn:
+    id: "trip_chip_2"
+- extendedWaitUntil:
+    visible: "35L Carry-On Pack"
+    timeout: 5000
+- assertVisible: "Weekend Carry-On"
+- takeScreenshot: "maestro-artifacts/buttons/02_trips_switch_trip"
+
+- tapOn:
+    id: "trip_chip_1"
+- extendedWaitUntil:
+    visible: "X-Mid 1 Ultralight Shelter"
+    timeout: 5000
+
+# Category Weight Matrix slice filter & clear
+- tapOn:
+    id: "chart_slice_CLOTHING"
+- extendedWaitUntil:
+    visible:
+      id: "btn_clear_category_slice"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/03_trips_chart_slice"
+- tapOn:
+    id: "btn_clear_category_slice"
+- assertNotVisible:
+    id: "btn_clear_category_slice"
+
+# Checklist filter chips
+- tapOn:
+    id: "filter_chip_UNPACKED"
+- extendedWaitUntil:
+    visible: "Squeeze Water Filter"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/04_trips_filter_unpacked"
+
+# Toggle packed status on item 8 (Squeeze Water Filter)
+- tapOn:
+    id: "check_item_8"
+- tapOn:
+    id: "filter_chip_ALL"
+- scrollUntilVisible:
+    element:
+      id: "qty_plus_8"
+    direction: DOWN
+- takeScreenshot: "maestro-artifacts/buttons/05_trips_toggle_packed"
+
+# Quantity stepper (+ and -)
+- tapOn:
+    id: "qty_plus_8"
+- extendedWaitUntil:
+    visible: "170 g"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/06_trips_qty_plus"
+- tapOn:
+    id: "qty_minus_8"
+- extendedWaitUntil:
+    visible: "85 g"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/07_trips_qty_minus"
+
+# Add item dialog (Quick New Item)
+- tapOn:
+    id: "btn_add_from_locker"
+- extendedWaitUntil:
+    visible:
+      id: "chip_quick_new_item"
+    timeout: 5000
+- tapOn:
+    id: "chip_quick_new_item"
+- tapOn:
+    id: "input_quick_gear_name"
+- inputText: "Ti Spoon"
+- tapOn:
+    id: "input_quick_gear_weight"
+- inputText: "14"
+- hideKeyboard
+- tapOn:
+    id: "btn_confirm_quick_add"
+- scrollUntilVisible:
+    element: "Ti Spoon"
+    direction: DOWN
+- assertVisible: "Ti Spoon"
+- takeScreenshot: "maestro-artifacts/buttons/08_trips_quick_add_item"
+
+# Export Trip Dialog
+- scrollUntilVisible:
+    element:
+      id: "btn_export_trip"
+    direction: UP
+- tapOn:
+    id: "btn_export_trip"
+- extendedWaitUntil:
+    visible:
+      id: "btn_export_markdown"
+    timeout: 5000
+- assertVisible:
+    id: "btn_export_plain"
+- takeScreenshot: "maestro-artifacts/buttons/09_trips_export_dialog"
+- tapOn:
+    id: "btn_export_done"
+
+# Create Trip from Template + Delete Trip confirmation
 - tapOn:
     id: "btn_new_trip"
 - extendedWaitUntil:
-    visible: "Digital Nomad Tech Kit"
+    visible:
+      id: "btn_use_template_digital-nomad-tech"
     timeout: 5000
-- tapOn: "Digital Nomad Tech Kit"
+- tapOn:
+    id: "btn_use_template_digital-nomad-tech"
 - extendedWaitUntil:
     visible: "35L Carry-On Pack"
     timeout: 8000
 - assertVisible: "Digital Nomad Tech Kit"
-- takeScreenshot: "02-new-trip-created"
+- takeScreenshot: "maestro-artifacts/buttons/10_trips_template_created"
+
+- tapOn:
+    id: "btn_delete_trip"
+- extendedWaitUntil:
+    visible:
+      id: "btn_confirm_delete_trip"
+    timeout: 5000
+- tapOn:
+    id: "btn_confirm_delete_trip"
+- extendedWaitUntil:
+    visible: "3-Season Overnight Hike"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/11_trips_trip_deleted"
