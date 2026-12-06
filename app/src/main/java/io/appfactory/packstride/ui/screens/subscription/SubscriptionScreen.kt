@@ -81,14 +81,24 @@ fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifie
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg.asString(context))
-        viewModel.onAction(SettingsAction.ClearStatus)
+        try {
+            snackbarHostState.showSnackbar(msg.asString(context))
+        } finally {
+            viewModel.onAction(SettingsAction.ClearStatus)
+        }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = { SubscriptionTopBar(onBack = onBack) },
+        topBar = {
+            SubscriptionTopBar(
+                onBack = {
+                    viewModel.onAction(SettingsAction.ClearStatus)
+                    onBack()
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         SubscriptionBody(

@@ -100,8 +100,11 @@ fun AuthScreen(
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg.asString(context))
-        viewModel.clearMessages()
+        try {
+            snackbarHostState.showSnackbar(msg.asString(context))
+        } finally {
+            viewModel.clearMessages()
+        }
     }
 
     Scaffold(
