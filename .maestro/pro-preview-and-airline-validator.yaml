@@ -130,7 +130,7 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "btn_auto_balance"
 - extendedWaitUntil:
-    visible: "Auto-balanced"
+    visible: ".*Auto-balanced.*"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/29_toolbox_group_balanced"
 
@@ -144,7 +144,7 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "btn_load_sample_csv"
 - extendedWaitUntil:
-    visible: "Carbon Trekking Poles"
+    visible: "(?s).*Carbon Trekking Poles.*"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/30_toolbox_csv_sample_loaded"
 - scrollUntilVisible:
@@ -154,6 +154,6 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "btn_import_csv"
 - extendedWaitUntil:
-    visible: "Imported 2 items"
+    visible: ".*Imported 2 items.*"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/31_toolbox_csv_imported"

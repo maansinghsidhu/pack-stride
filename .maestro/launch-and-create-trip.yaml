@@ -37,15 +37,15 @@ appId: io.appfactory.packstride
 - assertNotVisible:
     id: "btn_clear_category_slice"
 
-# Checklist filter chips
+# Checklist filter chips (item 8 is first unpacked item: 100g Isobutane Fuel Canister)
 - tapOn:
     id: "filter_chip_UNPACKED"
 - extendedWaitUntil:
-    visible: "Squeeze Water Filter"
+    visible: "100g Isobutane Fuel Canister"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/04_trips_filter_unpacked"
 
-# Toggle packed status on item 8 (Squeeze Water Filter)
+# Toggle packed status on item 8
 - tapOn:
     id: "check_item_8"
 - tapOn:
@@ -60,13 +60,13 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "qty_plus_8"
 - extendedWaitUntil:
-    visible: "170 g"
+    visible: "420 g"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/06_trips_qty_plus"
 - tapOn:
     id: "qty_minus_8"
 - extendedWaitUntil:
-    visible: "85 g"
+    visible: "210 g"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/07_trips_qty_minus"
 

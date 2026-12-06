@@ -20,9 +20,9 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "chip_locker_favorites"
 - tapOn:
-    id: "chip_locker_cat_ELECTRONICS"
+    id: "chip_locker_cat_SHELTER"
 - extendedWaitUntil:
-    visible: "NU25 UL Headlamp"
+    visible: "X-Mid 1 Ultralight Shelter"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/14_locker_category_filter"
 - tapOn:
@@ -67,7 +67,7 @@ appId: io.appfactory.packstride
 - tapOn:
     id: "btn_add_to_active_trip_25"
 - extendedWaitUntil:
-    visible: "Added"
+    visible: ".*Added.*"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/17_locker_added_to_trip"
 

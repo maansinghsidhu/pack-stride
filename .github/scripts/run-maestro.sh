@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_ID="io.appfactory.packstride"
-mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n maestro-artifacts/raw-tests
 
 echo "Installing Maestro CLI..."
 curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -21,11 +21,13 @@ MAESTRO_EXIT=0
 maestro test .maestro/ \
   --format junit \
   --output maestro-artifacts/maestro-report.xml \
-  --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+  --test-output-dir maestro-artifacts/raw-tests || MAESTRO_EXIT=$?
 
-# Collect any screenshots that landed in root or .maestro/
-find . -maxdepth 1 -name "*.png" -exec mv -t maestro-artifacts/buttons/ {} + 2>/dev/null || true
-find .maestro -maxdepth 2 -name "*.png" -exec mv -t maestro-artifacts/buttons/ {} + 2>/dev/null || true
+# Collect all numbered button screenshots wherever Maestro saved them
+find . maestro-artifacts/raw-tests "$HOME/.maestro/tests" \
+  -type f -name "[0-9][0-9]_*.png" \
+  -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+ls -la maestro-artifacts/buttons/ || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -2 screenrecord || true
