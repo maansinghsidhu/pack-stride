@@ -98,8 +98,8 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
     LaunchedEffect(state.statusBanner) {
         val msg = state.statusBanner
         if (msg != null) {
-            viewModel.clearBanner()
             snackbarHostState.showSnackbar(msg.asString(context))
+            viewModel.clearBanner()
         }
     }
 

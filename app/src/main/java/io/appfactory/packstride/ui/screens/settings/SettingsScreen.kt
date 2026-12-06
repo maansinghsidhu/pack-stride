@@ -111,8 +111,8 @@ fun SettingsScreen(
 
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        viewModel.onAction(SettingsAction.ClearStatus)
         snackbarHostState.showSnackbar(msg.asString(context))
+        viewModel.onAction(SettingsAction.ClearStatus)
     }
 
     Scaffold(
