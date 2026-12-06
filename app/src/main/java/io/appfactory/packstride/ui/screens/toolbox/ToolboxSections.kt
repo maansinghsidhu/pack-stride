@@ -37,12 +37,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.R
@@ -269,7 +273,8 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                     Text(
                         stringResource(R.string.swap_kit_a_base),
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         WeightUnitConverter.format(sim.kitABaseWeightGrams, unit),
@@ -282,7 +287,8 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                     Text(
                         stringResource(R.string.swap_kit_b_sim),
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         WeightUnitConverter.format(sim.kitBBaseWeightGrams, unit),
@@ -296,7 +302,8 @@ private fun KitSwapSummaryCard(sim: KitSwapSummary, unit: WeightUnit) {
                     Text(
                         stringResource(R.string.swap_net_shaved),
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         WeightUnitConverter.formatDelta(-sim.netSavingsGrams, unit),
@@ -349,6 +356,7 @@ private fun KitSwapPairCard(delta: KitSwapPairDelta, unit: WeightUnit, onToggle:
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (KitSwapPair) -> Unit) {
     val context = LocalContext.current
@@ -362,6 +370,7 @@ private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (Ki
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_new_swap_title)) },
         text = {
             Column(
@@ -376,26 +385,37 @@ private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (Ki
                     },
                     label = { Text(stringResource(R.string.label_swap_label)) },
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("input_swap_title"),
                 )
-                OutlinedTextField(value = itemA, onValueChange = {
-                    itemA = it
-                }, label = { Text(stringResource(R.string.label_kit_a_item)) }, singleLine = true)
+                OutlinedTextField(
+                    value = itemA,
+                    onValueChange = { itemA = it },
+                    label = { Text(stringResource(R.string.label_kit_a_item)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("input_swap_item_a"),
+                )
                 OutlinedTextField(
                     value = weightA,
                     onValueChange = { weightA = it },
                     label = { Text(stringResource(R.string.label_kit_a_weight, unitShort)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("input_swap_weight_a"),
                 )
-                OutlinedTextField(value = itemB, onValueChange = {
-                    itemB = it
-                }, label = { Text(stringResource(R.string.label_kit_b_item)) }, singleLine = true)
+                OutlinedTextField(
+                    value = itemB,
+                    onValueChange = { itemB = it },
+                    label = { Text(stringResource(R.string.label_kit_b_item)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("input_swap_item_b"),
+                )
                 OutlinedTextField(
                     value = weightB,
                     onValueChange = { weightB = it },
                     label = { Text(stringResource(R.string.label_kit_b_weight, unitShort)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("input_swap_weight_b"),
                 )
                 errorMsg?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -403,14 +423,17 @@ private fun AddKitSwapDialog(unit: WeightUnit, onDismiss: () -> Unit, onAdd: (Ki
             }
         },
         confirmButton = {
-            Button(onClick = {
-                val pair = buildValidatedPair(SwapDraft(title, itemA, weightA, itemB, weightB), unit)
-                if (pair == null) {
-                    errorMsg = context.getString(R.string.error_fill_swap_fields)
-                    return@Button
-                }
-                onAdd(pair)
-            }) { Text(stringResource(R.string.action_add_swap)) }
+            Button(
+                onClick = {
+                    val pair = buildValidatedPair(SwapDraft(title, itemA, weightA, itemB, weightB), unit)
+                    if (pair == null) {
+                        errorMsg = context.getString(R.string.error_fill_swap_fields)
+                        return@Button
+                    }
+                    onAdd(pair)
+                },
+                modifier = Modifier.testTag("btn_confirm_add_swap"),
+            ) { Text(stringResource(R.string.action_add_swap)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
@@ -508,8 +531,13 @@ fun GroupSplitSection(
         }
         Text(stringResource(R.string.group_tap_to_mark), style = MaterialTheme.typography.titleSmall)
         val defaultOwner =
-            state.activeTrip?.groupMembers?.firstOrNull()?.name
-                ?: stringResource(R.string.group_default_me)
+            state.activeTrip?.groupMembers?.firstOrNull()?.let { member ->
+                if (member.id == "self" && member.name == "Me") {
+                    stringResource(R.string.group_default_me)
+                } else {
+                    member.name
+                }
+            } ?: stringResource(R.string.group_default_me)
         val unassignedLabel = stringResource(R.string.group_unassigned)
         state.tripItems.forEach { item ->
             val ownerName =
@@ -571,13 +599,19 @@ private fun HikerLoadCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val displayMemberName =
+                if (load.member.id == "self" && load.member.name == "Me") {
+                    stringResource(R.string.group_default_me)
+                } else {
+                    load.member.name
+                }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = load.member.name,
+                    text = displayMemberName,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -591,7 +625,10 @@ private fun HikerLoadCard(
                         maxLines = 1,
                     )
                     if (canRemove) {
-                        IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                        IconButton(
+                            onClick = onRemove,
+                            modifier = Modifier.size(48.dp).testTag("btn_remove_hiker_${load.member.id}"),
+                        ) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_remove_hiker))
                         }
                     }
@@ -619,7 +656,7 @@ private fun GroupItemAssignRow(item: TripItem, ownerName: String, unit: WeightUn
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle),
+        modifier = Modifier.fillMaxWidth().testTag("group_item_${item.id}").clickable(onClick = onToggle),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -677,9 +714,24 @@ fun CsvAndManifestSection(
                     )
                 },
                 modifier = Modifier.weight(1f).testTag("btn_load_sample_csv"),
-            ) { Text(stringResource(R.string.csv_btn_load_sample), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            OutlinedButton(onClick = onPickCsvFile, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.csv_btn_open_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ) {
+                Text(
+                    stringResource(R.string.csv_btn_load_sample),
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            OutlinedButton(
+                onClick = onPickCsvFile,
+                modifier = Modifier.weight(1f).testTag("btn_open_csv_file"),
+            ) {
+                Text(
+                    stringResource(R.string.csv_btn_open_file),
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         OutlinedTextField(

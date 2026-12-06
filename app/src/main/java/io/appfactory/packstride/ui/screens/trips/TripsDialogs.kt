@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.packstride.R
@@ -52,6 +53,7 @@ import io.appfactory.packstride.domain.model.CarryClassification
 import io.appfactory.packstride.domain.model.GearCategory
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.StarterTemplate
+import io.appfactory.packstride.domain.model.Trip
 import io.appfactory.packstride.domain.model.WeightUnit
 import io.appfactory.packstride.ui.theme.MonoMetrics
 
@@ -132,7 +134,11 @@ fun CreateTripDialog(
                 modifier = Modifier.testTag("btn_confirm_create_trip"),
             ) { Text(stringResource(R.string.action_create_trip)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_create_trip")) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }
 
@@ -209,7 +215,7 @@ private fun CreateTripBody(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_trip_target"),
         )
         validationError?.let {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -291,7 +297,11 @@ fun AddTripItemDialog(
                 ) { Text(stringResource(R.string.action_add_item)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_close_add_item")) {
+                Text(stringResource(R.string.action_close))
+            }
+        },
     )
 }
 
@@ -305,6 +315,7 @@ private fun AddTripItemModeRow(modeQuick: Boolean, onModeChange: (Boolean) -> Un
             selected = !modeQuick,
             onClick = { onModeChange(false) },
             label = { Text(stringResource(R.string.tab_from_locker), maxLines = 1) },
+            modifier = Modifier.testTag("chip_from_locker"),
         )
         FilterChip(
             selected = modeQuick,
@@ -342,7 +353,7 @@ private fun LockerPickerList(
             onValueChange = onSearchChange,
             label = { Text(stringResource(R.string.label_search_master_gear)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_picker_search"),
         )
         val matches = masterGear.filter { search.isBlank() || it.name.contains(search, ignoreCase = true) }
         LazyColumn(
@@ -353,7 +364,7 @@ private fun LockerPickerList(
                 Surface(
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth().clickable { onPick(gear) },
+                    modifier = Modifier.fillMaxWidth().testTag("picker_gear_${gear.id}").clickable { onPick(gear) },
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -485,57 +496,104 @@ fun ExportTripDialog(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_export_title, tripName)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.export_free_offline), style = MaterialTheme.typography.titleSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.export_markdown),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.export_plain_text),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                Text(
-                    stringResource(if (isPro) R.string.export_pro_unlocked else R.string.export_pro_locked),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                OutlinedButton(onClick = onExportLighterPackCsv, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.export_share_csv))
-                }
-                OutlinedButton(onClick = onExportVisualPng, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.export_share_png))
-                }
-                OutlinedButton(onClick = onExportPdfManifest, enabled = isPro, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.export_share_pdf))
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 140.dp),
-                ) {
-                    Text(
-                        text = markdownPreview.take(420),
-                        style = MonoMetrics.Small,
-                        fontWeight = FontWeight.Normal,
-                        modifier = Modifier.padding(10.dp),
-                    )
-                }
+            ExportTripBody(
+                markdownPreview = markdownPreview,
+                isPro = isPro,
+                onShareMarkdown = onShareMarkdown,
+                onSharePlainText = onSharePlainText,
+                onExportLighterPackCsv = onExportLighterPackCsv,
+                onExportVisualPng = onExportVisualPng,
+                onExportPdfManifest = onExportPdfManifest,
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_export_done")) {
+                Text(stringResource(R.string.action_done))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
     )
+}
+
+@Composable
+private fun ExportTripBody(
+    markdownPreview: String,
+    isPro: Boolean,
+    onShareMarkdown: () -> Unit,
+    onSharePlainText: () -> Unit,
+    onExportLighterPackCsv: () -> Unit,
+    onExportVisualPng: () -> Unit,
+    onExportPdfManifest: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.export_free_offline), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onShareMarkdown, modifier = Modifier.weight(1f).testTag("btn_export_markdown")) {
+                Text(
+                    stringResource(R.string.export_markdown),
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            OutlinedButton(onClick = onSharePlainText, modifier = Modifier.weight(1f).testTag("btn_export_plain")) {
+                Text(
+                    stringResource(R.string.export_plain_text),
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        Text(
+            stringResource(if (isPro) R.string.export_pro_unlocked else R.string.export_pro_locked),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        OutlinedButton(
+            onClick = onExportLighterPackCsv,
+            enabled = isPro,
+            modifier = Modifier.fillMaxWidth().testTag("btn_export_dialog_csv"),
+        ) { Text(stringResource(R.string.export_share_csv)) }
+        OutlinedButton(
+            onClick = onExportVisualPng,
+            enabled = isPro,
+            modifier = Modifier.fillMaxWidth().testTag("btn_export_dialog_png"),
+        ) { Text(stringResource(R.string.export_share_png)) }
+        OutlinedButton(
+            onClick = onExportPdfManifest,
+            enabled = isPro,
+            modifier = Modifier.fillMaxWidth().testTag("btn_export_dialog_pdf"),
+        ) { Text(stringResource(R.string.export_share_pdf)) }
+        Spacer(modifier = Modifier.height(4.dp))
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth().heightIn(max = 140.dp),
+        ) {
+            Text(
+                text = markdownPreview.take(420),
+                style = MonoMetrics.Small,
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier.padding(10.dp),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun localizedTripTitle(trip: Trip): String {
+    val template = trip.templateKey?.let { key -> StarterCatalog.TEMPLATES.firstOrNull { it.key == key } }
+    val nameRes = template?.nameRes
+    return if (nameRes != null) stringResource(nameRes) else trip.name
+}
+
+@Composable
+internal fun localizedTripSubtitle(trip: Trip): String {
+    val template = trip.templateKey?.let { key -> StarterCatalog.TEMPLATES.firstOrNull { it.key == key } }
+    val subtitleRes = template?.subtitleRes
+    return if (subtitleRes != null) stringResource(subtitleRes) else trip.subtitle
 }

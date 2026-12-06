@@ -50,6 +50,7 @@ import androidx.navigation.compose.rememberNavController
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.R
 import io.appfactory.packstride.platform.AppTier
+import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.screens.auth.AuthScreen
 import io.appfactory.packstride.ui.screens.auth.AuthViewModel
 import io.appfactory.packstride.ui.screens.locker.GearLockerScreen
@@ -203,13 +204,12 @@ private fun AppNavHost(
             )
         }
         composable(ROUTE_AUTH) {
-            val context = LocalContext.current
             AuthScreen(
                 viewModel = authViewModel,
                 onContinueOffline = { navController.popBackStack() },
                 onAuthSuccess = {
                     settingsViewModel.onAction(
-                        SettingsAction.ShowStatus(context.getString(R.string.status_signed_in_cloud_backup)),
+                        SettingsAction.ShowStatus(UiText.Resource(R.string.status_signed_in_cloud_backup)),
                     )
                     navController.popBackStack()
                 },

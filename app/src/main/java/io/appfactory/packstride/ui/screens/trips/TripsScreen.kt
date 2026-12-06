@@ -55,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -63,6 +64,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -304,7 +307,7 @@ private fun CategoryChartCard(
                         text = stringResource(R.string.trips_clear_slice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { onSelectCategory(null) },
+                        modifier = Modifier.testTag("btn_clear_category_slice").clickable { onSelectCategory(null) },
                     )
                 }
             }
@@ -328,11 +331,14 @@ private fun FilteredEmptyCard(onReset: () -> Unit) {
         Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.trips_filtered_empty), style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(6.dp))
-            OutlinedButton(onClick = onReset) { Text(stringResource(R.string.trips_show_all_items)) }
+            OutlinedButton(onClick = onReset, modifier = Modifier.testTag("btn_show_all_items")) {
+                Text(stringResource(R.string.trips_show_all_items))
+            }
         }
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun TripsDialogHost(
     state: TripsUiState,
@@ -383,10 +389,12 @@ private fun TripsDialogHost(
         )
     }
     if (showDeleteConfirm && (state.activeTrip != null || !state.isDataLoaded)) {
+        val activeTripTitle = state.activeTrip?.let { localizedTripTitle(it) }.orEmpty()
         AlertDialog(
             onDismissRequest = onDismissDelete,
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
             title = { Text(stringResource(R.string.trips_delete_title)) },
-            text = { Text(stringResource(R.string.trips_delete_message, state.activeTrip?.name.orEmpty())) },
+            text = { Text(stringResource(R.string.trips_delete_message, activeTripTitle)) },
             confirmButton = {
                 Button(
                     enabled = state.activeTrip != null,
@@ -394,9 +402,14 @@ private fun TripsDialogHost(
                         viewModel.onAction(TripsAction.DeleteActiveTrip)
                         onDismissDelete()
                     },
+                    modifier = Modifier.testTag("btn_confirm_delete_trip"),
                 ) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = onDismissDelete) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = onDismissDelete, modifier = Modifier.testTag("btn_cancel_delete_trip")) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
         )
     }
 }
@@ -410,7 +423,7 @@ private fun TripExportDialogHost(
     onDismiss: () -> Unit,
     onExportError: (String) -> Unit,
 ) {
-    val tripName = state.activeTrip?.name.orEmpty()
+    val tripName = state.activeTrip?.let { localizedTripTitle(it) }.orEmpty()
     val md = viewModel.buildExportMarkdown().orEmpty()
     ExportTripDialog(
         tripName = tripName,
@@ -522,7 +535,7 @@ private fun TripSelectorBar(
                 FilterChip(
                     selected = trip.id == activeTrip.id,
                     onClick = { onSelectTrip(trip.id) },
-                    label = { Text(trip.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(localizedTripTitle(trip), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.testTag("trip_chip_${trip.id}"),
                 )
             }
@@ -547,10 +560,11 @@ private fun TripHeroInstrumentation(trip: Trip, state: TripsUiState, unit: Weigh
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(trip.name, style = MaterialTheme.typography.headlineSmall)
-                    if (trip.subtitle.isNotBlank()) {
+                    Text(localizedTripTitle(trip), style = MaterialTheme.typography.headlineSmall)
+                    val subtitle = localizedTripSubtitle(trip)
+                    if (subtitle.isNotBlank()) {
                         Text(
-                            trip.subtitle,
+                            subtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -564,7 +578,10 @@ private fun TripHeroInstrumentation(trip: Trip, state: TripsUiState, unit: Weigh
                         progress = summary.packProgressFraction,
                         packedLabel = "${summary.packedItemUnits}/${summary.totalItemUnits}",
                     )
-                    IconButton(onClick = onDeleteTrip, modifier = Modifier.size(48.dp)) {
+                    IconButton(
+                        onClick = onDeleteTrip,
+                        modifier = Modifier.size(48.dp).testTag("btn_delete_trip"),
+                    ) {
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.cd_delete_trip),
@@ -649,7 +666,7 @@ private fun MetricCell(label: String, value: String, accent: Color, modifier: Mo
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -794,7 +811,7 @@ private fun QuantityStepper(
                 modifier = Modifier.size(18.dp),
             )
         }
-        IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = onDelete, modifier = Modifier.size(48.dp).testTag("delete_item_$itemId")) {
             Icon(
                 Icons.Default.Delete,
                 contentDescription = stringResource(R.string.cd_remove_from_trip),

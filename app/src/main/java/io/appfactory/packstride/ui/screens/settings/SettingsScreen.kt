@@ -50,7 +50,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +64,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,6 +78,8 @@ import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.CloudSyncStatus
 import io.appfactory.packstride.platform.DistributionInfo
 import io.appfactory.packstride.platform.SyncStateStatus
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
+import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.TopographicContourCard
 import java.text.DateFormat
 import java.util.Date
@@ -107,11 +109,11 @@ fun SettingsScreen(
             if (uri != null) viewModel.importBackupFromUri(context, uri)
         }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        viewModel.onAction(SettingsAction.ClearStatus)
-        snackbarHostState.showSnackbar(msg)
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.onAction(SettingsAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -508,7 +510,8 @@ private fun SubscriptionSummaryCard(tier: AppTier, onManagePlan: () -> Unit, onR
                 Button(onClick = onManagePlan, modifier = Modifier.weight(1f).testTag("btn_manage_plan")) {
                     Text(
                         stringResource(R.string.settings_btn_manage_plan),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -607,6 +610,7 @@ private fun WeightUnitAndTargetPickers(state: SettingsUiState, onAction: (Settin
                 selected = prefs.secondaryWeightUnit == unit,
                 onClick = { onAction(SettingsAction.SetSecondaryUnit(unit)) },
                 label = { Text(stringResource(unit.shortLabelRes), maxLines = 1) },
+                modifier = Modifier.testTag("secondary_unit_chip_${unit.name}"),
             )
         }
     }
@@ -623,6 +627,7 @@ private fun WeightUnitAndTargetPickers(state: SettingsUiState, onAction: (Settin
                 selected = abs(prefs.defaultTargetBaseWeightGrams - grams) < 50.0,
                 onClick = { onAction(SettingsAction.SetDefaultTargetBaseGrams(grams)) },
                 label = { Text(label, maxLines = 1) },
+                modifier = Modifier.testTag("target_weight_chip_${grams.toInt()}"),
             )
         }
     }
@@ -754,14 +759,16 @@ private fun DataAndPrivacySection(
                 Button(onClick = onExportJson, modifier = Modifier.weight(1f).testTag("btn_export_backup")) {
                     Text(
                         stringResource(R.string.settings_btn_export_json),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 OutlinedButton(onClick = onOpenRestore, modifier = Modifier.weight(1f).testTag("btn_restore_backup")) {
                     Text(
                         stringResource(R.string.settings_btn_restore_json),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -769,7 +776,8 @@ private fun DataAndPrivacySection(
             OutlinedButton(onClick = onClearCache, modifier = Modifier.fillMaxWidth().testTag("btn_clear_cache")) {
                 Text(
                     stringResource(R.string.settings_btn_clear_cache),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -777,14 +785,16 @@ private fun DataAndPrivacySection(
                 TextButton(onClick = onOpenPrivacy, modifier = Modifier.weight(1f).testTag("btn_privacy_policy")) {
                     Text(
                         stringResource(R.string.legal_privacy_title),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 TextButton(onClick = onOpenTerms, modifier = Modifier.weight(1f).testTag("btn_terms_of_service")) {
                     Text(
                         stringResource(R.string.legal_terms_title),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -794,7 +804,7 @@ private fun DataAndPrivacySection(
 }
 
 @Composable
-private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, onOpenLicenses: () -> Unit) {
+private fun AboutAndGrowthSection(context: Context, onStatus: (UiText) -> Unit, onOpenLicenses: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
@@ -810,7 +820,8 @@ private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, 
                 ) {
                     Text(
                         stringResource(R.string.settings_btn_rate_app),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -820,7 +831,8 @@ private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, 
                 ) {
                     Text(
                         stringResource(R.string.settings_btn_share_app),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -832,7 +844,8 @@ private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, 
                 ) {
                     Text(
                         stringResource(R.string.settings_btn_send_feedback),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -842,7 +855,8 @@ private fun AboutAndGrowthSection(context: Context, onStatus: (String) -> Unit, 
                 ) {
                     Text(
                         stringResource(R.string.settings_btn_licenses),
-                        maxLines = 1,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

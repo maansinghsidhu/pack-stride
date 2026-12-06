@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">Link senden</string>
     <string name="legal_btn_privacy_web">Vollständige Datenschutzerklärung öffnen</string>
     <string name="legal_btn_delete_portal">Kontolöschungs-Portal</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">„%1$s“ im Hauptlager gespeichert</string>
+    <string name="status_added_to_trip">„%1$s“ zu %2$s hinzugefügt</string>
+    <string name="status_airline_bound">Prüfer auf %1$s (%2$s) eingestellt</string>
+    <string name="status_added_swap">Tausch „%1$s“ hinzugefügt</string>
+    <string name="status_auto_balanced_group">Geteilte Ausrüstung auf %1$d Wanderer verteilt</string>
+    <string name="status_added_hiker">%1$s zur Gruppenaufteilung hinzugefügt</string>
+    <string name="status_csv_no_rows">Keine gültigen Ausrüstungszeilen in CSV gefunden</string>
+    <string name="status_csv_imported">%1$d Artikel in %2$s importiert</string>
+    <string name="status_signed_out_local_kept">Abgemeldet. Lokale Touren und Ausrüstung bleiben auf diesem Gerät gespeichert.</string>
+    <string name="status_cloud_sync_complete">Cloud-Synchronisierung abgeschlossen (%1$d Einträge).</string>
+    <string name="status_cloud_sync_paused">Cloud-Synchronisierung pausiert — Verbindung prüfen.</string>
+    <string name="status_cloud_no_backup">Noch kein Cloud-Backup vorhanden. Tippe auf Jetzt synchronisieren.</string>
+    <string name="status_cloud_restore_failed">Cloud-Backup konnte nicht geladen werden.</string>
+    <string name="status_account_deleted">Konto und Cloud-Backups dauerhaft gelöscht.</string>
+    <string name="status_account_delete_failed">Konto kann derzeit nicht gelöscht werden.</string>
+    <string name="status_reauth_failed">Identitätsprüfung fehlgeschlagen.</string>
+    <string name="status_json_restored">%1$d Einträge aus JSON-Backup wiederhergestellt</string>
+    <string name="status_json_invalid">Ungültiges PackStride-JSON-Backup</string>
+    <string name="status_pro_plan_restored">PackStride Pro-Tarif wiederhergestellt.</string>
+    <string name="status_free_plan_no_sub">Kein aktives Play-Abo gefunden. Du nutzt den Gratis-Tarif.</string>
+    <string name="status_restore_purchases_failed">Käufe können derzeit nicht geprüft werden.</string>
+    <string name="auth_status_welcome">Willkommen, %1$s</string>
+    <string name="auth_error_google_signin">Google-Anmeldung konnte nicht abgeschlossen werden.</string>
+    <string name="auth_error_invalid_email">Gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="auth_error_password_length">Das Passwort muss mindestens %1$d Zeichen lang sein.</string>
+    <string name="auth_error_password_mismatch">Passwörter stimmen nicht überein.</string>
+    <string name="auth_status_signed_in_as">Angemeldet als %1$s</string>
+    <string name="auth_error_generic">Anmeldung derzeit nicht möglich.</string>
+    <string name="auth_status_reset_sent">Link zum Zurücksetzen gesendet, falls ein Konto für %1$s existiert.</string>
+    <string name="auth_error_reset_failed">E-Mail zum Zurücksetzen konnte nicht gesendet werden.</string>
 </resources>
+

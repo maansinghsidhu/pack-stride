@@ -7,6 +7,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.WidgetRefreshTrigger
 import io.appfactory.packstride.data.prefs.UserPreferences
 import io.appfactory.packstride.data.prefs.UserPreferencesRepository
@@ -16,6 +17,7 @@ import io.appfactory.packstride.data.repository.TripRepository
 import io.appfactory.packstride.domain.model.GearCategory
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.Trip
+import io.appfactory.packstride.ui.common.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +33,7 @@ data class GearLockerUiState(
     val favoritesOnly: Boolean = false,
     val activeTrip: Trip? = null,
     val preferences: UserPreferences = UserPreferences(),
-    val statusBanner: String? = null,
+    val statusBanner: UiText? = null,
     val isDataLoaded: Boolean = false,
 )
 
@@ -46,7 +48,7 @@ class GearLockerViewModel(
     private val searchQuery = MutableStateFlow(savedStateHandle.get<String>(KEY_SEARCH_QUERY).orEmpty())
     private val selectedCategory = MutableStateFlow(restoreCategory(savedStateHandle))
     private val favoritesOnly = MutableStateFlow(savedStateHandle.get<Boolean>(KEY_FAVORITES_ONLY) ?: false)
-    private val statusBanner = MutableStateFlow<String?>(null)
+    private val statusBanner = MutableStateFlow<UiText?>(null)
 
     private val filterFlow = combine(searchQuery, selectedCategory, favoritesOnly, statusBanner) { q, cat, fav, msg ->
         LockerFilters(q, cat, fav, msg)
@@ -116,7 +118,7 @@ class GearLockerViewModel(
     fun saveGearItem(item: GearItem) {
         viewModelScope.launch {
             gearLockerRepository.upsertGearItem(item)
-            statusBanner.value = "Saved \"${item.name}\" to Master Locker"
+            statusBanner.value = UiText.Resource(R.string.status_saved_to_locker, item.name)
         }
     }
 
@@ -137,7 +139,7 @@ class GearLockerViewModel(
         viewModelScope.launch {
             checklistRepository.addGearToTrip(tripId = trip.id, gearItem = item)
             widgetRefreshTrigger.refresh()
-            statusBanner.value = "Added \"${item.name}\" to ${trip.name}"
+            statusBanner.value = UiText.Resource(R.string.status_added_to_trip, item.name, trip.name)
         }
     }
 
@@ -171,5 +173,5 @@ private data class LockerFilters(
     val query: String,
     val category: GearCategory?,
     val favoritesOnly: Boolean,
-    val banner: String?,
+    val banner: UiText?,
 )

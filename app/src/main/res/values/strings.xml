@@ -425,4 +425,37 @@
     <string name="url_delete_account" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#pack-stride</string>
     <string name="legal_btn_privacy_web">Open Full Privacy Policy</string>
     <string name="legal_btn_delete_portal">Account Deletion Portal</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">Saved \"%1$s\" to Master Locker</string>
+    <string name="status_added_to_trip">Added \"%1$s\" to %2$s</string>
+    <string name="status_airline_bound">Validator set to %1$s (%2$s)</string>
+    <string name="status_added_swap">Added swap \"%1$s\"</string>
+    <string name="status_auto_balanced_group">Auto-balanced shared gear across %1$d hikers</string>
+    <string name="status_added_hiker">Added %1$s to group split</string>
+    <string name="status_csv_no_rows">No valid gear rows found in CSV</string>
+    <string name="status_csv_imported">Imported %1$d items into %2$s</string>
+    <string name="status_signed_out_local_kept">Signed out. Local trips and gear remain saved on this device.</string>
+    <string name="status_cloud_sync_complete">Cloud sync complete (%1$d records).</string>
+    <string name="status_cloud_sync_paused">Cloud sync paused — check your connection.</string>
+    <string name="status_cloud_no_backup">No cloud backup snapshot found yet. Tap Sync Now to upload.</string>
+    <string name="status_cloud_restore_failed">Could not load cloud backup.</string>
+    <string name="status_account_deleted">Account and cloud backups permanently deleted.</string>
+    <string name="status_account_delete_failed">Unable to delete account right now.</string>
+    <string name="status_reauth_failed">Identity verification failed.</string>
+    <string name="status_json_restored">Restored %1$d records from JSON backup</string>
+    <string name="status_json_invalid">Invalid PackStride JSON backup</string>
+    <string name="status_pro_plan_restored">PackStride Pro plan restored.</string>
+    <string name="status_free_plan_no_sub">No active Play subscription found. You are on the Free plan.</string>
+    <string name="status_restore_purchases_failed">Unable to check purchases right now.</string>
+    <string name="auth_status_welcome">Welcome, %1$s</string>
+    <string name="auth_error_google_signin">Unable to complete Google sign-in.</string>
+    <string name="auth_error_invalid_email">Enter a valid email address.</string>
+    <string name="auth_error_password_length">Password must be at least %1$d characters.</string>
+    <string name="auth_error_password_mismatch">Passwords do not match.</string>
+    <string name="auth_status_signed_in_as">Signed in as %1$s</string>
+    <string name="auth_error_generic">Unable to authenticate right now.</string>
+    <string name="auth_status_reset_sent">Password reset link sent if an account exists for %1$s.</string>
+    <string name="auth_error_reset_failed">Could not send password reset email.</string>
 </resources>
+

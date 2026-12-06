@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">Envoyer le lien</string>
     <string name="legal_btn_privacy_web">Ouvrir la politique de confidentialité</string>
     <string name="legal_btn_delete_portal">Portail de suppression de compte</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">« %1$s » enregistré dans le casier principal</string>
+    <string name="status_added_to_trip">« %1$s » ajouté à %2$s</string>
+    <string name="status_airline_bound">Validateur réglé sur %1$s (%2$s)</string>
+    <string name="status_added_swap">Échange « %1$s » ajouté</string>
+    <string name="status_auto_balanced_group">Équipement partagé réparti entre %1$d randonneurs</string>
+    <string name="status_added_hiker">%1$s ajouté au partage de groupe</string>
+    <string name="status_csv_no_rows">Aucune ligne d\'équipement valide trouvée dans le CSV</string>
+    <string name="status_csv_imported">%1$d articles importés dans %2$s</string>
+    <string name="status_signed_out_local_kept">Déconnecté. Vos voyages et équipements locaux restent enregistrés sur cet appareil.</string>
+    <string name="status_cloud_sync_complete">Synchronisation cloud terminée (%1$d enregistrements).</string>
+    <string name="status_cloud_sync_paused">Synchronisation en pause — vérifiez votre connexion.</string>
+    <string name="status_cloud_no_backup">Aucune sauvegarde cloud trouvée. Appuyez sur Synchroniser pour envoyer.</string>
+    <string name="status_cloud_restore_failed">Impossible de charger la sauvegarde cloud.</string>
+    <string name="status_account_deleted">Compte et sauvegardes cloud supprimés définitivement.</string>
+    <string name="status_account_delete_failed">Impossible de supprimer le compte pour le moment.</string>
+    <string name="status_reauth_failed">Échec de la vérification d\'identité.</string>
+    <string name="status_json_restored">%1$d enregistrements restaurés depuis la sauvegarde JSON</string>
+    <string name="status_json_invalid">Sauvegarde JSON PackStride invalide</string>
+    <string name="status_pro_plan_restored">Forfait PackStride Pro restauré.</string>
+    <string name="status_free_plan_no_sub">Aucun abonnement Play actif trouvé. Vous utilisez le forfait Gratuit.</string>
+    <string name="status_restore_purchases_failed">Impossible de vérifier les achats pour le moment.</string>
+    <string name="auth_status_welcome">Bienvenue, %1$s</string>
+    <string name="auth_error_google_signin">Impossible de terminer la connexion Google.</string>
+    <string name="auth_error_invalid_email">Saisissez une adresse e-mail valide.</string>
+    <string name="auth_error_password_length">Le mot de passe doit contenir au moins %1$d caractères.</string>
+    <string name="auth_error_password_mismatch">Les mots de passe ne correspondent pas.</string>
+    <string name="auth_status_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="auth_error_generic">Impossible de s\'authentifier pour le moment.</string>
+    <string name="auth_status_reset_sent">Lien de réinitialisation envoyé si un compte existe pour %1$s.</string>
+    <string name="auth_error_reset_failed">Impossible d\'envoyer l\'e-mail de réinitialisation.</string>
 </resources>
+

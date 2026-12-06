@@ -3,31 +3,55 @@ appId: io.appfactory.packstride
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Category Weight Matrix"
+    visible: "3-Season Overnight Hike"
     timeout: 10000
-- tapOn:
-    id: "chart_slice_CLOTHING"
-- tapOn:
-    id: "filter_chip_UNPACKED"
 - tapOn:
     id: "nav_locker"
 - extendedWaitUntil:
     visible: "NB10000 Carbon Power Bank"
     timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/12_locker_home"
+
+# Filter by Favorites & Category
+- tapOn:
+    id: "chip_locker_favorites"
+- assertVisible: "NB10000 Carbon Power Bank"
+- takeScreenshot: "maestro-artifacts/buttons/13_locker_favorites"
+- tapOn:
+    id: "chip_locker_favorites"
+- tapOn:
+    id: "chip_locker_cat_SHELTER"
+- extendedWaitUntil:
+    visible: "X-Mid 1 Ultralight Shelter"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/14_locker_category_filter"
+- tapOn:
+    id: "chip_locker_all"
+
+# Add new Master Gear item (id=25 on clean DB)
 - tapOn:
     id: "fab_add_gear"
 - extendedWaitUntil:
     visible: "Add Master Gear"
     timeout: 5000
-- tapOn: "Gear Name"
+- tapOn:
+    id: "input_gear_name"
 - inputText: "Titanium Trowel"
-- tapOn: "Weight (g)"
+- tapOn:
+    id: "input_gear_brand"
+- inputText: "Deuce"
+- tapOn:
+    id: "input_gear_weight"
 - inputText: "18"
 - hideKeyboard
-- tapOn: "Save"
+- tapOn:
+    id: "btn_save_gear"
 - extendedWaitUntil:
     visible: "Favorites"
     timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/15_locker_gear_added"
+
+# Search for newly created item
 - tapOn:
     id: "input_locker_search"
 - inputText: "Trowel"
@@ -35,4 +59,49 @@ appId: io.appfactory.packstride
 - extendedWaitUntil:
     visible: "Titanium Trowel"
     timeout: 5000
-- takeScreenshot: "03-gear-locker-added"
+- takeScreenshot: "maestro-artifacts/buttons/16_locker_search"
+
+# Toggle favorite & Add to Active Trip
+- tapOn:
+    id: "btn_favorite_gear_25"
+- tapOn:
+    id: "btn_add_to_active_trip_25"
+- extendedWaitUntil:
+    visible: ".*Added.*"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/17_locker_added_to_trip"
+
+# Edit dialog check
+- tapOn:
+    id: "btn_edit_gear_25"
+- extendedWaitUntil:
+    visible: "Edit Gear"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/18_locker_edit_dialog"
+- tapOn:
+    id: "btn_cancel_gear"
+
+# Delete gear item & reset filters
+- tapOn:
+    id: "btn_delete_gear_25"
+- extendedWaitUntil:
+    visible:
+      id: "btn_confirm_delete_gear"
+    timeout: 5000
+- tapOn:
+    id: "btn_confirm_delete_gear"
+- assertNotVisible: "Titanium Trowel"
+- takeScreenshot: "maestro-artifacts/buttons/19_locker_deleted"
+- tapOn:
+    id: "input_locker_search"
+- inputText: "zzzz"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "btn_reset_locker_filters"
+    timeout: 5000
+- tapOn:
+    id: "btn_reset_locker_filters"
+- extendedWaitUntil:
+    visible: "NB10000 Carbon Power Bank"
+    timeout: 5000

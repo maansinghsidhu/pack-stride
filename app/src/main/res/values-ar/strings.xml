@@ -421,4 +421,37 @@
     <string name="auth_btn_send_reset">إرسال رابط التعيين</string>
     <string name="legal_btn_privacy_web">فتح سياسة الخصوصية الكاملة</string>
     <string name="legal_btn_delete_portal">بوابة حذف الحساب</string>
+
+    <!-- ViewModel Status & Auth Feedback -->
+    <string name="status_saved_to_locker">تم حفظ \"%1$s\" في المخزن الرئيسي</string>
+    <string name="status_added_to_trip">تمت إضافة \"%1$s\" إلى %2$s</string>
+    <string name="status_airline_bound">تم ضبط المدقق على %1$s (%2$s)</string>
+    <string name="status_added_swap">تمت إضافة التبديل \"%1$s\"</string>
+    <string name="status_auto_balanced_group">تمت موازنة العتاد المشترك بين %1$d رحّالين</string>
+    <string name="status_added_hiker">تمت إضافة %1$s إلى توزيع المجموعة</string>
+    <string name="status_csv_no_rows">لم يتم العثور على صفوف عتاد صالحة في ملف CSV</string>
+    <string name="status_csv_imported">تم استيراد %1$d عنصرًا إلى %2$s</string>
+    <string name="status_signed_out_local_kept">تم تسجيل الخروج. تبقى رحلاتك وعتادك المحلية محفوظة على هذا الجهاز.</string>
+    <string name="status_cloud_sync_complete">اكتملت المزامنة السحابية (%1$d سجلًا).</string>
+    <string name="status_cloud_sync_paused">توقفت المزامنة مؤقتًا — تحقق من اتصالك.</string>
+    <string name="status_cloud_no_backup">لا توجد نسخة سحابية احتياطية بعد. انقر على مزامنة الآن للرفع.</string>
+    <string name="status_cloud_restore_failed">تعذر تحميل النسخة الاحتياطية السحابية.</string>
+    <string name="status_account_deleted">تم حذف الحساب والنسخ الاحتياطية السحابية نهائيًا.</string>
+    <string name="status_account_delete_failed">تعذر حذف الحساب حاليًا.</string>
+    <string name="status_reauth_failed">فشل التحقق من الهوية.</string>
+    <string name="status_json_restored">تمت استعادة %1$d سجلًا من نسخة JSON الاحتياطية</string>
+    <string name="status_json_invalid">نسخة PackStride JSON الاحتياطية غير صالحة</string>
+    <string name="status_pro_plan_restored">تمت استعادة باقة PackStride Pro.</string>
+    <string name="status_free_plan_no_sub">لم يتم العثور على اشتراك Play نشط. أنت على الباقة المجانية.</string>
+    <string name="status_restore_purchases_failed">تعذر التحقق من المشتريات حاليًا.</string>
+    <string name="auth_status_welcome">مرحبًا، %1$s</string>
+    <string name="auth_error_google_signin">تعذر إكمال تسجيل الدخول عبر Google.</string>
+    <string name="auth_error_invalid_email">أدخل عنوان بريد إلكتروني صالحًا.</string>
+    <string name="auth_error_password_length">يجب أن تتكون كلمة المرور من %1$d أحرف على الأقل.</string>
+    <string name="auth_error_password_mismatch">كلمتا المرور غير متطابقتين.</string>
+    <string name="auth_status_signed_in_as">تم تسجيل الدخول باسم %1$s</string>
+    <string name="auth_error_generic">تعذر التحقق من الحساب حاليًا.</string>
+    <string name="auth_status_reset_sent">تم إرسال رابط إعادة التعيين إذا كان هناك حساب للبريد %1$s.</string>
+    <string name="auth_error_reset_failed">تعذر إرسال بريد إعادة تعيين كلمة المرور.</string>
 </resources>
+

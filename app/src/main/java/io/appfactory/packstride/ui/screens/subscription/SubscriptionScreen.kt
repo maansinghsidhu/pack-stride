@@ -38,7 +38,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,6 +58,8 @@ import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.SubscriptionPlan
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
+import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.TopographicContourCard
 import io.appfactory.packstride.ui.screens.settings.LegalDocType
 import io.appfactory.packstride.ui.screens.settings.LegalDocumentDialog
@@ -77,16 +79,23 @@ fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifie
     var selectedPlan by rememberSaveable { mutableStateOf(SubscriptionPlan.YEARLY) }
     var openLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        viewModel.onAction(SettingsAction.ClearStatus)
-        snackbarHostState.showSnackbar(msg)
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.onAction(SettingsAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = { SubscriptionTopBar(onBack = onBack) },
+        topBar = {
+            SubscriptionTopBar(
+                onBack = {
+                    viewModel.onAction(SettingsAction.ClearStatus)
+                    onBack()
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         SubscriptionBody(
@@ -173,7 +182,8 @@ private fun SubscriptionBody(
                 } else {
                     stringResource(R.string.sub_btn_unlock_plan, stringResource(selectedPlan.titleRes))
                 },
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -191,13 +201,23 @@ private fun SubscriptionActionsRow(onRestore: () -> Unit, onManagePlay: () -> Un
             onClick = onRestore,
             modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
         ) {
-            Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.sub_btn_restore),
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         OutlinedButton(
             onClick = onManagePlay,
             modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
         ) {
-            Text(stringResource(R.string.sub_btn_manage_play), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.sub_btn_manage_play),
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -209,11 +229,11 @@ private fun SubscriptionLegalFooter(onOpenLegal: (LegalDocType) -> Unit) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
+        TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }, modifier = Modifier.testTag("btn_sub_terms")) {
             Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
+        TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }, modifier = Modifier.testTag("btn_sub_privacy")) {
             Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -227,15 +247,15 @@ private fun togglePlan(
 ) {
     if (state.tier == AppTier.PRO) {
         onAction(SettingsAction.ToggleProPreview(false))
-        onAction(SettingsAction.ShowStatus(context.getString(R.string.sub_status_switched_free)))
+        onAction(SettingsAction.ShowStatus(UiText.Resource(R.string.sub_status_switched_free)))
     } else {
         onAction(SettingsAction.ToggleProPreview(true))
         val planTitle = context.getString(selectedPlan.titleRes)
         val msg =
             if (state.isBillingLive) {
-                context.getString(R.string.sub_status_unlocked_live, planTitle)
+                UiText.Resource(R.string.sub_status_unlocked_live, planTitle)
             } else {
-                context.getString(R.string.sub_status_unlocked_preview, planTitle)
+                UiText.Resource(R.string.sub_status_unlocked_preview, planTitle)
             }
         onAction(SettingsAction.ShowStatus(msg))
     }

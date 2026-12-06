@@ -7,6 +7,7 @@ import io.appfactory.packstride.BuildConfig
 import io.appfactory.packstride.R
 import io.appfactory.packstride.data.export.TripManifestRenderer
 import io.appfactory.packstride.platform.runCatchingCancellable
+import io.appfactory.packstride.ui.common.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,12 +35,12 @@ internal fun exportJsonBackup(context: Context, scope: CoroutineScope, viewModel
                 context.getString(R.string.share_backup_chooser),
             )
         }.onFailure {
-            viewModel.onAction(SettingsAction.ShowStatus(context.getString(R.string.error_export_backup_file)))
+            viewModel.onAction(SettingsAction.ShowStatus(UiText.Resource(R.string.error_export_backup_file)))
         }
     }
 }
 
-internal fun openRateApp(context: Context, onStatus: (String) -> Unit) {
+internal fun openRateApp(context: Context, onStatus: (UiText) -> Unit) {
     val pkg = context.packageName
     val opened =
         runCatching {
@@ -49,10 +50,10 @@ internal fun openRateApp(context: Context, onStatus: (String) -> Unit) {
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg")),
             )
         }.isSuccess
-    if (!opened) onStatus(context.getString(R.string.status_rate_app_fallback))
+    if (!opened) onStatus(UiText.Resource(R.string.status_rate_app_fallback))
 }
 
-internal fun sharePackStrideApp(context: Context, onStatus: (String) -> Unit) {
+internal fun sharePackStrideApp(context: Context, onStatus: (UiText) -> Unit) {
     val shareText = context.getString(R.string.share_app_text)
     val intent =
         Intent(Intent.ACTION_SEND).apply {
@@ -62,11 +63,11 @@ internal fun sharePackStrideApp(context: Context, onStatus: (String) -> Unit) {
     runCatching {
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_app_chooser)))
     }.onFailure {
-        onStatus(context.getString(R.string.error_no_share_handler))
+        onStatus(UiText.Resource(R.string.error_no_share_handler))
     }
 }
 
-internal fun sendFeedback(context: Context, onStatus: (String) -> Unit) {
+internal fun sendFeedback(context: Context, onStatus: (UiText) -> Unit) {
     val intent =
         Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:maanindersinghsidhu@gmail.com")
@@ -74,6 +75,6 @@ internal fun sendFeedback(context: Context, onStatus: (String) -> Unit) {
         }
     val launched = runCatching { context.startActivity(intent) }.isSuccess
     if (!launched) {
-        onStatus(context.getString(R.string.status_feedback_fallback))
+        onStatus(UiText.Resource(R.string.status_feedback_fallback))
     }
 }

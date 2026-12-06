@@ -39,6 +39,7 @@ import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.readBoundedUtf8Text
 import io.appfactory.packstride.platform.runCatchingCancellable
+import io.appfactory.packstride.ui.common.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,7 +85,7 @@ data class ToolboxUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
     val csvDraftText: String = "",
-    val statusMessage: String? = null,
+    val statusMessage: UiText? = null,
     val isLoaded: Boolean = false,
 )
 
@@ -95,7 +96,7 @@ sealed interface ToolboxAction {
 
     data class SetCsvDraft(val csvText: String) : ToolboxAction
 
-    data class ShowStatus(val message: String) : ToolboxAction
+    data class ShowStatus(val message: UiText) : ToolboxAction
 
     data object ClearStatus : ToolboxAction
 
@@ -137,7 +138,7 @@ class ToolboxViewModel(
     private val selectedTab = MutableStateFlow(restoreTab(savedStateHandle))
     private val airlineSearch = MutableStateFlow(savedStateHandle.get<String>(KEY_AIRLINE_SEARCH).orEmpty())
     private val csvDraftText = MutableStateFlow("")
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val statusMessage = MutableStateFlow<UiText?>(null)
 
     private val activeTripFlow =
         combine(repos.tripRepository.observeTrips(), preferencesRepository.preferences) { trips, prefs ->
@@ -205,7 +206,7 @@ class ToolboxViewModel(
             if (!content.isNullOrBlank()) {
                 importCsv(content)
             } else {
-                statusMessage.value = appContext.getString(R.string.error_read_csv_file)
+                statusMessage.value = UiText.Resource(R.string.error_read_csv_file)
             }
         }
     }
@@ -230,7 +231,9 @@ class ToolboxViewModel(
     private fun dispatchToolAction(action: ToolboxAction) {
         when (action) {
             is ToolboxAction.BindAirline ->
-                updateActiveTrip("Validator set to ${action.preset.airlineName} (${action.preset.iataCode})") {
+                updateActiveTrip(
+                    UiText.Resource(R.string.status_airline_bound, action.preset.airlineName, action.preset.iataCode),
+                ) {
                     it.copy(airlinePresetId = action.preset.id)
                 }
             is ToolboxAction.SetBagMode -> updateActiveTrip { it.copy(bagMode = action.mode) }
@@ -239,7 +242,7 @@ class ToolboxViewModel(
             }
             is ToolboxAction.AddCustomSwap -> viewModelScope.launch {
                 repos.kitSwapRepository.upsertKitSwap(action.pair.copy(tripId = uiState.value.activeTrip?.id))
-                statusMessage.value = "Added swap \"${action.pair.name}\""
+                statusMessage.value = UiText.Resource(R.string.status_added_swap, action.pair.name)
             }
             is ToolboxAction.AddMember -> addGroupMember(action.name)
             is ToolboxAction.RemoveMember -> removeGroupMember(action.memberId)
@@ -247,7 +250,7 @@ class ToolboxViewModel(
                 val trip = uiState.value.activeTrip ?: return
                 viewModelScope.launch {
                     repos.checklistRepository.autoBalanceGroupSplit(trip.id)
-                    statusMessage.value = "Auto-balanced shared gear across ${trip.groupMembers.size} hikers"
+                    statusMessage.value = UiText.Resource(R.string.status_auto_balanced_group, trip.groupMembers.size)
                 }
             }
             is ToolboxAction.ToggleSharedItem -> viewModelScope.launch {
@@ -259,7 +262,7 @@ class ToolboxViewModel(
         }
     }
 
-    private fun updateActiveTrip(status: String? = null, transform: (Trip) -> Trip) {
+    private fun updateActiveTrip(status: UiText? = null, transform: (Trip) -> Trip) {
         val trip = uiState.value.activeTrip ?: return
         viewModelScope.launch {
             repos.tripRepository.updateTrip(transform(trip))
@@ -271,7 +274,7 @@ class ToolboxViewModel(
         val clean = name.trim()
         if (clean.isBlank()) return
         val member = GroupMember(id = "hiker_${System.currentTimeMillis()}", name = clean)
-        updateActiveTrip("Added $clean to group split") { trip ->
+        updateActiveTrip(UiText.Resource(R.string.status_added_hiker, clean)) { trip ->
             trip.copy(groupMembers = trip.groupMembers + member)
         }
     }
@@ -302,9 +305,9 @@ class ToolboxViewModel(
             widgetRefreshTrigger.refresh()
             statusMessage.value =
                 if (result.items.isEmpty()) {
-                    "No valid gear rows found in CSV"
+                    UiText.Resource(R.string.status_csv_no_rows)
                 } else {
-                    "Imported ${result.items.size} items into ${trip.name}"
+                    UiText.Resource(R.string.status_csv_imported, result.items.size, trip.name)
                 }
         }
     }
@@ -343,7 +346,7 @@ private data class ToolboxControls(
     val tab: ToolboxTab,
     val airlineSearch: String,
     val csvDraftText: String,
-    val statusMessage: String?,
+    val statusMessage: UiText?,
 )
 
 private fun buildToolboxUiState(

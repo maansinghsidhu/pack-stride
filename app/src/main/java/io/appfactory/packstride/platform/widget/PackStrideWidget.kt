@@ -30,6 +30,7 @@ import androidx.glance.unit.ColorProvider
 import io.appfactory.packstride.AppContainer
 import io.appfactory.packstride.MainActivity
 import io.appfactory.packstride.R
+import io.appfactory.packstride.data.catalog.StarterCatalog
 import io.appfactory.packstride.domain.engine.WeightMatrixEngine
 import io.appfactory.packstride.domain.engine.WeightUnitConverter
 import io.appfactory.packstride.platform.AppLocaleManager
@@ -82,9 +83,14 @@ class PackStrideWidget : GlanceAppWidget() {
                 val summary = WeightMatrixEngine.summarize(items, activeTrip.targetBaseWeightGrams)
                 val unit = prefs.preferredWeightUnit
                 val pct = (summary.packProgressFraction * 100).toInt()
+                val localizedName =
+                    activeTrip.templateKey
+                        ?.let { key -> StarterCatalog.TEMPLATES.firstOrNull { it.key == key }?.nameRes }
+                        ?.let { resId -> context.getString(resId) }
+                        ?: activeTrip.name
                 WidgetSnapshot(
                     headerLabel = header,
-                    tripName = activeTrip.name,
+                    tripName = localizedName,
                     baseLabel = baseLabel,
                     baseWeight = WeightUnitConverter.format(summary.baseWeightGrams, unit),
                     packTotalLabel = packTotalLabel,

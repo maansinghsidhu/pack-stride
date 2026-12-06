@@ -8,8 +8,10 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.packstride.AppContainer
+import io.appfactory.packstride.R
 import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.AccountState
+import io.appfactory.packstride.ui.common.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,8 +26,8 @@ enum class AuthMode {
 data class AuthUiState(
     val mode: AuthMode = AuthMode.SIGN_IN,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val statusMessage: String? = null,
+    val errorMessage: UiText? = null,
+    val statusMessage: UiText? = null,
     val isSuccess: Boolean = false,
     val isFirebaseConfigured: Boolean = false,
     val supportsCloudAccount: Boolean = true,
@@ -62,7 +64,7 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             isSuccess = true,
-                            statusMessage = "Welcome, ${signedIn.displayName}",
+                            statusMessage = UiText.Resource(R.string.auth_status_welcome, signedIn.displayName),
                         )
                     }
                 },
@@ -70,7 +72,8 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Unable to complete Google sign-in.",
+                            errorMessage = error.message?.let { msg -> UiText.Plain(msg) }
+                                ?: UiText.Resource(R.string.auth_error_google_signin),
                         )
                     }
                 },
@@ -83,11 +86,12 @@ class AuthViewModel(
         val cleanEmail = email.trim()
         val validationError =
             when {
-                !cleanEmail.contains("@") || !cleanEmail.contains(".") -> "Enter a valid email address."
+                !cleanEmail.contains("@") || !cleanEmail.contains(".") ->
+                    UiText.Resource(R.string.auth_error_invalid_email)
                 password.length < MIN_PASSWORD_LENGTH ->
-                    "Password must be at least $MIN_PASSWORD_LENGTH characters."
+                    UiText.Resource(R.string.auth_error_password_length, MIN_PASSWORD_LENGTH)
                 mode == AuthMode.CREATE_ACCOUNT && password != confirmPassword ->
-                    "Passwords do not match."
+                    UiText.Resource(R.string.auth_error_password_mismatch)
                 else -> null
             }
         if (validationError != null) {
@@ -113,7 +117,7 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             isSuccess = true,
-                            statusMessage = "Signed in as ${signedIn.displayName}",
+                            statusMessage = UiText.Resource(R.string.auth_status_signed_in_as, signedIn.displayName),
                         )
                     }
                 },
@@ -121,7 +125,8 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Unable to authenticate right now.",
+                            errorMessage = error.message?.let { msg -> UiText.Plain(msg) }
+                                ?: UiText.Resource(R.string.auth_error_generic),
                         )
                     }
                 },
@@ -139,7 +144,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            statusMessage = "Password reset link sent if an account exists for $email.",
+                            statusMessage = UiText.Resource(R.string.auth_status_reset_sent, email),
                         )
                     }
                 },
@@ -147,7 +152,8 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Could not send password reset email.",
+                            errorMessage = error.message?.let { msg -> UiText.Plain(msg) }
+                                ?: UiText.Resource(R.string.auth_error_reset_failed),
                         )
                     }
                 },

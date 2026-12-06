@@ -42,6 +42,8 @@ import io.appfactory.packstride.domain.model.EntitlementGate
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.runCatchingCancellable
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
+import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.ProGateBanner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,14 +69,14 @@ fun ToolboxScreen(
         }
 
     LaunchedEffect(incomingSharedText, state.isLoaded, state.tier, state.activeTrip?.id) {
-        handleIncomingSharedCsv(context, incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
+        handleIncomingSharedCsv(incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
     }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        viewModel.dispatch(ToolboxAction.ClearStatus)
-        snackbarHostState.showSnackbar(msg)
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.dispatch(ToolboxAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -116,7 +118,6 @@ private val CSV_MIME_TYPES =
     )
 
 private fun handleIncomingSharedCsv(
-    context: Context,
     incomingSharedText: String?,
     state: ToolboxUiState,
     dispatch: (ToolboxAction) -> Unit,
@@ -125,10 +126,10 @@ private fun handleIncomingSharedCsv(
     if (incomingSharedText.isNullOrBlank() || !state.isLoaded) return
     when {
         state.tier != AppTier.PRO -> {
-            dispatch(ToolboxAction.ShowStatus(context.getString(R.string.status_pro_unlocks_csv)))
+            dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.status_pro_unlocks_csv)))
         }
         state.activeTrip == null -> {
-            dispatch(ToolboxAction.ShowStatus(context.getString(R.string.status_select_trip_for_csv)))
+            dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.status_select_trip_for_csv)))
         }
         else -> {
             dispatch(ToolboxAction.SelectTab(ToolboxTab.CSV_MANIFEST))
@@ -248,7 +249,7 @@ private fun shareCsvExport(context: Context, scope: CoroutineScope, viewModel: T
                 }
             TripManifestRenderer.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_chooser))
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_export_csv)))
+            viewModel.dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.error_export_csv)))
         }
     }
 }
@@ -261,7 +262,7 @@ private fun sharePngExport(
 ) {
     val model =
         viewModel.buildManifestModel() ?: run {
-            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
+            viewModel.dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.error_select_active_trip)))
             return
         }
     val appContext = context.applicationContext
@@ -273,7 +274,7 @@ private fun sharePngExport(
                 }
             TripManifestRenderer.shareFile(context, file, "image/png", context.getString(R.string.share_png_chooser))
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_generate_png)))
+            viewModel.dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.error_generate_png)))
         }
     }
 }
@@ -281,7 +282,7 @@ private fun sharePngExport(
 private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: ToolboxViewModel) {
     val model =
         viewModel.buildManifestModel() ?: run {
-            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_select_active_trip)))
+            viewModel.dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.error_select_active_trip)))
             return
         }
     val appContext = context.applicationContext
@@ -295,7 +296,7 @@ private fun sharePdfExport(context: Context, scope: CoroutineScope, viewModel: T
                 context.getString(R.string.share_pdf_chooser),
             )
         }.onFailure {
-            viewModel.dispatch(ToolboxAction.ShowStatus(context.getString(R.string.error_generate_pdf)))
+            viewModel.dispatch(ToolboxAction.ShowStatus(UiText.Resource(R.string.error_generate_pdf)))
         }
     }
 }
