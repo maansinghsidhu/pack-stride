@@ -338,6 +338,7 @@ private fun FilteredEmptyCard(onReset: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun TripsDialogHost(
     state: TripsUiState,
