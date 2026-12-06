@@ -32,8 +32,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Fast-fail static analysis, lint, compile & unit tests
-        run: ./gradlew spotlessCheck detekt lintFossDebug compileFossDebugKotlin compilePlayDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+      - name: Fast-fail static analysis, compile & unit tests
+        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin compilePlayDebugKotlin testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+
+      - name: Android Lint (FOSS Debug)
+        run: ./gradlew lintFossDebug --no-daemon --no-parallel --no-configuration-cache
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E
