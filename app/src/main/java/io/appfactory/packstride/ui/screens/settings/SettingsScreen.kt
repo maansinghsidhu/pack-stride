@@ -50,7 +50,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +78,7 @@ import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.CloudSyncStatus
 import io.appfactory.packstride.platform.DistributionInfo
 import io.appfactory.packstride.platform.SyncStateStatus
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
 import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.TopographicContourCard
 import java.text.DateFormat
@@ -109,14 +109,11 @@ fun SettingsScreen(
             if (uri != null) viewModel.importBackupFromUri(context, uri)
         }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        try {
-            snackbarHostState.showSnackbar(msg.asString(context))
-        } finally {
-            viewModel.onAction(SettingsAction.ClearStatus)
-        }
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.onAction(SettingsAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

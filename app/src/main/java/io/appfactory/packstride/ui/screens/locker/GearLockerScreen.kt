@@ -74,13 +74,13 @@ import io.appfactory.packstride.domain.model.CarryClassification
 import io.appfactory.packstride.domain.model.GearCategory
 import io.appfactory.packstride.domain.model.GearItem
 import io.appfactory.packstride.domain.model.WeightUnit
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
 import io.appfactory.packstride.ui.theme.MonoMetrics
 import io.appfactory.packstride.ui.theme.categoryColor
 
 @Composable
 fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var editingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showEditor by rememberSaveable { mutableStateOf(false) }
@@ -95,14 +95,11 @@ fun GearLockerScreen(viewModel: GearLockerViewModel, openQuickAddTrigger: Int, m
         }
     }
 
-    LaunchedEffect(state.statusBanner) {
-        val msg = state.statusBanner ?: return@LaunchedEffect
-        try {
-            snackbarHostState.showSnackbar(msg.asString(context))
-        } finally {
-            viewModel.clearBanner()
-        }
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusBanner,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = viewModel::clearBanner,
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

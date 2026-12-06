@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.packstride.R
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
 import io.appfactory.packstride.ui.common.UiText
 
 @Composable
@@ -86,7 +87,6 @@ fun AuthScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var showForgotDialog by rememberSaveable { mutableStateOf(false) }
     var resetPrefillEmail by rememberSaveable { mutableStateOf("") }
@@ -98,14 +98,11 @@ fun AuthScreen(
         }
     }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        try {
-            snackbarHostState.showSnackbar(msg.asString(context))
-        } finally {
-            viewModel.clearMessages()
-        }
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = viewModel::clearMessages,
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

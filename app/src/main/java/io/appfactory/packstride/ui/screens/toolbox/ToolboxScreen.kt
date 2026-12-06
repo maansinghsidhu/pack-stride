@@ -42,6 +42,7 @@ import io.appfactory.packstride.domain.model.EntitlementGate
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.runCatchingCancellable
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
 import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.ProGateBanner
 import kotlinx.coroutines.CoroutineScope
@@ -71,14 +72,11 @@ fun ToolboxScreen(
         handleIncomingSharedCsv(incomingSharedText, state, viewModel::dispatch, onConsumeSharedText)
     }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        try {
-            snackbarHostState.showSnackbar(msg.asString(context))
-        } finally {
-            viewModel.dispatch(ToolboxAction.ClearStatus)
-        }
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.dispatch(ToolboxAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

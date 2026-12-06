@@ -38,7 +38,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +58,7 @@ import io.appfactory.packstride.R
 import io.appfactory.packstride.domain.model.ProFeature
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.SubscriptionPlan
+import io.appfactory.packstride.ui.common.StatusSnackbarEffect
 import io.appfactory.packstride.ui.common.UiText
 import io.appfactory.packstride.ui.components.TopographicContourCard
 import io.appfactory.packstride.ui.screens.settings.LegalDocType
@@ -79,14 +79,11 @@ fun SubscriptionScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifie
     var selectedPlan by rememberSaveable { mutableStateOf(SubscriptionPlan.YEARLY) }
     var openLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
-        try {
-            snackbarHostState.showSnackbar(msg.asString(context))
-        } finally {
-            viewModel.onAction(SettingsAction.ClearStatus)
-        }
-    }
+    StatusSnackbarEffect(
+        statusMessage = state.statusMessage,
+        snackbarHostState = snackbarHostState,
+        onClearStatus = { viewModel.onAction(SettingsAction.ClearStatus) },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
