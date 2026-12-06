@@ -516,8 +516,7 @@ private fun GearEditorDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
-            val titleRes = if (initial == null) R.string.dialog_add_master_gear else R.string.dialog_edit_gear
-            Text(stringResource(titleRes))
+            Text(stringResource(if (initial == null) R.string.dialog_add_master_gear else R.string.dialog_edit_gear))
         },
         text = {
             GearEditorForm(
@@ -550,23 +549,13 @@ private fun GearEditorDialog(
             )
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    val saved =
-                        buildValidatedGearItem(
-                            GearEditorDraft(
-                                initial, name, brand, weightText, unit,
-                                category, classification, notes, favorite,
-                            ),
-                        )
-                    if (saved == null) {
-                        errorText = context.getString(R.string.error_valid_gear_name_weight)
-                    } else {
-                        onSave(saved)
-                    }
-                },
-                modifier = Modifier.testTag("btn_save_gear"),
-            ) { Text(stringResource(R.string.action_save)) }
+            val draft =
+                GearEditorDraft(initial, name, brand, weightText, unit, category, classification, notes, favorite)
+            GearEditorSaveButton(
+                draft = draft,
+                onInvalid = { errorText = context.getString(R.string.error_valid_gear_name_weight) },
+                onSave = onSave,
+            )
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_gear")) {
@@ -574,6 +563,17 @@ private fun GearEditorDialog(
             }
         },
     )
+}
+
+@Composable
+private fun GearEditorSaveButton(draft: GearEditorDraft, onInvalid: () -> Unit, onSave: (GearItem) -> Unit) {
+    Button(
+        onClick = {
+            val saved = buildValidatedGearItem(draft)
+            if (saved == null) onInvalid() else onSave(saved)
+        },
+        modifier = Modifier.testTag("btn_save_gear"),
+    ) { Text(stringResource(R.string.action_save)) }
 }
 
 private data class GearEditorDraft(

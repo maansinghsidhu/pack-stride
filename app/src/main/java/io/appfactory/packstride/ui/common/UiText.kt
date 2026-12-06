@@ -14,10 +14,11 @@ sealed interface UiText {
 
     fun asString(context: Context): String = when (this) {
         is Resource ->
-            if (args.isEmpty()) {
-                context.getString(resId)
-            } else {
-                context.getString(resId, *args.toTypedArray())
+            when (args.size) {
+                0 -> context.getString(resId)
+                1 -> context.getString(resId, args[0])
+                2 -> context.getString(resId, args[0], args[1])
+                else -> context.getString(resId, args[0], args[1], args[2])
             }
         is Plain -> value
     }
@@ -25,10 +26,11 @@ sealed interface UiText {
     @Composable
     fun asString(): String = when (this) {
         is Resource ->
-            if (args.isEmpty()) {
-                stringResource(resId)
-            } else {
-                stringResource(resId, *args.toTypedArray())
+            when (args.size) {
+                0 -> stringResource(resId)
+                1 -> stringResource(resId, args[0])
+                2 -> stringResource(resId, args[0], args[1])
+                else -> stringResource(resId, args[0], args[1], args[2])
             }
         is Plain -> value
     }

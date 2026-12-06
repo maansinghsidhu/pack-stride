@@ -853,17 +853,3 @@ private fun EmptyTripsState(
         }
     }
 }
-
-@Composable
-private fun localizedTripTitle(trip: Trip): String {
-    val template = trip.templateKey?.let { key -> StarterCatalog.TEMPLATES.firstOrNull { it.key == key } }
-    val nameRes = template?.nameRes
-    return if (nameRes != null) stringResource(nameRes) else trip.name
-}
-
-@Composable
-private fun localizedTripSubtitle(trip: Trip): String {
-    val template = trip.templateKey?.let { key -> StarterCatalog.TEMPLATES.firstOrNull { it.key == key } }
-    val subtitleRes = template?.subtitleRes
-    return if (subtitleRes != null) stringResource(subtitleRes) else trip.subtitle
-}
