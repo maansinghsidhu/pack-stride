@@ -470,11 +470,7 @@ private fun PlanOptionCard(
 }
 
 @Composable
-private fun PlanOptionLabelColumn(
-    plan: SubscriptionPlan,
-    subtitleText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun PlanOptionLabelColumn(plan: SubscriptionPlan, subtitleText: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
