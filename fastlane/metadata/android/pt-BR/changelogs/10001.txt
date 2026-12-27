@@ -1,0 +1,6 @@
+Lançamento inicial v1.0.0 do PackStride:
+- Depósito principal de equipamentos offline (g/oz/lb/kg, Base/Vestido/Consumível)
+- Matriz interativa de pesos e checklists de viagem
+- 3 modelos iniciais e exportação Markdown / Texto simples
+- Prévia Pro: validador para +42 companhias, simulador Kit A/B, divisão em grupo, CSV LighterPack e manifestos PNG/PDF
+- Widget Jetpack Glance e atalhos do app

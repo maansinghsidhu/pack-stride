@@ -111,4 +111,33 @@ class LighterPackCsvCodecTest {
         assertTrue(rejected.items.isEmpty())
         assertTrue(rejected.warnings.isNotEmpty())
     }
+
+    @Test
+    fun `escapes spreadsheet formula injection prefixes on export`() {
+        val malicious =
+            listOf(
+                TripItem(
+                    id = 1L,
+                    tripId = 1L,
+                    name = "=cmd|'/C calc'!A0",
+                    category = GearCategory.MISC,
+                    weightGrams = 100.0,
+                    notes = "  +SUM(A1:A2)",
+                ),
+                TripItem(
+                    id = 2L,
+                    tripId = 1L,
+                    name = "-1+1",
+                    category = GearCategory.MISC,
+                    weightGrams = 50.0,
+                    notes = "@SUM(1,2)",
+                ),
+            )
+
+        val csv = LighterPackCsvCodec.exportCsv(malicious, WeightUnit.GRAMS)
+        assertTrue(csv.contains("'=cmd|'/C calc'!A0"))
+        assertTrue(csv.contains("'  +SUM(A1:A2)"))
+        assertTrue(csv.contains("'-1+1"))
+        assertTrue(csv.contains("'@SUM(1,2)"))
+    }
 }

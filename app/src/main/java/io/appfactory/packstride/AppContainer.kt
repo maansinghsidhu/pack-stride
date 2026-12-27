@@ -17,8 +17,8 @@ import io.appfactory.packstride.data.repository.TripRepository
 import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.InAppReviewHelper
-import io.appfactory.packstride.platform.LocalPreviewEntitlementRepository
 import io.appfactory.packstride.platform.PlatformAccountAuthRepository
+import io.appfactory.packstride.platform.PlatformFactory
 import io.appfactory.packstride.platform.PlatformInAppReviewHelper
 import io.appfactory.packstride.platform.widget.PackStrideWidgetUpdater
 
@@ -38,7 +38,7 @@ class AppContainer private constructor(context: Context) {
     }
 
     val entitlementRepository: EntitlementRepository by lazy {
-        LocalPreviewEntitlementRepository(appContext)
+        PlatformFactory.createEntitlementRepository(appContext)
     }
 
     val accountAuthRepository: AccountAuthRepository by lazy {

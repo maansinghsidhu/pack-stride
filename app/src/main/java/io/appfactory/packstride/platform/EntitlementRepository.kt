@@ -1,5 +1,6 @@
 package io.appfactory.packstride.platform
 
+import android.app.Activity
 import androidx.annotation.StringRes
 import io.appfactory.packstride.R
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,9 @@ enum class SubscriptionPlan(
     ),
     ;
 
+    val isSubscription: Boolean
+        get() = this != LIFETIME
+
     @get:StringRes
     val titleRes: Int
         get() =
@@ -84,19 +88,47 @@ enum class SubscriptionPlan(
                 YEARLY -> R.string.plan_yearly_desc
                 LIFETIME -> R.string.plan_lifetime_desc
             }
+
+    companion object {
+        val allProductIds: Set<String> = entries.mapTo(mutableSetOf()) { it.id }
+
+        fun fromProductId(productId: String): SubscriptionPlan? = entries.firstOrNull { it.id == productId }
+    }
 }
+
+data class BillingProductOffer(
+    val plan: SubscriptionPlan,
+    val formattedPrice: String,
+    val introFormattedPrice: String? = null,
+    val introPeriodIso: String? = null,
+) {
+    val hasIntroOffer: Boolean
+        get() = !introFormattedPrice.isNullOrBlank()
+}
+
+data class BillingCatalogState(
+    val isConnected: Boolean = false,
+    val offers: Map<SubscriptionPlan, BillingProductOffer> = emptyMap(),
+    val hasPendingPurchase: Boolean = false,
+)
 
 /**
  * Single source of truth for Free vs Pro entitlements across the app.
- * UI & ViewModels read [tier] only, allowing full Free/Pro testing before
- * Google Play Billing is connected in `src/play/`.
+ * UI & ViewModels read [tier] and [billingCatalog] only, keeping FOSS 100% open-source
+ * while Play builds use Google Play Billing Library v8 in `src/play/`.
  */
 interface EntitlementRepository {
     val tier: StateFlow<AppTier>
     val source: StateFlow<EntitlementSource>
+    val selectedPlan: StateFlow<SubscriptionPlan>
+    val billingCatalog: StateFlow<BillingCatalogState>
     val isBillingLive: Boolean
 
     suspend fun setPreviewTier(tier: AppTier)
+
+    suspend fun selectPlan(plan: SubscriptionPlan)
+
+    suspend fun purchaseOrPreviewUpgrade(plan: SubscriptionPlan, activity: Activity? = null): Result<AppTier>
 
     suspend fun refreshEntitlements()
 

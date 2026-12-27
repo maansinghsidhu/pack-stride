@@ -1,0 +1,6 @@
+PackStride 首个正式版 v1.0.0：
+- 离线主装备库（g/oz/lb/kg，基础/穿戴/消耗品）
+- 交互式分类重量矩阵与打包清单
+- 3 套预设行程模板及 Markdown / 纯文本导出
+- Pro 预览：42+ 航司校验、A/B 减重模拟、团队分摊、LighterPack CSV 与 PNG/PDF 清单
+- Jetpack Glance 桌面小组件与应用快捷方式

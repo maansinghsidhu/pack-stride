@@ -1,0 +1,6 @@
+PackStride ilk sürüm v1.0.0:
+- Çevrimdışı Ana Ekipman Deposu (g/oz/lb/kg, Temel/Üstte/Tüketilen)
+- Etkileşimli Kategori Ağırlık Matrisi & Gezi Listeleri
+- 3 Başlangıç Şablonu & Markdown / Düz Metin dışa aktarımı
+- Pro Önizleme: 42+ Havayolu Doğrulayıcı, Kit A/B Simülatörü, Grup Paylaşımı, LighterPack CSV & PNG/PDF manifestolar
+- Jetpack Glance Widget & Uygulama Kısayolları

@@ -1,0 +1,6 @@
+Rilis awal v1.0.0 PackStride:
+- Loker Perlengkapan Utama offline (g/oz/lb/kg, Dasar/Dipakai/Habis Pakai)
+- Matriks Berat Kategori interaktif & daftar perjalanan
+- 3 Templat Awal & ekspor Markdown / Teks
+- Pratinjau Pro: Validator 42+ Maskapai, Simulator Kit A/B, Bagi Grup, CSV LighterPack & manifes PNG/PDF
+- Widget Jetpack Glance & Pintasan Aplikasi

@@ -22,10 +22,12 @@ import io.appfactory.packstride.platform.AccountAuthRepository
 import io.appfactory.packstride.platform.AccountState
 import io.appfactory.packstride.platform.AppTier
 import io.appfactory.packstride.platform.AuthProviderType
+import io.appfactory.packstride.platform.BillingCatalogState
 import io.appfactory.packstride.platform.CloudSyncStatus
 import io.appfactory.packstride.platform.DeleteAccountResult
 import io.appfactory.packstride.platform.EntitlementRepository
 import io.appfactory.packstride.platform.EntitlementSource
+import io.appfactory.packstride.platform.SubscriptionPlan
 import io.appfactory.packstride.platform.readBoundedUtf8Text
 import io.appfactory.packstride.platform.runCatchingCancellable
 import io.appfactory.packstride.ui.common.UiText
@@ -63,6 +65,8 @@ data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val selectedBillingPlan: SubscriptionPlan = SubscriptionPlan.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
     val syncStatus: CloudSyncStatus = CloudSyncStatus(),
@@ -76,6 +80,12 @@ data class SettingsUiState(
 
 sealed interface SettingsAction {
     data class ToggleProPreview(val enabled: Boolean) : SettingsAction
+
+    data class SelectPlan(val plan: SubscriptionPlan) : SettingsAction
+
+    data class PurchasePlan(val plan: SubscriptionPlan, val activity: Activity?) : SettingsAction
+
+    data object RefreshEntitlements : SettingsAction
 
     data object RestorePurchases : SettingsAction
 
@@ -137,20 +147,31 @@ class SettingsViewModel(
             AccountMeta(account = account, sync = sync, busy = busy, reauth = reauth)
         }
 
+    private val entitlementFlow =
+        combine(
+            entitlementRepository.tier,
+            entitlementRepository.source,
+            entitlementRepository.selectedPlan,
+            entitlementRepository.billingCatalog,
+        ) { tier, source, plan, catalog ->
+            EntitlementSnapshot(tier = tier, source = source, selectedPlan = plan, billingCatalog = catalog)
+        }
+
     private val uiFeedbackFlow = combine(statusMessage, restoreJsonDraft, ::Pair)
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
             preferencesRepository.preferences,
-            entitlementRepository.tier,
-            entitlementRepository.source,
+            entitlementFlow,
             accountMetaFlow,
             uiFeedbackFlow,
-        ) { prefs, tier, source, meta, (msg, jsonDraft) ->
+        ) { prefs, entitlement, meta, (msg, jsonDraft) ->
             SettingsUiState(
                 preferences = prefs,
-                tier = tier,
-                entitlementSource = source,
+                tier = entitlement.tier,
+                entitlementSource = entitlement.source,
+                selectedBillingPlan = entitlement.selectedPlan,
+                billingCatalog = entitlement.billingCatalog,
                 isBillingLive = entitlementRepository.isBillingLive,
                 accountState = meta.account,
                 syncStatus = meta.sync,
@@ -170,6 +191,9 @@ class SettingsViewModel(
     fun onAction(action: SettingsAction) {
         when (action) {
             is SettingsAction.ToggleProPreview,
+            is SettingsAction.SelectPlan,
+            is SettingsAction.PurchasePlan,
+            is SettingsAction.RefreshEntitlements,
             is SettingsAction.RestorePurchases,
             is SettingsAction.SetPrimaryUnit,
             is SettingsAction.SetSecondaryUnit,
@@ -371,6 +395,13 @@ class SettingsViewModel(
         }
     }
 
+    private data class EntitlementSnapshot(
+        val tier: AppTier,
+        val source: EntitlementSource,
+        val selectedPlan: SubscriptionPlan,
+        val billingCatalog: BillingCatalogState,
+    )
+
     private data class AccountMeta(
         val account: AccountState,
         val sync: CloudSyncStatus,
@@ -443,6 +474,30 @@ private fun dispatchPreferenceAction(action: SettingsAction, ctx: PreferenceDisp
         when (action) {
             is SettingsAction.ToggleProPreview ->
                 ctx.entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
+            is SettingsAction.SelectPlan -> ctx.entitlementRepository.selectPlan(action.plan)
+            is SettingsAction.PurchasePlan -> {
+                val res = ctx.entitlementRepository.purchaseOrPreviewUpgrade(action.plan, action.activity)
+                res.fold(
+                    onSuccess = { newTier ->
+                        if (newTier == AppTier.PRO) {
+                            ctx.onStatus(
+                                if (ctx.entitlementRepository.isBillingLive) {
+                                    UiText.Resource(R.string.sub_status_unlocked_live, action.plan.title)
+                                } else {
+                                    UiText.Resource(R.string.sub_status_unlocked_preview, action.plan.title)
+                                },
+                            )
+                        }
+                    },
+                    onFailure = { err ->
+                        val message = err.message
+                        if (!message.isNullOrBlank()) {
+                            ctx.onStatus(UiText.Plain(message))
+                        }
+                    },
+                )
+            }
+            is SettingsAction.RefreshEntitlements -> ctx.entitlementRepository.refreshEntitlements()
             is SettingsAction.RestorePurchases -> {
                 val res = ctx.entitlementRepository.restorePurchases()
                 ctx.onStatus(

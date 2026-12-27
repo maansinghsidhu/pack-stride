@@ -457,5 +457,11 @@
     <string name="auth_error_generic">Unable to authenticate right now.</string>
     <string name="auth_status_reset_sent">Password reset link sent if an account exists for %1$s.</string>
     <string name="auth_error_reset_failed">Could not send password reset email.</string>
+    <string name="cta_start_intro_7d">Start 7 days for %1$s</string>
+    <string name="plan_intro_then_cycle">7 days for %1$s, then %2$s</string>
+    <string name="sub_disclosure_renewal">7-day intro at %1$s, then %2$s. Auto-renews unless canceled in Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Billed at %1$s. Auto-renews unless canceled anytime in Google Play.</string>
+    <string name="sub_pending_notice">Your Google Play purchase is pending confirmation. Pro unlocks automatically once completed.</string>
+    <string name="cycle_short_monthly">/mo</string>
+    <string name="cycle_short_yearly">/yr</string>
 </resources>
-

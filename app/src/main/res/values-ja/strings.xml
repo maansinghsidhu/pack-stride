@@ -453,5 +453,11 @@
     <string name="auth_error_generic">現在認証できません。</string>
     <string name="auth_status_reset_sent">%1$s のアカウントが存在する場合、リセットリンクを送信しました。</string>
     <string name="auth_error_reset_failed">パスワードリセットメールを送信できませんでした。</string>
+    <string name="cta_start_intro_7d">7日間 %1$s で開始</string>
+    <string name="plan_intro_then_cycle">7日間 %1$s、その後 %2$s</string>
+    <string name="sub_disclosure_renewal">最初の7日間は %1$s、その後 %2$s。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_disclosure_renewal_standard">料金は %1$s です。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_pending_notice">Google Play の購入を確認中です。完了すると Pro が自動的に有効になります。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>
-

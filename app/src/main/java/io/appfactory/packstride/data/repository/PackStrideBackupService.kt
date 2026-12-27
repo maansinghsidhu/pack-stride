@@ -140,6 +140,14 @@ class RoomPackStrideBackupService(
         require(backup.version == BACKUP_VERSION) {
             "Unsupported backup version: ${backup.version}"
         }
+        require(
+            backup.gearItems.size <= MAX_BACKUP_RECORDS &&
+                backup.trips.size <= MAX_BACKUP_RECORDS &&
+                backup.tripItems.size <= MAX_BACKUP_RECORDS &&
+                backup.kitSwaps.size <= MAX_BACKUP_RECORDS,
+        ) {
+            "Backup exceeds maximum record limit"
+        }
         backup.gearItems.forEach { gear ->
             require(gear.name.isNotBlank()) { "Gear item name cannot be blank" }
             require(isValidWeight(gear.weightGrams)) { "Invalid gear weight" }
@@ -232,5 +240,6 @@ class RoomPackStrideBackupService(
     companion object {
         private const val BACKUP_VERSION = 1
         private const val MAX_BACKUP_CHARS = 5 * 1024 * 1024
+        private const val MAX_BACKUP_RECORDS = 5_000
     }
 }

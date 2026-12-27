@@ -205,9 +205,17 @@ private fun lighterPackUnitName(unit: WeightUnit): String = when (unit) {
     WeightUnit.KILOGRAMS -> "kilogram"
 }
 
+private val FORMULA_PREFIXES = setOf('=', '+', '-', '@', '\t', '\r')
+
 private fun escapeCsv(value: String): String {
-    val needsQuotes = value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
-    return if (needsQuotes) "\"${value.replace("\"", "\"\"")}\"" else value
+    val neutralized =
+        if (value.firstOrNull() in FORMULA_PREFIXES || value.trimStart().firstOrNull() in FORMULA_PREFIXES) {
+            "'$value"
+        } else {
+            value
+        }
+    val needsQuotes = neutralized.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
+    return if (needsQuotes) "\"${neutralized.replace("\"", "\"\"")}\"" else neutralized
 }
 
 private fun parseCsvRecords(input: String, maxRecords: Int): Pair<List<List<String>>, Boolean> {

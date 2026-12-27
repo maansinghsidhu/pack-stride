@@ -1,0 +1,6 @@
+Prima versione v1.0.0 di PackStride:
+- Deposito attrezzatura offline (g/oz/lb/kg, Base/Indossato/Consumabile)
+- Matrice pesi per categoria interattiva e checklist di viaggio
+- 3 modelli iniziali ed esportazione Markdown / Testo semplice
+- Anteprima Pro: validatore +42 compagnie, simulatore Kit A/B, divisione gruppo, CSV LighterPack e manifesti PNG/PDF
+- Widget Jetpack Glance e scorciatoie app

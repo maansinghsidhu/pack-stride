@@ -453,5 +453,11 @@
     <string name="auth_error_generic">Şu anda kimlik doğrulaması yapılamıyor.</string>
     <string name="auth_status_reset_sent">%1$s için bir hesap varsa sıfırlama bağlantısı gönderildi.</string>
     <string name="auth_error_reset_failed">Şifre sıfırlama e-postası gönderilemedi.</string>
+    <string name="cta_start_intro_7d">%1$s ile 7 gün başlat</string>
+    <string name="plan_intro_then_cycle">7 gün %1$s, ardından %2$s</string>
+    <string name="sub_disclosure_renewal">7 gün tanıtım %1$s, ardından %2$s. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s olarak faturalandırılır. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_pending_notice">Google Play satın alımınız onay bekliyor. Tamamlandığında Pro otomatik açılır.</string>
+    <string name="cycle_short_monthly">/ay</string>
+    <string name="cycle_short_yearly">/yıl</string>
 </resources>
-

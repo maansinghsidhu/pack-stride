@@ -453,5 +453,11 @@
     <string name="auth_error_generic">지금은 인증할 수 없습니다.</string>
     <string name="auth_status_reset_sent">%1$s 계정이 존재하면 재설정 링크를 전송했습니다.</string>
     <string name="auth_error_reset_failed">비밀번호 재설정 이메일을 보낼 수 없습니다.</string>
+    <string name="cta_start_intro_7d">7일 %1$s로 시작</string>
+    <string name="plan_intro_then_cycle">7일 %1$s, 이후 %2$s</string>
+    <string name="sub_disclosure_renewal">7일 체험 %1$s, 이후 %2$s. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s로 결제됩니다. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_pending_notice">Google Play 결제가 확인 대기 중입니다. 완료되면 Pro가 자동으로 활성화됩니다.</string>
+    <string name="cycle_short_monthly">/월</string>
+    <string name="cycle_short_yearly">/년</string>
 </resources>
-
