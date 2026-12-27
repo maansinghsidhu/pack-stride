@@ -472,47 +472,12 @@ private fun restoreBackupSnapshot(
 private fun dispatchPreferenceAction(action: SettingsAction, ctx: PreferenceDispatchContext) {
     ctx.scope.launch {
         when (action) {
-            is SettingsAction.ToggleProPreview ->
-                ctx.entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
-            is SettingsAction.SelectPlan -> ctx.entitlementRepository.selectPlan(action.plan)
-            is SettingsAction.PurchasePlan -> {
-                val res = ctx.entitlementRepository.purchaseOrPreviewUpgrade(action.plan, action.activity)
-                res.fold(
-                    onSuccess = { newTier ->
-                        if (newTier == AppTier.PRO) {
-                            ctx.onStatus(
-                                if (ctx.entitlementRepository.isBillingLive) {
-                                    UiText.Resource(R.string.sub_status_unlocked_live, action.plan.title)
-                                } else {
-                                    UiText.Resource(R.string.sub_status_unlocked_preview, action.plan.title)
-                                },
-                            )
-                        }
-                    },
-                    onFailure = { err ->
-                        val message = err.message
-                        if (!message.isNullOrBlank()) {
-                            ctx.onStatus(UiText.Plain(message))
-                        }
-                    },
-                )
-            }
-            is SettingsAction.RefreshEntitlements -> ctx.entitlementRepository.refreshEntitlements()
-            is SettingsAction.RestorePurchases -> {
-                val res = ctx.entitlementRepository.restorePurchases()
-                ctx.onStatus(
-                    res.fold(
-                        onSuccess = { tier ->
-                            if (tier == AppTier.PRO) {
-                                UiText.Resource(R.string.status_pro_plan_restored)
-                            } else {
-                                UiText.Resource(R.string.status_free_plan_no_sub)
-                            }
-                        },
-                        onFailure = { UiText.Resource(R.string.status_restore_purchases_failed) },
-                    ),
-                )
-            }
+            is SettingsAction.ToggleProPreview,
+            is SettingsAction.SelectPlan,
+            is SettingsAction.PurchasePlan,
+            is SettingsAction.RefreshEntitlements,
+            is SettingsAction.RestorePurchases,
+            -> dispatchEntitlementAction(action, ctx)
             is SettingsAction.SetPrimaryUnit -> {
                 ctx.preferencesRepository.setPreferredWeightUnit(action.unit)
                 ctx.widgetRefreshTrigger.refresh()
@@ -526,6 +491,56 @@ private fun dispatchPreferenceAction(action: SettingsAction, ctx: PreferenceDisp
             else -> Unit
         }
     }
+}
+
+private suspend fun dispatchEntitlementAction(action: SettingsAction, ctx: PreferenceDispatchContext) {
+    when (action) {
+        is SettingsAction.ToggleProPreview ->
+            ctx.entitlementRepository.setPreviewTier(if (action.enabled) AppTier.PRO else AppTier.FREE)
+        is SettingsAction.SelectPlan -> ctx.entitlementRepository.selectPlan(action.plan)
+        is SettingsAction.PurchasePlan -> handlePurchasePlan(action, ctx)
+        is SettingsAction.RefreshEntitlements -> ctx.entitlementRepository.refreshEntitlements()
+        is SettingsAction.RestorePurchases -> handleRestorePurchases(ctx)
+        else -> Unit
+    }
+}
+
+private suspend fun handlePurchasePlan(action: SettingsAction.PurchasePlan, ctx: PreferenceDispatchContext) {
+    ctx.entitlementRepository.purchaseOrPreviewUpgrade(action.plan, action.activity).fold(
+        onSuccess = { newTier ->
+            if (newTier == AppTier.PRO) {
+                val resId =
+                    if (ctx.entitlementRepository.isBillingLive) {
+                        R.string.sub_status_unlocked_live
+                    } else {
+                        R.string.sub_status_unlocked_preview
+                    }
+                ctx.onStatus(UiText.Resource(resId, action.plan.title))
+            }
+        },
+        onFailure = { err ->
+            val message = err.message
+            if (!message.isNullOrBlank()) {
+                ctx.onStatus(UiText.Plain(message))
+            }
+        },
+    )
+}
+
+private suspend fun handleRestorePurchases(ctx: PreferenceDispatchContext) {
+    val res = ctx.entitlementRepository.restorePurchases()
+    ctx.onStatus(
+        res.fold(
+            onSuccess = { tier ->
+                if (tier == AppTier.PRO) {
+                    UiText.Resource(R.string.status_pro_plan_restored)
+                } else {
+                    UiText.Resource(R.string.status_free_plan_no_sub)
+                }
+            },
+            onFailure = { UiText.Resource(R.string.status_restore_purchases_failed) },
+        ),
+    )
 }
 
 private fun buildSyncedPrefsMap(prefs: UserPreferences): Map<String, Any> = mapOf(
